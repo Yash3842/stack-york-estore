@@ -9,8 +9,11 @@
 </head>
 <body>
   <main id="main">
-    <div class="auth-wrap wide card">
-      <h1>Create your account</h1>
+    <div class="auth-split wide">
+      <section class="auth-form">
+      <span class="eyebrow">Register</span>
+      <h1>Create your account.</h1>
+      <p class="lede">Save your address and card once, then check out in seconds.</p>
       <form id="register" novalidate>
         <div class="grid2">
           <label>First name<input name="firstName" required maxlength="50" autocomplete="given-name"></label>
@@ -35,6 +38,13 @@
         <button class="btn btn-accent btn-block" type="submit">Create account</button>
       </form>
       <p class="muted" style="margin-bottom:0">Already have an account? <a href="login.html" id="login-link">Sign in</a></p>
+      </section>
+      <aside class="auth-art" aria-hidden="true">
+        <img src="img/products/lap-001.svg" alt="">
+        <img src="img/products/aud-002.svg" alt="">
+        <img src="img/products/phn-001.svg" alt="">
+        <p class="quote">"Tech, thoughtfully stacked."<small>Stack@York &middot; Electronics e-store</small></p>
+      </aside>
     </div>
   </main>
   <script src="js/config.js"></script>

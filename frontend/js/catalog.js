@@ -67,9 +67,11 @@
   async function loadFeatured() {
     if (state.q || state.category) { qs('#featured-wrap').hidden = true; return; }
     try {
-      const { items } = await api.get('/items?featured=true&sort=popular&limit=4', { auth: false });
+      const { items } = await api.get('/items?featured=true&sort=popular&limit=5', { auth: false });
       if (!items.length) return;
-      qs('#featured').innerHTML = items.map(card).join('');
+      qs('#featured').innerHTML = items.slice(0, 4).map(card).join('');
+      const hero = qs('#hero-grid');
+      if (hero) hero.innerHTML = items.slice(0, 5).map((i) => `<a href="product.html?id=${i._id}" title="${esc(i.name)}"><img src="${esc(i.imageUrl)}" alt="${esc(i.name)}"></a>`).join('');
       qs('#featured-wrap').hidden = false;
       lastItems = lastItems.concat(items);
     } catch { /* optional section */ }

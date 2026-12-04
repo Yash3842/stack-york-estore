@@ -10,15 +10,15 @@ const products = require('./products');
 const OUT = path.join(__dirname, '..', '..', 'frontend', 'img', 'products');
 
 const PALETTE = {
-  Apple: ['#e9ecf2', '#c9d0dc', '#3b4252'],
-  Samsung: ['#e3ebfa', '#b8c9ef', '#1d3a8a'],
-  Google: ['#e8f3ec', '#bfdcc9', '#1f6b45'],
-  Dell: ['#e2f0f7', '#b6d7ea', '#0f5a85'],
-  Lenovo: ['#f6e6e6', '#e5baba', '#8c1f1f'],
-  HP: ['#e4eefb', '#bdd2f2', '#1b4b9a'],
-  Sony: ['#ececec', '#cfcfcf', '#222222'],
-  Bose: ['#efe9e2', '#d9cbbb', '#4a3b2b'],
-  Logitech: ['#e5f6f4', '#b9e3dd', '#0f6e64'],
+  Apple: ['#f3efe6', '#e2dccd', '#2f2e2a'],
+  Samsung: ['#eef0e6', '#d6dbc6', '#2f3a24'],
+  Google: ['#f2efe2', '#dfe4d3', '#3f4a2a'],
+  Dell: ['#efede7', '#dad5c8', '#34322c'],
+  Lenovo: ['#f4ece4', '#e4d3c2', '#4a3226'],
+  HP: ['#eef0ea', '#d5dacd', '#2c3328'],
+  Sony: ['#ecebe7', '#d4d1c8', '#1f1f1d'],
+  Bose: ['#f1ebe2', '#dfd2bf', '#3e3326'],
+  Logitech: ['#edf0e5', '#d3dbc3', '#33402a'],
 };
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -50,7 +50,7 @@ const SHAPES = {
     <rect x="172" y="200" width="56" height="70" rx="12" fill="${c}" opacity="0.8" />
     <rect x="145" y="90" width="110" height="120" rx="30" fill="${c}" />
     <rect x="155" y="100" width="90" height="100" rx="22" fill="#0f1420" />
-    <circle cx="200" cy="150" r="26" fill="none" stroke="#7dd3a7" stroke-width="5" stroke-dasharray="120 60" />
+    <circle cx="200" cy="150" r="26" fill="none" stroke="#a9b78c" stroke-width="5" stroke-dasharray="120 60" />
     <rect x="255" y="130" width="8" height="22" rx="3" fill="${c}" />`,
   Accessories: (c) => `
     <path d="M200 60 c-45 0 -70 35 -70 90 c0 55 25 95 70 95 c45 0 70 -40 70 -95 c0 -55 -25 -90 -70 -90 z" fill="${c}" />
@@ -60,7 +60,7 @@ const SHAPES = {
 };
 
 function svg(product) {
-  const [bg1, bg2, ink] = PALETTE[product.brand] || ['#eef1f6', '#cfd6e3', '#333a48'];
+  const [bg1, bg2, ink] = PALETTE[product.brand] || ['#f3efe6', '#e2dccd', '#2f2e2a'];
   const shape = (SHAPES[product.category] || SHAPES.Accessories)(ink);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="${esc(product.name)}">
   <defs>
@@ -70,7 +70,7 @@ function svg(product) {
   <rect width="400" height="300" fill="url(#bg)"/>
   <circle cx="330" cy="60" r="90" fill="#ffffff" opacity="0.25"/>
   ${shape}
-  <text x="20" y="282" font-family="Inter, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="${ink}" opacity="0.75">${esc(product.brand.toUpperCase())}</text>
+  <text x="20" y="282" font-family="DM Mono, Menlo, monospace" font-size="14" font-weight="500" fill="${ink}" opacity="0.75">${esc(product.brand)}</text>
 </svg>
 `;
 }

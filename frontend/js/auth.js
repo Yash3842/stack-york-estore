@@ -15,6 +15,12 @@
   }
 
   function initLogin(form) {
+    document.querySelectorAll('[data-demo]').forEach((b) => b.addEventListener('click', () => {
+      const [email, password] = b.dataset.demo.split('|');
+      form.email.value = email;
+      form.password.value = password;
+      form.requestSubmit();
+    }));
     if (param('next')) qs('#reg-link').href = `register.html?next=${encodeURIComponent(next())}`;
     form.addEventListener('submit', async (e) => {
       e.preventDefault();

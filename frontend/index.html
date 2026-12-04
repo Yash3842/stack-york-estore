@@ -11,16 +11,21 @@
 <body>
   <main id="main">
     <section class="hero" id="hero">
-      <div>
-        <h1>Tech that stacks up.</h1>
-        <p>Phones, laptops, tablets, audio and wearables from the brands you trust. Free shipping on orders over $100.</p>
+      <span class="eyebrow">Electronics &middot; Toronto &middot; Free shipping over $100</span>
+      <h1>Tech, thoughtfully stacked.</h1>
+      <p>Phones, laptops, tablets, audio and wearables from the brands you trust, with honest stock levels and no surprises at checkout.</p>
+      <div class="cta">
         <a class="btn btn-accent" href="#shop">Shop the catalog</a>
+        <a class="btn btn-ghost" href="index.html?sort=popular#shop">See best sellers</a>
       </div>
-      <div class="stack" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <div class="hero-stage">
+        <div class="hero-grid" id="hero-grid" aria-label="Featured products"></div>
+        <div class="hero-note">30+ products &middot; 6 categories &middot; 9 brands</div>
+      </div>
     </section>
 
     <section id="featured-wrap" hidden>
-      <div class="toolbar"><h2>Hot right now</h2><span class="muted small">Featured picks and best sellers</span></div>
+      <div class="section-head"><div><span class="eyebrow">Featured</span><h2>Hot right now.</h2></div><span class="muted small">Picked by us, loved by customers</span></div>
       <div class="grid" id="featured"></div>
       <div style="height:32px"></div>
     </section>
@@ -42,7 +47,7 @@
 
       <div>
         <div class="toolbar">
-          <div><h2 id="heading" style="margin:0">All products</h2><span class="muted small" id="count"></span></div>
+          <div><span class="eyebrow" id="count">&nbsp;</span><h2 id="heading" style="margin:0">All products</h2></div>
           <label style="margin:0;display:flex;align-items:center;gap:8px">Sort
             <select id="sort">
               <option value="name-asc">Name: A to Z</option>
