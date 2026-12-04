@@ -223,6 +223,7 @@ fieldset:disabled { opacity: .5; }
 .divider { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; margin: 18px 0; }
 .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 .demo-logins { display: grid; gap: 8px; }
+.google-btn { display: flex; justify-content: center; min-height: 44px; }
 .demo-logins button { justify-content: space-between; }
 /* Auth */
 .auth-wrap { max-width: 520px; margin: 10px auto; }

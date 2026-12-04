@@ -79,7 +79,7 @@ A Postman collection with good and bad-input requests for every endpoint is in [
 
 ## Features
 
-**Customers** - register with shipping address and card · sign in/out · catalog with images · browse all / by category / by brand / by model · keyword search · filter by price and stock · sort by price (both ways), name (A-Z, Z-A), best selling, top rated, newest · product details with stock left · cart with +/- quantity, remove, live totals, continue shopping · checkout with saved or temporary address/card · inventory checks (cannot order more than stock) · payment processing with retry · order summary · profile editing · purchase history.
+**Customers** - register with shipping address and card (CVV checked, never stored) · sign in/out with email or **Continue with Google** · catalog with images · browse all / by category / by brand / by model · keyword search · filter by price and stock · sort by price (both ways), name (A-Z, Z-A), best selling, top rated, newest · product details with stock left · cart with +/- quantity, remove, live totals, continue shopping · checkout with saved or temporary address/card · inventory checks (cannot order more than stock) · payment processing with retry · order summary · profile editing · purchase history.
 
 **Administrators** - sales history filtered by customer, product, date and status, with order details · sales summary with revenue by category and by day, top products, low stock, print/save as PDF · inventory: add products (with image upload), edit price/quantity/details, +/- stock · inventory history (every stock change, who and why) · customer accounts: search, view with purchase history, update info and card.
 

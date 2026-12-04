@@ -1,10 +1,12 @@
 /** Identity management: registration, login and tokens. */
+const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const config = require('../config');
 const DAOFactory = require('../dao/DAOFactory');
 const AppError = require('../utils/AppError');
 const v = require('../utils/validators');
+const googleAuth = require('./googleAuth');
 
 const users = () => DAOFactory.get('user');
 
@@ -21,13 +23,14 @@ function verifyToken(token) {
 }
 
 /** Validates the optional profile parts shared by register and profile update. */
-function profileParts(body, { partial = false } = {}) {
+function profileParts(body, { partial = false, requireCvv = true } = {}) {
   const out = {};
   if (!partial || body.firstName !== undefined) out.firstName = v.str(body.firstName, 'First name', { max: 50 });
   if (!partial || body.lastName !== undefined) out.lastName = v.str(body.lastName, 'Last name', { max: 50 });
   if (body.shippingAddress) out.shippingAddress = v.address(body.shippingAddress, 'Shipping address');
   if (body.billingAddress) out.billingAddress = v.address(body.billingAddress, 'Billing address');
-  if (body.card) out.card = v.maskCard(v.card(body.card));
+  // The CVV is checked here and then discarded - card rules forbid storing it.
+  if (body.card) out.card = v.maskCard(v.card(body.card, { requireCvv }));
   return out;
 }
 
@@ -61,4 +64,32 @@ async function login(body = {}) {
   return { token: issueToken(user), user };
 }
 
-module.exports = { register, login, issueToken, verifyToken, profileParts };
+/**
+ * Sign in or sign up with a Google account. The browser sends the ID token that
+ * Google Identity Services returned; we verify it, then find the user by email
+ * (linking the Google id) or create a new customer account.
+ */
+async function loginWithGoogle(body = {}) {
+  if (!config.googleClientId) throw new AppError(503, 'Google sign-in is not set up on this server');
+  const credential = v.str(body.credential, 'Google credential', { max: 5000 });
+  const payload = await googleAuth.verify(credential);
+  if (!payload?.email || payload.email_verified === false) {
+    throw AppError.unauthorized('Your Google account email is not verified');
+  }
+  const email = payload.email.toLowerCase();
+  let user = await users().findByEmail(email);
+  let created = false;
+  if (user) {
+    if (!user.googleId) user = await users().update(user._id, { googleId: payload.sub });
+  } else {
+    // No password is ever used for this account; store a random hash so the field is never empty.
+    const passwordHash = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10);
+    const firstName = (payload.given_name || payload.name || email.split('@')[0]).slice(0, 50);
+    const lastName = (payload.family_name || '-').slice(0, 50);
+    user = await users().create({ email, passwordHash, firstName, lastName, role: 'customer', googleId: payload.sub });
+    created = true;
+  }
+  return { token: issueToken(user), user, created };
+}
+
+module.exports = { register, login, loginWithGoogle, issueToken, verifyToken, profileParts };

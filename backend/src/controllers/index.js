@@ -19,6 +19,8 @@ const ok = (res, data, code = 200) => res.status(code).json({ status: 'ok', ...d
 const auth = {
   register: async (req, res) => ok(res, await authService.register(req.body), 201),
   login: async (req, res) => ok(res, await authService.login(req.body)),
+  google: async (req, res) => ok(res, await authService.loginWithGoogle(req.body)),
+  config: async (_req, res) => ok(res, { googleClientId: require('../config').googleClientId || null }),
   logout: async (_req, res) => ok(res, { message: 'Logged out' }),
 };
 

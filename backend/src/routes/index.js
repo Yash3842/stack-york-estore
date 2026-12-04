@@ -30,6 +30,8 @@ router.get('/status', (_req, res) => res.json({ status: 'ok', service: 'stack-es
 // Identity
 router.post('/auth/register', c.auth.register);
 router.post('/auth/login', c.auth.login);
+router.post('/auth/google', c.auth.google);
+router.get('/config', c.auth.config);
 router.post('/auth/logout', requireAuth, c.auth.logout);
 
 // Profile

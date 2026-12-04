@@ -79,6 +79,7 @@ describe('identity', () => {
       [{ email: 'x@y.ca', password: 'Passw0rd!', lastName: 'b' }, /First name is required/],
       [{ email: 'x@y.ca', password: 'Passw0rd!', firstName: 'a', lastName: 'b', shippingAddress: { ...ADDRESS, province: 'XX' } }, /province/],
       [{ email: 'x@y.ca', password: 'Passw0rd!', firstName: 'a', lastName: 'b', card: { ...CARD, number: '4242424242424241' } }, /Card number/],
+      [{ email: 'x@y.ca', password: 'Passw0rd!', firstName: 'a', lastName: 'b', card: { ...CARD, cvv: undefined } }, /CVV/],
     ];
     for (const [body, re] of cases) {
       const res = await api().post('/api/auth/register').send(body);
@@ -100,6 +101,52 @@ describe('identity', () => {
   test('protected routes need a valid token', async () => {
     assert.equal((await api().get('/api/users/me')).status, 401);
     assert.equal((await api().get('/api/users/me').set(auth('not.a.token'))).status, 401);
+  });
+});
+
+describe('google sign-in', () => {
+  const googleAuth = require('../src/services/googleAuth');
+  const config = require('../src/config');
+
+  test('is hidden until a Client ID is configured', async () => {
+    const old = config.googleClientId;
+    config.googleClientId = '';
+    assert.equal((await api().get('/api/config')).body.googleClientId, null);
+    assert.equal((await api().post('/api/auth/google').send({ credential: 'x' })).status, 503);
+    config.googleClientId = old;
+  });
+
+  test('creates a new account, then signs the same person in again', async () => {
+    const old = config.googleClientId;
+    config.googleClientId = 'test-client.apps.googleusercontent.com';
+    const email = `g${Date.now()}@gmail.com`;
+    googleAuth.setVerifier(async (tok) => {
+      if (tok !== 'good-token') throw require('../src/utils/AppError').unauthorized('bad token');
+      return { sub: 'google-123', email, email_verified: true, given_name: 'Gina', family_name: 'Lee' };
+    });
+    const first = await api().post('/api/auth/google').send({ credential: 'good-token' });
+    assert.equal(first.status, 200);
+    assert.equal(first.body.created, true);
+    assert.equal(first.body.user.firstName, 'Gina');
+    const again = await api().post('/api/auth/google').send({ credential: 'good-token' });
+    assert.equal(again.body.created, false);
+    assert.equal(again.body.user._id, first.body.user._id);
+    assert.equal((await api().get('/api/users/me').set(auth(again.body.token))).body.user.email, email);
+    assert.equal((await api().post('/api/auth/google').send({ credential: 'forged' })).status, 401);
+    assert.equal((await api().post('/api/auth/google').send({})).status, 400);
+    googleAuth.setVerifier(null);
+    config.googleClientId = old;
+  });
+
+  test('links Google to an existing email account', async () => {
+    const old = config.googleClientId;
+    config.googleClientId = 'test-client.apps.googleusercontent.com';
+    googleAuth.setVerifier(async () => ({ sub: 'google-alice', email: 'alice@example.com', email_verified: true, given_name: 'Alice' }));
+    const res = await api().post('/api/auth/google').send({ credential: 'any' });
+    assert.equal(res.body.created, false);
+    assert.equal(res.body.user.lastName, 'Martin');
+    googleAuth.setVerifier(null);
+    config.googleClientId = old;
   });
 });
 

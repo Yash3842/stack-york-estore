@@ -17,6 +17,7 @@ Passwords: 8+ characters with a letter and a number. Addresses: `{ fullName, str
 | --- | --- | --- | --- | --- |
 | POST | `/register` | 🔓 | `{ email, password, firstName, lastName, shippingAddress?, billingAddress?, card? }` | **201** `{ token, user }` |
 | POST | `/login` | 🔓 | `{ email, password }` | `{ token, user }` |
+| POST | `/google` | 🔓 | `{ credential }` (Google ID token from Google Identity Services) | `{ token, user, created }` - signs in, or creates a customer account |
 | POST | `/logout` | 🔐 | - | `{ message }` |
 
 ## Profile - `/api/users`

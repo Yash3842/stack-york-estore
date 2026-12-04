@@ -36,6 +36,7 @@ const UserSchema = new Schema({
   firstName: { type: String, required: true },
   lastName: { type: String, required: true },
   role: { type: String, enum: ['customer', 'admin'], default: 'customer' },
+  googleId: { type: String, index: true, sparse: true },
   shippingAddress: AddressSchema,
   billingAddress: AddressSchema,
   card: SavedCardSchema,

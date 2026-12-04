@@ -49,7 +49,8 @@
         <p class="section-title">Saved card</p>
         ${c ? `<p>${esc(c.brand)} ending in <strong>${esc(c.last4)}</strong> &middot; ${esc(c.cardholderName)} &middot; expires ${String(c.expiryMonth).padStart(2, '0')}/${c.expiryYear}</p>` : '<p class="muted">No card saved.</p>'}
         <label class="check"><input type="checkbox" id="changeCard"> ${c ? 'Replace my saved card' : 'Add a card'}</label>
-        <fieldset id="card" disabled hidden>${cardForm('card', { withCvv: false })}</fieldset>
+        <fieldset id="card" disabled hidden>${cardForm('card')}</fieldset>
+        <p class="muted small">The CVV is only used to check the card - it is never stored.</p>
         ${c ? '<label class="check"><input type="checkbox" name="removeCard"> Remove my saved card</label>' : ''}
 
         <div id="err" class="alert alert-err" hidden></div>

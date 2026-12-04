@@ -23,6 +23,9 @@ const config = {
   // Free cloud hosts put idle services to sleep; waking one can take ~50 s.
   paymentTimeoutMs: Number(process.env.PAYMENT_TIMEOUT_MS) || 8000,
 
+  // Public OAuth Client ID from Google Cloud Console. Empty = Google sign-in hidden.
+  googleClientId: process.env.GOOGLE_CLIENT_ID || '',
+
   corsOrigin: process.env.CORS_ORIGIN || '*',
   lowStockThreshold: Number(process.env.LOW_STOCK_THRESHOLD) || 3,
 

@@ -14,6 +14,7 @@
       <span class="eyebrow">Register</span>
       <h1>Create your account.</h1>
       <p class="lede">Save your address and card once, then check out in seconds.</p>
+      <div id="google-wrap" hidden><div id="google-btn" class="google-btn"></div><div class="divider">or create an account with your email</div></div>
       <form id="register" novalidate>
         <div class="grid2">
           <label>First name<input name="firstName" required maxlength="50" autocomplete="given-name"></label>
@@ -32,7 +33,7 @@
         <p class="section-title">Default payment card <span class="muted">(optional)</span></p>
         <label class="check"><input type="checkbox" id="addCard" checked> Save a card for faster checkout</label>
         <fieldset id="card"></fieldset>
-        <p class="muted small">We only keep the card type, last 4 digits and expiry - never the full number.</p>
+        <p class="muted small">We only keep the card type, last 4 digits and expiry - never the full number or the CVV.</p>
 
         <div id="err" class="alert alert-err" hidden></div>
         <button class="btn btn-accent btn-block" type="submit">Create account</button>

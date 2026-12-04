@@ -43,7 +43,7 @@
   function initRegister(form) {
     if (param('next')) qs('#login-link').href = `login.html?next=${encodeURIComponent(next())}`;
     qs('#ship').innerHTML = addressForm('shippingAddress');
-    qs('#card').innerHTML = cardForm('card', { withCvv: false });
+    qs('#card').innerHTML = cardForm('card');
     qs('#addCard').addEventListener('change', (e) => { qs('#card').disabled = !e.target.checked; qs('#card').hidden = !e.target.checked; });
 
     form.addEventListener('submit', async (e) => {
@@ -66,8 +66,41 @@
     });
   }
 
+  /** "Continue with Google" - shown only when the server has a Google Client ID. */
+  async function initGoogle() {
+    let clientId;
+    try { clientId = (await api.get('/config', { auth: false })).googleClientId; } catch { return; }
+    if (!clientId) return;
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.onload = () => {
+      window.google.accounts.id.initialize({
+        client_id: clientId,
+        callback: async ({ credential }) => {
+          try {
+            const result = await api.post('/auth/google', { credential }, { auth: false });
+            await Session.start(result);
+            toast(result.created ? 'Account created with Google - welcome!' : 'Signed in with Google');
+            done();
+          } catch (err) {
+            showError(qs('#err'), err);
+          }
+        },
+      });
+      const wrap = qs('#google-wrap');
+      wrap.hidden = false;
+      window.google.accounts.id.renderButton(qs('#google-btn'), {
+        theme: 'outline', size: 'large', shape: 'pill', width: Math.min(qs('#google-btn').clientWidth || 360, 400),
+        text: qs('#register') ? 'signup_with' : 'continue_with',
+      });
+    };
+    document.head.appendChild(script);
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     if (Session.loggedIn) { done(); return; }
+    initGoogle();
     const login = qs('#login');
     const register = qs('#register');
     if (login) initLogin(login);

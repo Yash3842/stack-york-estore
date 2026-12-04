@@ -179,7 +179,7 @@ async function getUser(id) {
 async function updateUser(id, body = {}) {
   v.objectId(id, 'User id');
   if (!v.isPlainObject(body)) throw AppError.badRequest('Request body must be an object');
-  const patch = profileParts(body, { partial: true });
+  const patch = profileParts(body, { partial: true, requireCvv: false });
   if (body.role !== undefined) {
     if (!['customer', 'admin'].includes(body.role)) throw AppError.badRequest('role must be customer or admin');
     patch.role = body.role;
