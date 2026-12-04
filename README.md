@@ -1,6 +1,8 @@
 # Stack@York - Electronics E-Store
 
-EECS 4413 (Fall 2026) team project. An online electronics store where customers browse, filter, search and sort products, keep a cart, check out and see their purchase history, and where administrators manage sales history, inventory and customer accounts.
+EECS 4413 (Fall 2026) team project.
+
+**Live site:** <https://stack-york-estore.onrender.com> (free hosting: the first visit after 15 idle minutes takes about a minute to wake up) An online electronics store where customers browse, filter, search and sort products, keep a cart, check out and see their purchase history, and where administrators manage sales history, inventory and customer accounts.
 
 **Stack:** Node.js + Express (REST API, MVC + DAO) · MongoDB (Mongoose) · HTML/CSS/vanilla JavaScript · separate payment REST service · Docker
 
