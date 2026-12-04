@@ -1,0 +1,31 @@
+/**
+ * Central configuration. Every setting comes from environment variables
+ * (see .env.example) so the same code runs locally, in Docker and in the cloud.
+ */
+require('dotenv').config({ quiet: true });
+
+const config = {
+  env: process.env.NODE_ENV || 'development',
+  port: Number(process.env.PORT) || 5000,
+
+  // "mongo" (default) or "memory". The DAOFactory picks the DAO family from this,
+  // so the data store is swappable without touching any business logic.
+  dataStore: (process.env.DATA_STORE || 'mongo').toLowerCase(),
+  mongoUri: process.env.MONGODB_URI || 'mongodb://localhost:27017/estore',
+
+  jwtSecret: process.env.JWT_SECRET || 'dev-only-secret-change-me',
+  jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
+
+  // Payment: "http" calls the separate payment-service; "local" runs the same
+  // rule in-process (used by tests and when the service is not running).
+  paymentMode: (process.env.PAYMENT_MODE || 'http').toLowerCase(),
+  paymentServiceUrl: process.env.PAYMENT_SERVICE_URL || 'http://localhost:5001',
+
+  corsOrigin: process.env.CORS_ORIGIN || '*',
+  lowStockThreshold: Number(process.env.LOW_STOCK_THRESHOLD) || 3,
+
+  // Seed the database with sample data on start-up if it is empty.
+  seedOnStart: process.env.SEED_ON_START === 'true',
+};
+
+module.exports = config;

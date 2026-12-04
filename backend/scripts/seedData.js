@@ -1,0 +1,112 @@
+/**
+ * Loads sample data through the DAOs, so it works with either data store.
+ *   Admin:     admin@estore.test   / Admin@4413
+ *   Customers: alice@example.com   / Customer@4413   (also bob@, carol@)
+ */
+const bcrypt = require('bcryptjs');
+const DAOFactory = require('../src/dao/DAOFactory');
+const { orderNumber } = require('../src/utils/ids');
+const { taxRateFor, round2 } = require('../src/utils/tax');
+const products = require('./products');
+
+const addr = (fullName, street, city, province, postalCode, phone) => ({ fullName, street, city, province, postalCode, phone, country: 'Canada' });
+
+const PEOPLE = [
+  {
+    email: 'admin@estore.test', password: 'Admin@4413', firstName: 'Store', lastName: 'Admin', role: 'admin',
+    shippingAddress: addr('Store Admin', '4700 Keele St', 'Toronto', 'ON', 'M3J 1P3', '416-736-2100'),
+  },
+  {
+    email: 'alice@example.com', password: 'Customer@4413', firstName: 'Alice', lastName: 'Martin', role: 'customer',
+    shippingAddress: addr('Alice Martin', '567 Yonge St', 'Toronto', 'ON', 'M4Y 1Z2', '647-123-4567'),
+    card: { cardholderName: 'Alice Martin', brand: 'Visa', last4: '4242', expiryMonth: 12, expiryYear: 2029 },
+  },
+  {
+    email: 'bob@example.com', password: 'Customer@4413', firstName: 'Bob', lastName: 'Tremblay', role: 'customer',
+    shippingAddress: addr('Bob Tremblay', '945 Rue Sainte-Catherine', 'Montreal', 'QC', 'H3B 1E2', '514-123-8569'),
+    card: { cardholderName: 'Bob Tremblay', brand: 'Mastercard', last4: '4444', expiryMonth: 6, expiryYear: 2028 },
+  },
+  {
+    email: 'carol@example.com', password: 'Customer@4413', firstName: 'Carol', lastName: 'Singh', role: 'customer',
+    shippingAddress: addr('Carol Singh', '189 Keele St', 'Toronto', 'ON', 'M6P 2K1', '416-123-9568'),
+  },
+];
+
+const daysAgo = (n) => new Date(Date.now() - n * 86400000);
+
+async function seed() {
+  const userDAO = DAOFactory.get('user');
+  const itemDAO = DAOFactory.get('item');
+  const orderDAO = DAOFactory.get('order');
+  const reviewDAO = DAOFactory.get('review');
+  const logDAO = DAOFactory.get('inventoryLog');
+
+  const users = [];
+  for (const { password, ...person } of PEOPLE) {
+    const passwordHash = await bcrypt.hash(password, 10);
+    users.push(await userDAO.create({ ...person, billingAddress: person.shippingAddress, passwordHash }));
+  }
+
+  const items = [];
+  for (const product of products) {
+    const item = await itemDAO.create(product);
+    items.push(item);
+    await logDAO.create({ itemId: item._id, itemName: item.name, change: item.quantity, quantityAfter: item.quantity, reason: 'created', by: 'seed' });
+  }
+  const bySku = Object.fromEntries(items.map((i) => [i.sku, i]));
+
+  // [customer index, days ago, [[sku, qty], ...]]
+  const history = [
+    [1, 26, [['LAP-001', 1], ['ACC-001', 1]]],
+    [2, 21, [['PHN-003', 1]]],
+    [1, 17, [['AUD-001', 2]]],
+    [3, 12, [['TAB-002', 1], ['ACC-003', 2]]],
+    [2, 8, [['AUD-002', 1], ['WEA-002', 1]]],
+    [3, 4, [['PHN-004', 1]]],
+    [1, 1, [['TAB-001', 1], ['AUD-005', 1]]],
+  ];
+  let orders = 0;
+  const sold = {};
+  for (const [ui, ago, lines] of history) {
+    const user = users[ui];
+    const orderLines = lines.map(([sku, quantity]) => {
+      const it = bySku[sku];
+      return { itemId: it._id, name: it.name, brand: it.brand, category: it.category, imageUrl: it.imageUrl, price: it.price, quantity, lineTotal: round2(it.price * quantity) };
+    });
+    const subtotal = round2(orderLines.reduce((s, l) => s + l.lineTotal, 0));
+    const shippingCost = subtotal >= 100 ? 0 : 9.99;
+    const taxRate = taxRateFor(user.shippingAddress.province);
+    const tax = round2((subtotal + shippingCost) * taxRate);
+    const created = daysAgo(ago);
+    await orderDAO.create({
+      orderNumber: orderNumber(created), userId: user._id, customer: { name: `${user.firstName} ${user.lastName}`, email: user.email },
+      items: orderLines, subtotal, shippingCost, taxRate, tax, total: round2(subtotal + shippingCost + tax),
+      shippingAddress: user.shippingAddress, billingAddress: user.shippingAddress,
+      payment: { brand: user.card?.brand || 'Visa', last4: user.card?.last4 || '1111', authorizationId: `AUTH-SEED${orders}` },
+      status: 'paid', createdAt: created,
+    });
+    for (const l of orderLines) {
+      sold[l.itemId] = (sold[l.itemId] || 0) + l.quantity;
+      await itemDAO.update(l.itemId, { salesCount: sold[l.itemId] });
+    }
+    orders += 1;
+  }
+
+  const reviews = [
+    [1, 'LAP-001', 5, 'Silent, fast and the battery really does last all day. Perfect for lectures.'],
+    [2, 'LAP-001', 4, 'Great laptop. Wish the base model had more storage.'],
+    [1, 'AUD-001', 5, 'Noise cancelling on the subway is unreal.'],
+    [2, 'PHN-003', 4, 'Camera is incredible, phone is huge though.'],
+    [3, 'TAB-002', 5, 'Bought it for note-taking, works great with the pencil.'],
+    [2, 'AUD-002', 5, 'Most comfortable headphones I have owned.'],
+    [3, 'PHN-004', 4, 'Excellent value for the price.'],
+  ];
+  for (const [ui, sku, rating, comment] of reviews) {
+    const u = users[ui];
+    await reviewDAO.create({ itemId: bySku[sku]._id, userId: u._id, userName: `${u.firstName} ${u.lastName.charAt(0)}.`, rating, comment });
+  }
+
+  return { users: users.length, items: items.length, orders, reviews: reviews.length };
+}
+
+module.exports = { seed, PEOPLE };
