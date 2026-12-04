@@ -68,7 +68,13 @@ app.use((err, _req, res, _next) => {
 });
 
 if (require.main === module) {
-  app.listen(PORT, () => console.log(`[payment] mock payment service on http://localhost:${PORT} (denies every ${DENY_EVERY}rd request)`));
+  app.listen(PORT, (err) => {
+    if (err) {
+      console.error(`[payment] cannot listen on port ${PORT}: ${err.code || err.message}. Set PORT to a free port.`);
+      process.exit(1);
+    }
+    console.log(`[payment] mock payment service on http://localhost:${PORT} (denies every ${DENY_EVERY}rd request)`);
+  });
 }
 
 module.exports = app;

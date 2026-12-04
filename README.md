@@ -17,7 +17,7 @@ Browser (views)  ──HTTP/JSON──>  API gateway (routes + controllers)
 
 ### Option 0 - VS Code (one click)
 
-Open the folder in VS Code, go to **Run and Debug** (Cmd/Ctrl+Shift+D), choose **Run Stack@York** and press play. It installs dependencies, starts the payment service and the API, and opens <http://localhost:5000>. Requires Node.js 20+.
+Open the folder in VS Code, go to **Run and Debug** (Cmd/Ctrl+Shift+D), choose **Run Stack@York** and press play. It installs dependencies, starts the payment service and the API, and opens <http://localhost:5050>. Requires Node.js 20+.
 
 ### Option 1 - Docker (whole app, one command)
 
@@ -25,16 +25,16 @@ Open the folder in VS Code, go to **Run and Debug** (Cmd/Ctrl+Shift+D), choose *
 docker compose up --build
 ```
 
-Open <http://localhost:5000>. This starts MongoDB, the payment service and the API (which also serves the website), and loads the sample data on first start.
+Open <http://localhost:5050>. This starts MongoDB, the payment service and the API (which also serves the website), and loads the sample data on first start.
 
 ### Option 2 - Node.js, no database needed (fastest demo)
 
 ```bash
 cd payment-service && npm install && npm start          # terminal 1 (port 5001)
-cd backend && npm install && DATA_STORE=memory npm start # terminal 2 (port 5000)
+cd backend && npm install && DATA_STORE=memory npm start # terminal 2 (port 5050)
 ```
 
-Open <http://localhost:5000>. Data lives in memory and resets when the server restarts. On Windows PowerShell use `$env:DATA_STORE="memory"; npm start`.
+Open <http://localhost:5050>. Data lives in memory and resets when the server restarts. On Windows PowerShell use `$env:DATA_STORE="memory"; npm start`.
 
 ### Option 3 - Node.js with MongoDB (local or Atlas)
 

@@ -21,7 +21,13 @@ async function start() {
   }
 
   const app = createApp();
-  app.listen(config.port, () => {
+  // Express 5 passes listen errors to this callback (e.g. the port is taken -
+  // on macOS, AirPlay Receiver uses port 5000).
+  app.listen(config.port, (err) => {
+    if (err) {
+      console.error(`[api] cannot listen on port ${config.port}: ${err.code || err.message}. Set PORT to a free port.`);
+      process.exit(1);
+    }
     console.log(`[api] Stack@York e-store running on http://localhost:${config.port}`);
     console.log(`[api] payment mode: ${config.paymentMode}${config.paymentMode === 'http' ? ` (${config.paymentServiceUrl})` : ''}`);
   });

@@ -6,7 +6,7 @@ require('dotenv').config({ quiet: true });
 
 const config = {
   env: process.env.NODE_ENV || 'development',
-  port: Number(process.env.PORT) || 5000,
+  port: Number(process.env.PORT) || 5050,
 
   // "mongo" (default) or "memory". The DAOFactory picks the DAO family from this,
   // so the data store is swappable without touching any business logic.

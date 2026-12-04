@@ -34,7 +34,7 @@ const folder = (name, item) => ({ name, item });
 const collection = {
   info: { name: 'Stack@York E-Store API', schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json', description: 'Run the two Login requests first. Good and bad-input cases for every endpoint.' },
   variable: [
-    { key: 'baseUrl', value: 'http://localhost:5000/api' },
+    { key: 'baseUrl', value: 'http://localhost:5050/api' },
     { key: 'adminToken', value: '' },
     { key: 'customerToken', value: '' },
     { key: 'itemId', value: '' },

@@ -18,7 +18,7 @@
       "program": "${workspaceFolder}/backend/src/server.js",
       "cwd": "${workspaceFolder}/backend",
       "env": {
-        "PORT": "5000",
+        "PORT": "5050",
         "DATA_STORE": "memory",
         "PAYMENT_MODE": "http",
         "PAYMENT_SERVICE_URL": "http://localhost:5001"
@@ -33,7 +33,7 @@
       "program": "${workspaceFolder}/backend/src/server.js",
       "cwd": "${workspaceFolder}/backend",
       "env": {
-        "PORT": "5000",
+        "PORT": "5050",
         "DATA_STORE": "mongo",
         "SEED_ON_START": "true",
         "PAYMENT_MODE": "http",

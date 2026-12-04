@@ -1,6 +1,6 @@
 # API Reference
 
-Base URL: `http://localhost:5000/api` · JSON in, JSON out.
+Base URL: `http://localhost:5050/api` · JSON in, JSON out.
 
 Protected routes need `Authorization: Bearer <token>` (token from register/login).
 
