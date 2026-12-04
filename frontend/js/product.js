@@ -32,6 +32,7 @@
               <button type="button" data-step="1" aria-label="Increase quantity">+</button>
             </div>
             <button class="btn btn-accent" id="add" ${item.inStock ? '' : 'disabled'}>${item.inStock ? 'Add to cart' : 'Sold out'}</button>
+            <button class="btn btn-ghost wish-btn" id="wish" type="button" aria-pressed="${Session.user?.wishlist?.includes(item._id) ? 'true' : 'false'}">${Session.user?.wishlist?.includes(item._id) ? '&#9829; Saved' : '&#9825; Save to wishlist'}</button>
             <a class="btn btn-ghost" href="index.html">Continue shopping</a>
           </div>
           <div id="add-msg" class="alert alert-err" hidden></div>
@@ -58,6 +59,19 @@
       clamp();
     });
     qty.addEventListener('change', clamp);
+    qs('#wish').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      if (!Session.loggedIn) { location.href = `login.html?next=${encodeURIComponent(`product.html?id=${item._id}`)}`; return; }
+      const saved = btn.getAttribute('aria-pressed') === 'true';
+      try {
+        if (saved) await api.del(`/wishlist/${item._id}`); else await api.post(`/wishlist/${item._id}`);
+        const { user } = await api.get('/users/me');
+        Session.save({ user });
+        btn.setAttribute('aria-pressed', String(!saved));
+        btn.innerHTML = saved ? '&#9825; Save to wishlist' : '&#9829; Saved';
+        toast(saved ? 'Removed from your wishlist' : 'Saved to your wishlist');
+      } catch (err) { toast(err.message, 'err'); }
+    });
     qs('#add').addEventListener('click', async () => {
       const msg = qs('#add-msg');
       msg.hidden = true;

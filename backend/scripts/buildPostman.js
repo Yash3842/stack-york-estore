@@ -48,7 +48,10 @@ const collection = {
       req('Login (customer)', 'POST', '/auth/login', { body: { email: 'alice@example.com', password: 'Customer@4413' }, test: ok(), save: ['pm.collectionVariables.set("customerToken", pm.response.json().token);', 'pm.collectionVariables.set("userId", pm.response.json().user._id);'] }),
     ]),
     folder('1. Identity', [
-      req('Register - ok', 'POST', '/auth/register', { body: { email: 'new{{$timestamp}}@test.ca', password: 'Passw0rd!', firstName: 'New', lastName: 'Customer', shippingAddress: ADDRESS, card: CARD }, test: ok(201) }),
+      req('Register - ok', 'POST', '/auth/register', { body: { email: 'new{{$timestamp}}@test.ca', password: 'Passw0rd!', firstName: 'New', lastName: 'Customer', phone: '416-736-2100', shippingAddress: ADDRESS, card: CARD }, test: ok(201) }),
+      req('Register - 7-digit phone (400)', 'POST', '/auth/register', { body: { email: 'p@test.ca', password: 'Passw0rd!', firstName: 'A', lastName: 'B', phone: '555-0100' }, test: ok(400) }),
+      req('Forgot password (same reply for any email)', 'POST', '/auth/forgot-password', { body: { email: 'alice@example.com' }, test: ok() }),
+      req('Reset password - wrong code (400)', 'POST', '/auth/reset-password', { body: { email: 'alice@example.com', code: '000000', password: 'Customer@4413' }, test: ok(400) }),
       req('Register - bad email (400)', 'POST', '/auth/register', { body: { email: 'not-an-email', password: 'Passw0rd!', firstName: 'A', lastName: 'B' }, test: ok(400) }),
       req('Register - weak password (400)', 'POST', '/auth/register', { body: { email: 'x@test.ca', password: '123', firstName: 'A', lastName: 'B' }, test: ok(400) }),
       req('Register - bad card number (400)', 'POST', '/auth/register', { body: { email: 'x@test.ca', password: 'Passw0rd!', firstName: 'A', lastName: 'B', card: { ...CARD, number: '1234567812345678' } }, test: ok(400) }),
@@ -62,6 +65,8 @@ const collection = {
       req('Update profile', 'PUT', '/users/me', { token: 'customerToken', body: { firstName: 'Alice', shippingAddress: ADDRESS }, test: ok() }),
       req('Update profile - bad postal code (400)', 'PUT', '/users/me', { token: 'customerToken', body: { shippingAddress: { ...ADDRESS, postalCode: '12345' } }, test: ok(400) }),
       req('Purchase history', 'GET', '/users/me/orders', { token: 'customerToken', test: ok() }),
+      req('Wishlist - add', 'POST', '/wishlist/{{itemId}}', { token: 'customerToken' }),
+      req('Wishlist - list', 'GET', '/wishlist', { token: 'customerToken', test: ok() }),
     ]),
     folder('3. Catalog', [
       req('List all', 'GET', '/items', { test: ok(), save: ['pm.collectionVariables.set("itemId", pm.response.json().items[0]._id);'] }),

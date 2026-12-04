@@ -13,6 +13,7 @@ const opts = { timestamps: true, versionKey: false };
 const AddressSchema = new Schema({
   fullName: String,
   street: String,
+  unit: String,
   city: String,
   province: String,
   postalCode: String,
@@ -37,6 +38,11 @@ const UserSchema = new Schema({
   lastName: { type: String, required: true },
   role: { type: String, enum: ['customer', 'admin'], default: 'customer' },
   googleId: { type: String, index: true, sparse: true },
+  phone: String,
+  emailVerified: { type: Boolean, default: false },
+  wishlist: [String],
+  // One-time codes (hashed) for email verification and password reset. Never returned by the API.
+  codes: { type: Schema.Types.Mixed, default: {} },
   shippingAddress: AddressSchema,
   billingAddress: AddressSchema,
   card: SavedCardSchema,

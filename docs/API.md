@@ -9,7 +9,7 @@ Protected routes need `Authorization: Bearer <token>` (token from register/login
 
 Legend: 🔓 public · 🔐 signed-in user · 🛡️ admin only
 
-Passwords: 8+ characters with a letter and a number. Addresses: `{ fullName, street, city, province (ON, QC, ...), postalCode, phone }`. Cards: `{ cardholderName, number, expiryMonth, expiryYear, cvv? }` - checked with the Luhn algorithm and expiry; only brand, last 4 digits and expiry are ever stored.
+Passwords: 8+ characters with a letter and a number. Phones: 10 digits, stored as `416-555-0100`. Registration requires `phone`; a `card` must include `cvv` (checked, never stored). Addresses: `{ fullName, street, city, province (ON, QC, ...), postalCode, phone }`. Cards: `{ cardholderName, number, expiryMonth, expiryYear, cvv? }` - checked with the Luhn algorithm and expiry; only brand, last 4 digits and expiry are ever stored.
 
 ## Identity - `/api/auth`
 
@@ -18,6 +18,10 @@ Passwords: 8+ characters with a letter and a number. Addresses: `{ fullName, str
 | POST | `/register` | 🔓 | `{ email, password, firstName, lastName, shippingAddress?, billingAddress?, card? }` | **201** `{ token, user }` |
 | POST | `/login` | 🔓 | `{ email, password }` | `{ token, user }` |
 | POST | `/google` | 🔓 | `{ credential }` (Google ID token from Google Identity Services) | `{ token, user, created }` - signs in, or creates a customer account |
+| POST | `/verify-email/send` | 🔐 | — | `{ sent, delivered, demoCode? }` - emails a 6-digit code (15 min, 5 tries, 30 s between sends) |
+| POST | `/verify-email` | 🔐 | `{ code }` | `{ user }` with `emailVerified: true` |
+| POST | `/forgot-password` | 🔓 | `{ email }` | same reply whether or not the email exists |
+| POST | `/reset-password` | 🔓 | `{ email, code, password }` | `{ message }` |
 | POST | `/logout` | 🔐 | - | `{ message }` |
 
 ## Profile - `/api/users`
@@ -92,6 +96,10 @@ Adding more than the stock left returns **400** `Only N left in stock for <name>
 
 Body `{ amount, cardholderName, number, expiryMonth, expiryYear, cvv }` (or `{ amount, savedCard: true, last4, cvv }`).
 Returns `{ approved: true, authorizationId }` or **402** `{ approved: false, message: "Credit Card Authorization Failed." }`. Every 3rd request is denied.
+
+## Wishlist - `/api/wishlist` (🔐)
+
+`GET /` → `{ items }` · `POST /:itemId` adds · `DELETE /:itemId` removes. Kept on the account, so it survives logout.
 
 ## Chatbot
 

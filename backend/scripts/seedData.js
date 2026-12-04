@@ -44,7 +44,7 @@ async function seed() {
   const users = [];
   for (const { password, ...person } of PEOPLE) {
     const passwordHash = await bcrypt.hash(password, 10);
-    users.push(await userDAO.create({ ...person, billingAddress: person.shippingAddress, passwordHash }));
+    users.push(await userDAO.create({ ...person, phone: person.shippingAddress.phone, emailVerified: true, wishlist: [], billingAddress: person.shippingAddress, passwordHash }));
   }
 
   const items = [];

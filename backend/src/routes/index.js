@@ -32,6 +32,10 @@ router.post('/auth/register', c.auth.register);
 router.post('/auth/login', c.auth.login);
 router.post('/auth/google', c.auth.google);
 router.get('/config', c.auth.config);
+router.post('/auth/verify-email/send', requireAuth, c.auth.sendVerification);
+router.post('/auth/verify-email', requireAuth, c.auth.verifyEmail);
+router.post('/auth/forgot-password', c.auth.forgotPassword);
+router.post('/auth/reset-password', c.auth.resetPassword);
 router.post('/auth/logout', requireAuth, c.auth.logout);
 
 // Profile
@@ -47,6 +51,11 @@ router.get('/items/models', c.catalog.models);
 router.get('/items/:id', c.catalog.get);
 router.get('/items/:id/reviews', c.catalog.reviews);
 router.post('/items/:id/reviews', requireAuth, c.catalog.addReview);
+
+// Wishlist (bonus)
+router.get('/wishlist', requireAuth, c.wishlist.get);
+router.post('/wishlist/:itemId', requireAuth, c.wishlist.add);
+router.delete('/wishlist/:itemId', requireAuth, c.wishlist.remove);
 
 // Shopping cart
 router.get('/cart', requireAuth, c.cart.get);

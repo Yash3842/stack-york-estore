@@ -8,6 +8,10 @@ const { seed } = require('../scripts/seedData');
 async function start() {
   if (DAOFactory.store === 'mongo') {
     await Database.getInstance().connect();
+    // One-time upgrade: accounts created before email verification existed count as verified.
+    const { User } = require('./models');
+    const { modifiedCount } = await User.updateMany({ emailVerified: { $exists: false } }, { $set: { emailVerified: true } });
+    if (modifiedCount) console.log(`[db] marked ${modifiedCount} existing account(s) as verified`);
   } else {
     console.log('[db] using the in-memory data store (data resets on restart)');
   }

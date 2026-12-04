@@ -2,7 +2,7 @@
 const { User } = require('../../models');
 const { escapeRegex, paging } = require('../queryHelpers');
 
-const PUBLIC = '-passwordHash';
+const PUBLIC = '-passwordHash -codes';
 
 class MongoUserDAO {
   async create(data) {
@@ -10,8 +10,10 @@ class MongoUserDAO {
     return this.findById(doc._id);
   }
 
-  async findById(id) {
-    return User.findById(id).select(PUBLIC).lean();
+  async findById(id, { withSecrets = false } = {}) {
+    const q = User.findById(id);
+    if (!withSecrets) q.select(PUBLIC);
+    return q.lean();
   }
 
   async findByEmail(email, { withPassword = false } = {}) {

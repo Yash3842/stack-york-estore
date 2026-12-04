@@ -46,7 +46,7 @@
     });
   }
 
-  const addrText = (a) => `${esc(a.fullName)}<br>${esc(a.street)}<br>${esc(a.city)}, ${esc(a.province)} ${esc(a.postalCode)}<br>${esc(a.phone)}`;
+  const addrText = (a) => `${esc(a.fullName)}<br>${esc(window.UI.streetLine(a))}<br>${esc(a.city)}, ${esc(a.province)} ${esc(a.postalCode)}<br>${esc(a.phone)}`;
 
   function memberView() {
     const savedAddr = user.shippingAddress;

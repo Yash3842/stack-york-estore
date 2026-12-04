@@ -143,6 +143,7 @@ async function checkout(userId, body = {}) {
     payment: { brand: card.masked.brand, last4: card.masked.last4, authorizationId: result.authorizationId },
   });
   await carts().save(userId, []);
+  require('./accountService').sendOrderConfirmation(user, order); // not awaited: email must not slow checkout
 
   for (const r of reserved) {
     await InventorySubject.notify({ item: r.updated, change: -r.quantity, reason: 'sale', by: user.email, note: order.orderNumber });

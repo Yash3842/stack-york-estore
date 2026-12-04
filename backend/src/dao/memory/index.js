@@ -7,7 +7,7 @@ const AppError = require('../../utils/AppError');
 const { MemoryCollection } = require('./MemoryStore');
 const { SORTS, paging, comparator, dateRange } = require('../queryHelpers');
 
-const strip = ({ passwordHash, ...rest }) => rest;
+const strip = ({ passwordHash, codes, ...rest }) => rest;
 const ci = (s) => String(s ?? '').toLowerCase();
 
 class MemoryUserDAO {
@@ -21,9 +21,10 @@ class MemoryUserDAO {
     return strip(this.col.insert({ role: 'customer', ...data, email }));
   }
 
-  async findById(id) {
+  async findById(id, { withSecrets = false } = {}) {
     const u = this.col.get(id);
-    return u ? strip(u) : null;
+    if (!u) return null;
+    return withSecrets ? u : strip(u);
   }
 
   async findByEmail(email, { withPassword = false } = {}) {

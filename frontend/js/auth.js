@@ -44,6 +44,12 @@
     if (param('next')) qs('#login-link').href = `login.html?next=${encodeURIComponent(next())}`;
     qs('#ship').innerHTML = addressForm('shippingAddress');
     qs('#card').innerHTML = cardForm('card');
+    // Use the mobile number as the address phone unless the person types a different one.
+    form.phone.addEventListener('input', () => {
+      const p = form.querySelector('[name="shippingAddress.phone"]');
+      if (!p.dataset.touched) p.value = form.phone.value;
+    });
+    form.querySelector('[name="shippingAddress.phone"]').addEventListener('input', (e) => { e.target.dataset.touched = '1'; });
     qs('#addCard').addEventListener('change', (e) => { qs('#card').disabled = !e.target.checked; qs('#card').hidden = !e.target.checked; });
 
     form.addEventListener('submit', async (e) => {
@@ -55,9 +61,13 @@
       const btn = e.submitter;
       busy(btn, true, 'Creating account...');
       try {
-        await Session.start(await api.post('/auth/register', data, { auth: false }));
-        toast('Account created - welcome!');
-        done();
+        const result = await api.post('/auth/register', data, { auth: false });
+        await Session.start(result);
+        if (result.verification?.demoCode) {
+          try { sessionStorage.setItem('sy_demo_code', result.verification.demoCode); } catch { /* ignore */ }
+        }
+        toast(`Account created - we emailed a 6-digit code to ${data.email} to verify it`);
+        setTimeout(done, 900);
       } catch (err) {
         busy(btn, false);
         showError(qs('#err'), err);

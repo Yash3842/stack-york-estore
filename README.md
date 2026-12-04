@@ -66,7 +66,7 @@ Test card: `4242 4242 4242 4242`, any future expiry, any 3-digit CVV. **Every 3r
 cd backend && npm test
 ```
 
-27 automated API tests (Node's built-in test runner + supertest) cover every required use case and bad-input cases: registration/login validation, catalog filter/search/sort, cart stock limits, cart kept across logout, checkout (inventory reduced, cart emptied, history updated), every-3rd payment denial with rollback, concurrent over-ordering (409), admin authorisation, sales filters, inventory changes and history, customer updates. They run on the in-memory DAOs so they need no database.
+35 automated API tests (Node's built-in test runner + supertest) cover every required use case and bad-input cases: registration/login validation, catalog filter/search/sort, cart stock limits, cart kept across logout, checkout (inventory reduced, cart emptied, history updated), every-3rd payment denial with rollback, concurrent over-ordering (409), admin authorisation, sales filters, inventory changes and history, customer updates. They run on the in-memory DAOs so they need no database.
 
 To run the same tests against a real MongoDB (wipes the `estore_test` database first):
 
@@ -83,7 +83,7 @@ A Postman collection with good and bad-input requests for every endpoint is in [
 
 **Administrators** - sales history filtered by customer, product, date and status, with order details · sales summary with revenue by category and by day, top products, low stock, print/save as PDF · inventory: add products (with image upload), edit price/quantity/details, +/- stock · inventory history (every stock change, who and why) · customer accounts: search, view with purchase history, update info and card.
 
-**Extras (bonus)** - payment as a separate REST web service · admins can approve a declined payment · Singleton, Factory and Observer patterns in addition to MVC + DAO · switchable data store · cart kept after logout and guest cart merged on login · reviews and 5-star ratings · "almost gone" low-stock badges · featured/hot products · store-helper chatbot · encrypted passwords (bcrypt) and masked cards · responsive layout.
+**Extras (bonus)** - email verification and password reset with 6-digit codes · order confirmation emails · wishlist kept after logout · payment as a separate REST web service · admins can approve a declined payment · Singleton, Factory and Observer patterns in addition to MVC + DAO · switchable data store · cart kept after logout and guest cart merged on login · reviews and 5-star ratings · "almost gone" low-stock badges · featured/hot products · store-helper chatbot · encrypted passwords (bcrypt) and masked cards · responsive layout.
 
 ## Project layout
 

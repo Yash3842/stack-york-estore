@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reset your password - Stack@York</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="main">
+    <div class="auth-wrap card">
+      <span class="eyebrow">Password help</span>
+      <h1>Reset your password.</h1>
+      <form id="step1" novalidate>
+        <p class="muted">Enter your account email and we'll send you a 6-digit code.</p>
+        <label>Email<input name="email" type="email" required autocomplete="email" autofocus></label>
+        <div id="err1" class="alert alert-err" hidden></div>
+        <button class="btn btn-accent btn-block" type="submit">Send code</button>
+      </form>
+      <form id="step2" novalidate hidden>
+        <div class="alert alert-ok" id="sent"></div>
+        <label>6-digit code<input name="code" inputmode="numeric" maxlength="6" required autocomplete="one-time-code" placeholder="123456"></label>
+        <label>New password<input name="password" type="password" required autocomplete="new-password" placeholder="At least 8 characters, a letter and a number"></label>
+        <label>Confirm new password<input name="confirm" type="password" required autocomplete="new-password"></label>
+        <div id="err2" class="alert alert-err" hidden></div>
+        <button class="btn btn-accent btn-block" type="submit">Set new password</button>
+        <p class="small" style="margin:10px 0 0"><button class="linklike" type="button" id="again">Send the code again</button></p>
+      </form>
+      <p class="muted" style="margin-bottom:0"><a href="login.html">Back to sign in</a></p>
+    </div>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    (function () {
+      const { api } = window.Api;
+      const { qs, esc, showError, busy, toast } = window.UI;
+      let email = '';
+      async function send(btn) {
+        busy(btn, true, 'Sending...');
+        try {
+          const r = await api.post('/auth/forgot-password', { email }, { auth: false });
+          qs('#step1').hidden = true;
+          qs('#step2').hidden = false;
+          qs('#sent').innerHTML = `${esc(r.message)}${r.demoCode ? `<br><span class="small">Demo mode (no email server configured) - your code is <span class="demo-code">${esc(r.demoCode)}</span></span>` : ''}`;
+        } catch (err) { showError(qs('#err1').hidden ? qs('#err2') : qs('#err1'), err); }
+        busy(btn, false);
+      }
+      document.addEventListener('DOMContentLoaded', () => {
+        qs('#step1').addEventListener('submit', (e) => { e.preventDefault(); email = e.target.email.value.trim(); send(e.submitter); });
+        qs('#again').addEventListener('click', (e) => send(e.target));
+        qs('#step2').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const f = e.target;
+          if (f.password.value !== f.confirm.value) return showError(qs('#err2'), new Error('Passwords do not match'));
+          busy(e.submitter, true, 'Saving...');
+          try {
+            await api.post('/auth/reset-password', { email, code: f.code.value.trim(), password: f.password.value }, { auth: false });
+            toast('Password updated - please sign in');
+            setTimeout(() => { location.href = 'login.html'; }, 900);
+          } catch (err) { busy(e.submitter, false); showError(qs('#err2'), err); }
+          return undefined;
+        });
+      });
+    }());
+  </script>
+</body>
+</html>

@@ -7,7 +7,7 @@ const AppError = require('./AppError');
 const PROVINCES = ['AB', 'BC', 'MB', 'NB', 'NL', 'NS', 'NT', 'NU', 'ON', 'PE', 'QC', 'SK', 'YT'];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const POSTAL_RE = /^[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d$/;
-const PHONE_RE = /^[0-9+()\-\s]{7,20}$/;
+const PHONE_CHARS_RE = /^[0-9+()\-.\s]{10,20}$/;
 const OBJECT_ID_RE = /^[a-f0-9]{24}$/i;
 
 const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -69,17 +69,26 @@ function address(value, field = 'Address', { required = true } = {}) {
   if (!PROVINCES.includes(province)) throw AppError.badRequest(`${field}: province must be a Canadian province code like ON or QC`);
   const postalCode = str(value.postalCode, `${field}: postal code`, { max: 7 }).toUpperCase().replace(/[\s-]/g, '');
   if (!POSTAL_RE.test(postalCode)) throw AppError.badRequest(`${field}: postal code must look like M3J 1P3`);
-  const phone = str(value.phone, `${field}: phone`, { max: 20 });
-  if (!PHONE_RE.test(phone)) throw AppError.badRequest(`${field}: phone number is not valid`);
+  const phone = phoneNumber(value.phone, `${field}: phone`);
   return {
     fullName: str(value.fullName, `${field}: full name`, { max: 80 }),
     street: str(value.street, `${field}: street`, { max: 120 }),
+    unit: str(value.unit, `${field}: apt/unit`, { required: false, max: 20 }) || '',
     city: str(value.city, `${field}: city`, { max: 60 }),
     province,
     postalCode: `${postalCode.slice(0, 3)} ${postalCode.slice(3)}`,
     phone,
     country: 'Canada',
   };
+}
+
+/** A 10-digit North American phone number, returned as 416-555-0100. */
+function phoneNumber(value, field = 'Phone') {
+  const raw = str(value, field, { max: 20 });
+  let digits = raw.replace(/\D/g, '');
+  if (digits.length === 11 && digits.startsWith('1')) digits = digits.slice(1);
+  if (!PHONE_CHARS_RE.test(raw) || digits.length !== 10) throw AppError.badRequest(`${field} must be a 10-digit number like 416-555-0100`);
+  return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
 }
 
 /** Luhn checksum - the same check real card forms use to catch typos. */
@@ -158,5 +167,5 @@ function date(value, field) {
 }
 
 module.exports = {
-  PROVINCES, isPlainObject, str, email, password, int, money, address, card, cvv, maskCard, cardBrand, objectId, date, luhn,
+  PROVINCES, isPlainObject, str, email, password, phoneNumber, int, money, address, card, cvv, maskCard, cardBrand, objectId, date, luhn,
 };

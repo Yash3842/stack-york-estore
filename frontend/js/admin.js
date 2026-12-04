@@ -14,7 +14,7 @@
   }
   const closeDialog = () => qs('#dlg').close();
   const statusBadge = (s) => (s === 'paid' ? '<span class="badge badge-ok">Paid</span>' : '<span class="badge badge-fail">Payment failed</span>');
-  const addr = (a) => (a ? `${esc(a.fullName)}, ${esc(a.street)}, ${esc(a.city)} ${esc(a.province)} ${esc(a.postalCode)} &middot; ${esc(a.phone)}` : '<span class="muted">none</span>');
+  const addr = (a) => (a ? `${esc(a.fullName)}, ${esc(window.UI.streetLine(a))}, ${esc(a.city)} ${esc(a.province)} ${esc(a.postalCode)} &middot; ${esc(a.phone)}` : '<span class="muted">none</span>');
 
   /* ---------- overview ---------- */
   async function loadOverview() {

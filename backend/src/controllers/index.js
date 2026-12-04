@@ -10,6 +10,9 @@ const cartService = require('../services/cartService');
 const orderService = require('../services/orderService');
 const adminService = require('../services/adminService');
 const chatService = require('../services/chatService');
+const accountService = require('../services/accountService');
+const wishlistService = require('../services/wishlistService');
+const { MailerFactory } = require('../services/mail/MailerFactory');
 const { PaymentGatewayFactory } = require('../services/payment/PaymentGatewayFactory');
 const v = require('../utils/validators');
 const AppError = require('../utils/AppError');
@@ -20,7 +23,11 @@ const auth = {
   register: async (req, res) => ok(res, await authService.register(req.body), 201),
   login: async (req, res) => ok(res, await authService.login(req.body)),
   google: async (req, res) => ok(res, await authService.loginWithGoogle(req.body)),
-  config: async (_req, res) => ok(res, { googleClientId: require('../config').googleClientId || null }),
+  config: async (_req, res) => ok(res, { googleClientId: require('../config').googleClientId || null, emailDelivers: MailerFactory.delivers }),
+  sendVerification: async (req, res) => ok(res, await accountService.sendVerification(req.user._id)),
+  verifyEmail: async (req, res) => ok(res, { user: await accountService.verifyEmail(req.user._id, req.body) }),
+  forgotPassword: async (req, res) => ok(res, await accountService.forgotPassword(req.body)),
+  resetPassword: async (req, res) => ok(res, await accountService.resetPassword(req.body)),
   logout: async (_req, res) => ok(res, { message: 'Logged out' }),
 };
 
@@ -86,8 +93,14 @@ const admin = {
   },
 };
 
+const wishlist = {
+  get: async (req, res) => ok(res, { items: await wishlistService.get(req.user._id) }),
+  add: async (req, res) => ok(res, { items: await wishlistService.add(req.user._id, req.params.itemId) }),
+  remove: async (req, res) => ok(res, { items: await wishlistService.remove(req.user._id, req.params.itemId) }),
+};
+
 const chat = {
   reply: async (req, res) => ok(res, await chatService.reply(req.body)),
 };
 
-module.exports = { auth, users, catalog, cart, orders, payment, admin, chat };
+module.exports = { auth, users, catalog, cart, orders, payment, admin, chat, wishlist };

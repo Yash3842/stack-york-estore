@@ -10,11 +10,14 @@
 <body>
   <main id="main">
     <h1 id="hello">My account</h1>
+    <div id="verify"></div>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" aria-selected="true" data-tab="orders">Purchase history</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="wishlist">Wishlist</button>
       <button class="tab" role="tab" aria-selected="false" data-tab="profile">Profile &amp; addresses</button>
     </div>
     <section id="tab-orders" role="tabpanel"><div class="skeleton" style="min-height:200px"></div></section>
+    <section id="tab-wishlist" role="tabpanel" hidden></section>
     <section id="tab-profile" role="tabpanel" hidden></section>
   </main>
   <script src="js/config.js"></script>

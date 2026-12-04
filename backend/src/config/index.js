@@ -26,6 +26,15 @@ const config = {
   // Public OAuth Client ID from Google Cloud Console. Empty = Google sign-in hidden.
   googleClientId: process.env.GOOGLE_CLIENT_ID || '',
 
+  // Email: "console" (log only, default), "brevo" (HTTPS API) or "smtp".
+  mailProvider: (process.env.MAIL_PROVIDER || 'console').toLowerCase(),
+  mailFrom: process.env.MAIL_FROM || 'no-reply@stackyork.example',
+  mailFromName: process.env.MAIL_FROM_NAME || 'Stack@York',
+  brevoApiKey: process.env.BREVO_API_KEY || '',
+  smtpUrl: process.env.SMTP_URL || '',
+  // Demo only: when no real mail provider is set, return codes in the API response.
+  showDemoCodes: process.env.SHOW_DEMO_CODES !== 'false',
+
   corsOrigin: process.env.CORS_ORIGIN || '*',
   lowStockThreshold: Number(process.env.LOW_STOCK_THRESHOLD) || 3,
 

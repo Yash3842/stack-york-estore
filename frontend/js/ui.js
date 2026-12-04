@@ -15,6 +15,9 @@
   const TAX = { AB: 0.05, BC: 0.12, MB: 0.12, NB: 0.15, NL: 0.15, NS: 0.14, NT: 0.05, NU: 0.05, ON: 0.13, PE: 0.15, QC: 0.14975, SK: 0.11, YT: 0.05 };
   const PROVINCES = Object.keys(TAX);
 
+  /** "4700 Keele St, Unit 12" */
+  const streetLine = (a) => (a ? `${a.street}${a.unit ? `, ${a.unit}` : ''}` : '');
+
   function stars(rating, count) {
     const full = Math.round(rating || 0);
     const s = '★★★★★'.slice(0, full) + '☆☆☆☆☆'.slice(0, 5 - full);
@@ -110,9 +113,12 @@
     return `
       <div class="grid2">
         <label>Full name<input name="${prefix}.fullName" required maxlength="80" autocomplete="name" value="${esc(a.fullName || '')}"></label>
-        <label>Phone<input name="${prefix}.phone" required maxlength="20" autocomplete="tel" value="${esc(a.phone || '')}" placeholder="416-555-0123"></label>
+        <label>Phone (10 digits)<input name="${prefix}.phone" type="tel" required maxlength="20" autocomplete="tel" value="${esc(a.phone || '')}" placeholder="416-555-0123"></label>
       </div>
-      <label>Street address<input name="${prefix}.street" required maxlength="120" autocomplete="street-address" value="${esc(a.street || '')}"></label>
+      <div class="grid-street">
+        <label>Street address<input name="${prefix}.street" required maxlength="120" autocomplete="address-line1" value="${esc(a.street || '')}" placeholder="4700 Keele St"></label>
+        <label>Apt / Unit <span class="muted">(optional)</span><input name="${prefix}.unit" maxlength="20" autocomplete="address-line2" value="${esc(a.unit || '')}" placeholder="Unit 12"></label>
+      </div>
       <div class="grid3">
         <label>City<input name="${prefix}.city" required maxlength="60" autocomplete="address-level2" value="${esc(a.city || '')}"></label>
         <label>Province<select name="${prefix}.province" required>${opt}</select></label>
@@ -168,7 +174,7 @@
   }
 
   window.UI = {
-    money, esc, qs, qsa, param, date, dateTime, stars, stockBadge, toast, mountLayout, requireLogin,
+    money, esc, qs, qsa, param, streetLine, date, dateTime, stars, stockBadge, toast, mountLayout, requireLogin,
     addressForm, cardForm, formData, showError, busy, TAX, PROVINCES,
   };
 

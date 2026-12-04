@@ -35,7 +35,7 @@ async function login(email, password) {
 
 async function newCustomer(extra = {}) {
   const email = `u${Date.now()}${Math.random().toString(16).slice(2, 6)}@test.ca`;
-  const res = await api().post('/api/auth/register').send({ email, password: 'Passw0rd!', firstName: 'Test', lastName: 'User', shippingAddress: ADDRESS, ...extra });
+  const res = await api().post('/api/auth/register').send({ email, password: 'Passw0rd!', firstName: 'Test', lastName: 'User', phone: '(416) 555-0100', shippingAddress: ADDRESS, ...extra });
   assert.equal(res.status, 201, res.body.message);
   return res.body;
 }
@@ -70,6 +70,7 @@ describe('identity', () => {
     assert.equal(user.card.last4, '4242');
     assert.equal(user.card.number, undefined);
     assert.equal(user.shippingAddress.postalCode, 'M3J 1P3');
+    assert.equal(user.shippingAddress.phone, '416-555-0100');
   });
 
   test('register rejects bad input with clear messages', async () => {
@@ -80,6 +81,9 @@ describe('identity', () => {
       [{ email: 'x@y.ca', password: 'Passw0rd!', firstName: 'a', lastName: 'b', shippingAddress: { ...ADDRESS, province: 'XX' } }, /province/],
       [{ email: 'x@y.ca', password: 'Passw0rd!', firstName: 'a', lastName: 'b', card: { ...CARD, number: '4242424242424241' } }, /Card number/],
       [{ email: 'x@y.ca', password: 'Passw0rd!', firstName: 'a', lastName: 'b', card: { ...CARD, cvv: undefined } }, /CVV/],
+      [{ email: 'x@y.ca', password: 'Passw0rd!', firstName: 'a', lastName: 'b', phone: '555-0100' }, /10-digit/],
+      [{ email: 'x@y.ca', password: 'Passw0rd!', firstName: 'a', lastName: 'b' }, /Phone is required/],
+      [{ email: 'x@y.ca', password: 'Passw0rd!', firstName: 'a', lastName: 'b', phone: '4165550100', shippingAddress: { ...ADDRESS, phone: '12345' } }, /10-digit/],
     ];
     for (const [body, re] of cases) {
       const res = await api().post('/api/auth/register').send(body);
@@ -147,6 +151,86 @@ describe('google sign-in', () => {
     assert.equal(res.body.user.lastName, 'Martin');
     googleAuth.setVerifier(null);
     config.googleClientId = old;
+  });
+});
+
+describe('email codes, password reset and wishlist', () => {
+  const { MailerFactory, ConsoleMailer } = require('../src/services/mail/MailerFactory');
+  const lastCode = (outbox) => outbox[0].text.match(/(\d{6})/)[1];
+
+  test('registration emails a 6-digit code; verifying it marks the email verified', async () => {
+    const mailer = new ConsoleMailer();
+    MailerFactory.set(mailer);
+    const { token, user, verification } = await newCustomer();
+    assert.equal(user.emailVerified, false);
+    assert.equal(user.phone, '416-555-0100');
+    assert.equal(user.codes, undefined);
+    assert.equal(verification.sent, true);
+    assert.match(mailer.outbox[0].subject, /verification code/);
+    const code = lastCode(mailer.outbox);
+    assert.equal(verification.demoCode, code);
+    const wrong = await api().post('/api/auth/verify-email').set(auth(token)).send({ code: code === '000000' ? '111111' : '000000' });
+    assert.equal(wrong.status, 400);
+    assert.equal((await api().post('/api/auth/verify-email').set(auth(token)).send({ code: 'abc' })).status, 400);
+    const ok = await api().post('/api/auth/verify-email').set(auth(token)).send({ code });
+    assert.equal(ok.body.user.emailVerified, true);
+    assert.equal((await api().post('/api/auth/verify-email/send').set(auth(token))).body.alreadyVerified, true);
+  });
+
+  test('resending a code too quickly is refused', async () => {
+    MailerFactory.set(new ConsoleMailer());
+    const { token } = await newCustomer();
+    assert.equal((await api().post('/api/auth/verify-email/send').set(auth(token))).status, 429);
+  });
+
+  test('forgot password: same answer for unknown emails, code resets the password', async () => {
+    const mailer = new ConsoleMailer();
+    MailerFactory.set(mailer);
+    const unknown = await api().post('/api/auth/forgot-password').send({ email: 'nobody@nowhere.ca' });
+    assert.equal(unknown.status, 200);
+    assert.equal(unknown.body.demoCode, undefined);
+    const email = `reset${Date.now()}@test.ca`;
+    await api().post('/api/auth/register').send({ email, password: 'OldPassw0rd', firstName: 'R', lastName: 'S', phone: '6475550199' });
+    await new Promise((r) => setTimeout(r, 10));
+    // the registration code was just sent; the reset code is a different purpose so it is allowed
+    const sent = await api().post('/api/auth/forgot-password').send({ email });
+    assert.equal(sent.body.message, unknown.body.message);
+    const code = sent.body.demoCode;
+    assert.match(code, /^\d{6}$/);
+    const bad = await api().post('/api/auth/reset-password').send({ email, code: '999999' === code ? '999998' : '999999', password: 'NewPassw0rd' });
+    assert.equal(bad.status, 400);
+    const good = await api().post('/api/auth/reset-password').send({ email, code, password: 'NewPassw0rd' });
+    assert.equal(good.status, 200);
+    assert.equal((await api().post('/api/auth/login').send({ email, password: 'OldPassw0rd' })).status, 401);
+    assert.equal((await api().post('/api/auth/login').send({ email, password: 'NewPassw0rd' })).status, 200);
+    assert.equal((await api().post('/api/auth/reset-password').send({ email, code, password: 'Another1x' })).status, 400);
+  });
+
+  test('checkout sends an order confirmation email', async () => {
+    const mailer = new ConsoleMailer();
+    MailerFactory.set(mailer);
+    PaymentGatewayFactory.set(PaymentGatewayFactory.create('local'));
+    const { token } = await newCustomer({ card: CARD });
+    await api().post('/api/cart/items').set(auth(token)).send({ itemId: items[1]._id, quantity: 1 });
+    const res = await api().post('/api/orders/checkout').set(auth(token)).send({ useSavedShipping: true, useSavedCard: true, card: { cvv: '123' } });
+    assert.equal(res.status, 201);
+    await new Promise((r) => setTimeout(r, 20));
+    assert.ok(mailer.outbox.some((m) => m.subject.includes(res.body.order.orderNumber)));
+  });
+
+  test('wishlist: add, list, remove; kept on the account', async () => {
+    const { token } = await newCustomer();
+    assert.deepEqual((await api().get('/api/wishlist').set(auth(token))).body.items, []);
+    await api().post(`/api/wishlist/${items[0]._id}`).set(auth(token));
+    const two = await api().post(`/api/wishlist/${items[3]._id}`).set(auth(token));
+    assert.equal(two.body.items.length, 2);
+    assert.equal(two.body.items[0]._id, items[3]._id);
+    await api().post(`/api/wishlist/${items[3]._id}`).set(auth(token)); // no duplicates
+    assert.equal((await api().get('/api/users/me').set(auth(token))).body.user.wishlist.length, 2);
+    const left = await api().delete(`/api/wishlist/${items[0]._id}`).set(auth(token));
+    assert.equal(left.body.items.length, 1);
+    assert.equal((await api().post('/api/wishlist/aaaaaaaaaaaaaaaaaaaaaaaa').set(auth(token))).status, 404);
+    assert.equal((await api().get('/api/wishlist')).status, 401);
   });
 });
 
@@ -249,7 +333,7 @@ describe('cart', () => {
 
   test('cart is kept across logout/login and guest cart merges in', async () => {
     const email = `keep${Date.now()}@test.ca`;
-    await api().post('/api/auth/register').send({ email, password: 'Passw0rd!', firstName: 'K', lastName: 'P' });
+    await api().post('/api/auth/register').send({ email, password: 'Passw0rd!', firstName: 'K', lastName: 'P', phone: '4165550100' });
     let token = await login(email, 'Passw0rd!');
     await api().post('/api/cart/items').set(auth(token)).send({ itemId: items[0]._id, quantity: 1 });
     await api().post('/api/auth/logout').set(auth(token));

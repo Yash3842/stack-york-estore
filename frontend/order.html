@@ -18,7 +18,7 @@
     (function () {
       const { api } = window.Api;
       const { qs, esc, money, dateTime, param, requireLogin } = window.UI;
-      const addr = (a) => a ? `${esc(a.fullName)}<br>${esc(a.street)}<br>${esc(a.city)}, ${esc(a.province)} ${esc(a.postalCode)}<br>${esc(a.phone)}` : '-';
+      const addr = (a) => a ? `${esc(a.fullName)}<br>${esc(window.UI.streetLine(a))}<br>${esc(a.city)}, ${esc(a.province)} ${esc(a.postalCode)}<br>${esc(a.phone)}` : '-';
       document.addEventListener('DOMContentLoaded', async () => {
         if (!requireLogin()) return;
         try {
