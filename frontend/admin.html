@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin - Stack@York</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="main">
+    <div class="toolbar"><h1 style="margin:0">Store admin</h1><span class="muted small" id="who"></span></div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-tab="overview">Overview</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="sales">Sales history</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="inventory">Inventory</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="history">Inventory history</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="customers">Customers</button>
+    </div>
+
+    <section id="tab-overview" role="tabpanel">
+      <div class="filter-bar no-print">
+        <label>From<input type="date" id="sum-from"></label>
+        <label>To<input type="date" id="sum-to"></label>
+        <button class="btn btn-sm" id="sum-apply">Apply</button>
+        <button class="btn btn-ghost btn-sm" id="sum-print" title="Use your browser's Save as PDF">Print / save as PDF</button>
+      </div>
+      <div id="overview"></div>
+    </section>
+
+    <section id="tab-sales" role="tabpanel" hidden>
+      <form class="filter-bar" id="sales-filter">
+        <label>Customer<select name="customerId" id="f-customer"><option value="">All customers</option></select></label>
+        <label>Product<select name="itemId" id="f-item"><option value="">All products</option></select></label>
+        <label>From<input type="date" name="from"></label>
+        <label>To<input type="date" name="to"></label>
+        <label>Status<select name="status"><option value="paid">Paid</option><option value="payment_failed">Payment failed</option><option value="all">All</option></select></label>
+        <button class="btn btn-sm" type="submit">Filter</button>
+        <button class="btn btn-ghost btn-sm" type="reset">Reset</button>
+      </form>
+      <div id="sales"></div>
+    </section>
+
+    <section id="tab-inventory" role="tabpanel" hidden>
+      <div class="filter-bar">
+        <label>Search<input type="search" id="inv-q" placeholder="Name, brand, SKU"></label>
+        <label class="check" style="margin:0 0 10px"><input type="checkbox" id="inv-low"> Low stock only</label>
+        <button class="btn btn-accent btn-sm" id="inv-new" style="margin-left:auto">+ Add product</button>
+      </div>
+      <div id="inventory"></div>
+    </section>
+
+    <section id="tab-history" role="tabpanel" hidden><div id="history"></div></section>
+
+    <section id="tab-customers" role="tabpanel" hidden>
+      <div class="filter-bar"><label>Search<input type="search" id="cust-q" placeholder="Name or email"></label></div>
+      <div id="customers"></div>
+    </section>
+  </main>
+
+  <dialog id="dlg"><div class="dlg-head"><h2 id="dlg-title"></h2><button class="close" aria-label="Close" onclick="this.closest('dialog').close()">&times;</button></div><div class="dlg-body" id="dlg-body"></div></dialog>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

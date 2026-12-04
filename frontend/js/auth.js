@@ -1,0 +1,70 @@
+/** Login and registration views. */
+(function () {
+  const { api, Session } = window.Api;
+  const { qs, param, formData, showError, busy, addressForm, cardForm, toast } = window.UI;
+
+  // Only allow redirects back to our own pages.
+  const next = () => {
+    const n = param('next') || '';
+    return /^[a-z-]+\.html(\?[\w=&%.-]*)?$/i.test(n) ? n : 'index.html';
+  };
+
+  function done() {
+    const n = next();
+    location.href = n === 'index.html' && Session.isAdmin ? 'admin.html' : n;
+  }
+
+  function initLogin(form) {
+    if (param('next')) qs('#reg-link').href = `register.html?next=${encodeURIComponent(next())}`;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = formData(form);
+      if (!data.email || !data.password) return showError(qs('#err'), new Error('Enter your email and password'));
+      const btn = e.submitter;
+      busy(btn, true, 'Signing in...');
+      try {
+        await Session.start(await api.post('/auth/login', data, { auth: false }));
+        toast('Welcome back!');
+        done();
+      } catch (err) {
+        busy(btn, false);
+        showError(qs('#err'), err);
+      }
+      return undefined;
+    });
+  }
+
+  function initRegister(form) {
+    if (param('next')) qs('#login-link').href = `login.html?next=${encodeURIComponent(next())}`;
+    qs('#ship').innerHTML = addressForm('shippingAddress');
+    qs('#card').innerHTML = cardForm('card', { withCvv: false });
+    qs('#addCard').addEventListener('change', (e) => { qs('#card').disabled = !e.target.checked; qs('#card').hidden = !e.target.checked; });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = formData(form);
+      if (data.password !== data.confirm) return showError(qs('#err'), new Error('Passwords do not match'));
+      delete data.confirm;
+      if (data.card) data.card = { ...data.card, expiryMonth: Number(data.card.expiryMonth), expiryYear: Number(data.card.expiryYear) };
+      const btn = e.submitter;
+      busy(btn, true, 'Creating account...');
+      try {
+        await Session.start(await api.post('/auth/register', data, { auth: false }));
+        toast('Account created - welcome!');
+        done();
+      } catch (err) {
+        busy(btn, false);
+        showError(qs('#err'), err);
+      }
+      return undefined;
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (Session.loggedIn) { done(); return; }
+    const login = qs('#login');
+    const register = qs('#register');
+    if (login) initLogin(login);
+    if (register) initRegister(register);
+  });
+}());

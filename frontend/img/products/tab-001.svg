@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="iPad Air 11&quot; M3">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9ecf2"/><stop offset="1" stop-color="#c9d0dc"/></linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.18"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <circle cx="330" cy="60" r="90" fill="#ffffff" opacity="0.25"/>
+  
+    <rect x="120" y="55" width="160" height="200" rx="16" fill="#3b4252" />
+    <rect x="129" y="64" width="142" height="182" rx="8" fill="#0f1420" />
+    <rect x="129" y="64" width="142" height="182" rx="8" fill="url(#shine)" />
+  <text x="20" y="282" font-family="Inter, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#3b4252" opacity="0.75">APPLE</text>
+</svg>

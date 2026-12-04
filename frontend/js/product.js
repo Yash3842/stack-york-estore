@@ -1,0 +1,134 @@
+/** Product details view: description, brand, price, stock left, add to cart, reviews. */
+(function () {
+  const { api, Session, Cart } = window.Api;
+  const { qs, esc, money, stars, toast, param, date } = window.UI;
+  const id = param('id');
+  let item;
+
+  function stockLine(i) {
+    if (!i.inStock) return '<p class="stock-line out">Sold out - check back soon</p>';
+    if (i.lowStock) return `<p class="stock-line low">Almost gone - only ${i.quantity} left in stock</p>`;
+    return `<p class="stock-line ok">In stock - ${i.quantity} available</p>`;
+  }
+
+  function render() {
+    document.title = `${item.name} - Stack@York`;
+    const specs = Object.entries(item.specs || {});
+    qs('#product').innerHTML = `
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Shop</a> / <a href="index.html?category=${encodeURIComponent(item.category)}">${esc(item.category)}</a> / ${esc(item.name)}</nav>
+      <div class="pdp">
+        <div class="gallery"><img src="${esc(item.imageUrl)}" alt="${esc(item.name)}" width="800" height="600"></div>
+        <div>
+          <span class="brand-line muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:13px">${esc(item.brand)}${item.model ? ` &middot; ${esc(item.model)}` : ''}</span>
+          <h1>${esc(item.name)}</h1>
+          ${item.reviewCount ? `<a href="#reviews">${stars(item.rating, item.reviewCount)}</a>` : '<span class="muted small">No reviews yet</span>'}
+          <div class="price">${money(item.price)}</div>
+          ${stockLine(item)}
+          <p>${esc(item.description)}</p>
+          <div class="buy-row">
+            <div class="qty" role="group" aria-label="Quantity">
+              <button type="button" data-step="-1" aria-label="Decrease quantity">&minus;</button>
+              <input id="qty" type="number" min="1" max="${item.quantity}" value="1" aria-label="Quantity" ${item.inStock ? '' : 'disabled'}>
+              <button type="button" data-step="1" aria-label="Increase quantity">+</button>
+            </div>
+            <button class="btn btn-accent" id="add" ${item.inStock ? '' : 'disabled'}>${item.inStock ? 'Add to cart' : 'Sold out'}</button>
+            <a class="btn btn-ghost" href="index.html">Continue shopping</a>
+          </div>
+          <div id="add-msg" class="alert alert-err" hidden></div>
+          ${specs.length ? `<h3>Specifications</h3><table class="specs"><tbody>
+            <tr><th>Brand</th><td>${esc(item.brand)}</td></tr>
+            <tr><th>Category</th><td>${esc(item.category)}</td></tr>
+            ${specs.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}
+            <tr><th>SKU</th><td>${esc(item.sku)}</td></tr>
+          </tbody></table>` : ''}
+        </div>
+      </div>`;
+
+    const qty = qs('#qty');
+    const clamp = () => {
+      let n = Math.floor(Number(qty.value) || 1);
+      n = Math.max(1, Math.min(n, Math.max(item.quantity, 1)));
+      qty.value = n;
+      return n;
+    };
+    qs('.qty').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-step]');
+      if (!b || !item.inStock) return;
+      qty.value = Number(qty.value || 1) + Number(b.dataset.step);
+      clamp();
+    });
+    qty.addEventListener('change', clamp);
+    qs('#add').addEventListener('click', async () => {
+      const msg = qs('#add-msg');
+      msg.hidden = true;
+      const n = Math.floor(Number(qty.value));
+      if (!Number.isInteger(n) || n < 1) { msg.hidden = false; msg.textContent = 'Enter a quantity of at least 1'; return; }
+      if (n > item.quantity) { msg.hidden = false; msg.textContent = `Only ${item.quantity} left in stock`; return; }
+      try {
+        await Cart.add(item, n);
+        toast(`Added ${n} x ${item.name} to your cart`);
+      } catch (err) {
+        msg.hidden = false;
+        msg.textContent = err.message;
+      }
+    });
+  }
+
+  async function loadReviews() {
+    const data = await api.get(`/items/${id}/reviews`, { auth: false });
+    qs('#reviews').hidden = false;
+    qs('#review-summary').innerHTML = data.count
+      ? `<p style="font-size:18px">${stars(data.average)} <strong>${data.average}</strong> out of 5 &middot; ${data.count} review${data.count === 1 ? '' : 's'}</p>`
+      : '<p class="muted">No reviews yet - be the first.</p>';
+    qs('#review-list').innerHTML = data.reviews.map((r) => `
+      <div class="review">
+        <div>${stars(r.rating)} <strong>${esc(r.userName)}</strong> <span class="muted small">&middot; ${date(r.createdAt)}</span></div>
+        ${r.comment ? `<p style="margin:6px 0 0">${esc(r.comment)}</p>` : ''}
+      </div>`).join('');
+
+    const wrap = qs('#review-form-wrap');
+    if (!Session.loggedIn) {
+      wrap.innerHTML = `<p style="margin:0"><a href="login.html?next=${encodeURIComponent(`product.html?id=${id}`)}">Sign in</a> to write a review.</p>`;
+      return;
+    }
+    if (data.reviews.some((r) => r.userId === Session.user._id)) {
+      wrap.innerHTML = '<p style="margin:0" class="muted">Thanks - you have reviewed this product.</p>';
+      return;
+    }
+    wrap.innerHTML = `
+      <form id="review-form">
+        <h3>Write a review</h3>
+        <fieldset class="rating-input"><legend class="muted small" style="width:100%">Your rating</legend>
+          ${[5, 4, 3, 2, 1].map((n) => `<input type="radio" name="rating" id="r${n}" value="${n}" required><label for="r${n}" title="${n} star${n > 1 ? 's' : ''}">★</label>`).join('')}
+        </fieldset>
+        <label>Comment (optional)<textarea name="comment" maxlength="1000"></textarea></label>
+        <div id="review-err" class="alert alert-err" hidden></div>
+        <button class="btn" type="submit">Post review</button>
+      </form>`;
+    qs('#review-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      const rating = f.rating.value;
+      if (!rating) { qs('#review-err').hidden = false; qs('#review-err').textContent = 'Choose a star rating'; return; }
+      try {
+        await api.post(`/items/${id}/reviews`, { rating: Number(rating), comment: f.comment.value });
+        toast('Thanks for your review!');
+        loadReviews();
+      } catch (err) {
+        qs('#review-err').hidden = false;
+        qs('#review-err').textContent = err.message;
+      }
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    if (!id) { location.replace('index.html'); return; }
+    try {
+      item = (await api.get(`/items/${id}`, { auth: false })).item;
+      render();
+      loadReviews();
+    } catch (err) {
+      qs('#product').innerHTML = `<div class="empty"><h2>${err.status === 404 || err.status === 400 ? 'Product not found' : 'Could not load this product'}</h2><p>${esc(err.message)}</p><a class="btn" href="index.html">Back to the shop</a></div>`;
+    }
+  });
+}());

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stack@York - Electronics Store</title>
+  <meta name="description" content="Phones, laptops, tablets, audio and wearables - Stack@York e-store.">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="main">
+    <section class="hero" id="hero">
+      <div>
+        <h1>Tech that stacks up.</h1>
+        <p>Phones, laptops, tablets, audio and wearables from the brands you trust. Free shipping on orders over $100.</p>
+        <a class="btn btn-accent" href="#shop">Shop the catalog</a>
+      </div>
+      <div class="stack" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    </section>
+
+    <section id="featured-wrap" hidden>
+      <div class="toolbar"><h2>Hot right now</h2><span class="muted small">Featured picks and best sellers</span></div>
+      <div class="grid" id="featured"></div>
+      <div style="height:32px"></div>
+    </section>
+
+    <div class="cat-chips" id="cats" role="group" aria-label="Categories"></div>
+
+    <section class="shop" id="shop">
+      <aside class="filters card" aria-label="Filters">
+        <h3>Brand</h3>
+        <div id="brands"><span class="muted small">Loading...</span></div>
+        <h3>Price (CAD)</h3>
+        <div class="price-row">
+          <label>Min<input type="number" min="0" id="minPrice" placeholder="0"></label>
+          <label>Max<input type="number" min="0" id="maxPrice" placeholder="Any"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="inStock"> In stock only</label>
+        <button class="btn btn-ghost btn-sm btn-block" id="clear" type="button">Clear filters</button>
+      </aside>
+
+      <div>
+        <div class="toolbar">
+          <div><h2 id="heading" style="margin:0">All products</h2><span class="muted small" id="count"></span></div>
+          <label style="margin:0;display:flex;align-items:center;gap:8px">Sort
+            <select id="sort">
+              <option value="name-asc">Name: A to Z</option>
+              <option value="name-desc">Name: Z to A</option>
+              <option value="price-asc">Price: low to high</option>
+              <option value="price-desc">Price: high to low</option>
+              <option value="popular">Best selling</option>
+              <option value="rating">Top rated</option>
+              <option value="newest">Newest</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid" id="results" aria-live="polite"></div>
+        <nav class="pager" id="pager" aria-label="Pages"></nav>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/chat.js"></script>
+  <script src="js/catalog.js"></script>
+</body>
+</html>

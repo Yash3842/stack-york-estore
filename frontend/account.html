@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My account - Stack@York</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="main">
+    <h1 id="hello">My account</h1>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-tab="orders">Purchase history</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="profile">Profile &amp; addresses</button>
+    </div>
+    <section id="tab-orders" role="tabpanel"><div class="skeleton" style="min-height:200px"></div></section>
+    <section id="tab-profile" role="tabpanel" hidden></section>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/account.js"></script>
+</body>
+</html>

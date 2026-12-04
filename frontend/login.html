@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in - Stack@York</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="main">
+    <div class="auth-wrap card">
+      <h1>Sign in</h1>
+      <form id="login" novalidate>
+        <label>Email<input name="email" type="email" required autocomplete="email" autofocus></label>
+        <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+        <div id="err" class="alert alert-err" hidden></div>
+        <button class="btn btn-accent btn-block" type="submit">Sign in</button>
+      </form>
+      <p class="muted" style="margin-bottom:0">New to Stack@York? <a href="register.html" id="reg-link">Create an account</a></p>
+    </div>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>
