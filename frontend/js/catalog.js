@@ -7,6 +7,7 @@
     category: param('category') || '',
     brands: new Set((param('brand') || '').split(',').filter(Boolean)),
     q: param('q') || '',
+    model: param('model') || '',
     sort: param('sort') || 'name-asc',
     minPrice: param('minPrice') || '',
     maxPrice: param('maxPrice') || '',
@@ -42,6 +43,7 @@
     if (state.category) p.set('category', state.category);
     if (state.brands.size) p.set('brand', [...state.brands].join(','));
     if (state.q) p.set('q', state.q);
+    if (state.model) p.set('model', state.model);
     if (state.sort !== 'name-asc') p.set('sort', state.sort);
     if (state.minPrice) p.set('minPrice', state.minPrice);
     if (state.maxPrice) p.set('maxPrice', state.maxPrice);
@@ -62,6 +64,17 @@
     qs('#brands').innerHTML = brands.map((b) => `
       <label class="check"><input type="checkbox" value="${esc(b)}" ${state.brands.has(b) ? 'checked' : ''}> ${esc(b)}</label>`).join('')
       || '<span class="muted small">No brands</span>';
+  }
+
+  async function loadModels() {
+    const p = new URLSearchParams();
+    if (state.category) p.set('category', state.category);
+    if (state.brands.size) p.set('brand', [...state.brands].join(','));
+    try {
+      const { models } = await api.get(`/items/models?${p}`, { auth: false });
+      if (state.model && !models.includes(state.model)) state.model = '';
+      qs('#model').innerHTML = '<option value="">All models</option>' + models.map((m) => `<option ${m === state.model ? 'selected' : ''}>${esc(m)}</option>`).join('');
+    } catch { /* optional filter */ }
   }
 
   async function loadFeatured() {
@@ -85,6 +98,7 @@
     if (state.category) p.set('category', state.category);
     if (state.brands.size) p.set('brand', [...state.brands].join(','));
     if (state.q) p.set('q', state.q);
+    if (state.model) p.set('model', state.model);
     if (state.minPrice) p.set('minPrice', state.minPrice);
     if (state.maxPrice) p.set('maxPrice', state.maxPrice);
     if (state.inStock) p.set('inStock', 'true');
@@ -121,13 +135,15 @@
       state.page = 1;
       document.querySelectorAll('[data-cat]').forEach((c) => c.setAttribute('aria-pressed', String(c === b)));
       await loadBrands();
+      await loadModels();
       loadResults();
     });
     qs('#brands').addEventListener('change', (e) => {
       if (e.target.checked) state.brands.add(e.target.value); else state.brands.delete(e.target.value);
       state.page = 1;
-      loadResults();
+      loadModels().then(loadResults);
     });
+    qs('#model').addEventListener('change', (e) => { state.model = e.target.value; state.page = 1; loadResults(); });
     qs('#sort').addEventListener('change', (e) => { state.sort = e.target.value; state.page = 1; loadResults(); });
     qs('#inStock').addEventListener('change', (e) => { state.inStock = e.target.checked; state.page = 1; loadResults(); });
     let t;
@@ -145,7 +161,7 @@
       }, 400);
     }));
     const clear = () => {
-      Object.assign(state, { category: '', q: '', minPrice: '', maxPrice: '', inStock: false, page: 1 });
+      Object.assign(state, { category: '', q: '', model: '', minPrice: '', maxPrice: '', inStock: false, page: 1 });
       state.brands.clear();
       location.href = 'index.html#shop';
     };
@@ -177,7 +193,7 @@
 
   document.addEventListener('DOMContentLoaded', async () => {
     bind();
-    try { await loadCategories(); await loadBrands(); } catch { /* shown via results */ }
+    try { await loadCategories(); await loadBrands(); await loadModels(); } catch { /* shown via results */ }
     loadFeatured();
     loadResults();
   });

@@ -163,4 +163,34 @@ async function getOwnOrder(userId, orderId, { isAdmin = false } = {}) {
   return order;
 }
 
-module.exports = { checkout, getOwnOrder, shippingFor, FAILED_MESSAGE, FREE_SHIPPING_OVER, SHIPPING_FEE };
+/**
+ * Admin override for a denied payment (bonus feature): re-reserves the stock,
+ * marks the order paid and removes those items from the customer's cart.
+ */
+async function approveFailedPayment(orderId, admin) {
+  v.objectId(orderId, 'Order id');
+  const order = await orders().findById(orderId);
+  if (!order) throw AppError.notFound('Order not found');
+  if (order.status !== 'payment_failed') throw AppError.conflict('Only orders with a failed payment can be approved');
+
+  const lines = order.items.map((l) => ({ item: { _id: l.itemId, name: l.name }, quantity: l.quantity }));
+  const reserved = await reserveStock(lines);
+  const updated = await orders().update(orderId, {
+    status: 'paid',
+    payment: { ...order.payment, authorizationId: `ADMIN-${Date.now().toString(36).toUpperCase()}`, message: `Approved manually by ${admin.email}` },
+  });
+  for (const r of reserved) {
+    await InventorySubject.notify({ item: r.updated, change: -r.quantity, reason: 'sale', by: admin.email, note: `${order.orderNumber} (payment approved by admin)` });
+  }
+  const cart = await carts().findByUser(order.userId);
+  const left = cart.items
+    .map((c) => {
+      const line = order.items.find((l) => l.itemId === c.itemId);
+      return line ? { ...c, quantity: c.quantity - line.quantity } : c;
+    })
+    .filter((c) => c.quantity > 0);
+  await carts().save(order.userId, left);
+  return updated;
+}
+
+module.exports = { checkout, getOwnOrder, approveFailedPayment, shippingFor, FAILED_MESSAGE, FREE_SHIPPING_OVER, SHIPPING_FEE };

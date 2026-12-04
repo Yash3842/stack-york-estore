@@ -82,6 +82,16 @@ async function brands(query = {}) {
   return items().distinct('brand', f);
 }
 
+async function models(query = {}) {
+  const f = {};
+  if (query.category) f.category = v.str(String(query.category), 'category', { max: 60 });
+  if (query.brand) {
+    const b = String(query.brand).split(',').map((x) => x.trim()).filter(Boolean);
+    if (b.length) f.brand = b.length === 1 ? b[0] : b;
+  }
+  return items().distinct('model', f);
+}
+
 async function getItem(id) {
   v.objectId(id, 'Product id');
   const item = await items().findById(id);
@@ -111,4 +121,4 @@ async function addReview(itemId, user, body = {}) {
   }
 }
 
-module.exports = { list, categories, brands, getItem, listReviews, addReview, present, presentMany, parseFilters };
+module.exports = { list, categories, brands, models, getItem, listReviews, addReview, present, presentMany, parseFilters };

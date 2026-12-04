@@ -44,7 +44,8 @@ class MongoItemDAO {
     const { limit, page, skip } = paging(filters);
     const where = buildWhere(filters);
     const sort = SORTS[filters.sort] || SORTS['name-asc'];
-    const query = Item.find(where).sort(sort);
+    // Case-insensitive ordering so "iPad" sorts with "Inspiron", not after "XPS".
+    const query = Item.find(where).sort(sort).collation({ locale: 'en', strength: 2 });
     if (!filters.all) query.skip(skip).limit(limit);
     const [items, total] = await Promise.all([query.lean(), Item.countDocuments(where)]);
     return { items, total, page, pages: Math.max(Math.ceil(total / limit), 1) };
@@ -52,7 +53,7 @@ class MongoItemDAO {
 
   async distinct(field, filters = {}) {
     const values = await Item.distinct(field, buildWhere(filters));
-    return values.filter(Boolean).sort((a, b) => a.localeCompare(b));
+    return values.filter(Boolean).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
   }
 
   async update(id, patch) {

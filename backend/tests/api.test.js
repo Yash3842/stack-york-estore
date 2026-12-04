@@ -1,13 +1,17 @@
 /**
  * End-to-end API tests: every required use case plus bad-input cases.
- * Runs against the in-memory DAOs and the local payment gateway, so it needs
- * no database or network:   npm test
+ *
+ *   npm test          -> in-memory DAOs, no database needed
+ *   npm run test:mongo -> the same tests against a real MongoDB
+ *                        (TEST_MONGODB_URI, default mongodb://localhost:27017/estore_test)
+ *                        The test database is wiped first - never point it at real data.
  */
-process.env.DATA_STORE = 'memory';
+const USE_MONGO = !!process.env.TEST_MONGODB_URI;
+process.env.DATA_STORE = USE_MONGO ? 'mongo' : 'memory';
 process.env.PAYMENT_MODE = 'local';
 process.env.NODE_ENV = 'test';
 
-const { test, before, describe } = require('node:test');
+const { test, before, after, describe } = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
 const { createApp } = require('../src/app');
@@ -37,11 +41,25 @@ async function newCustomer(extra = {}) {
 }
 
 before(async () => {
-  DAOFactory.use('memory');
+  if (USE_MONGO) {
+    const mongoose = require('mongoose');
+    const Database = require('../src/config/db');
+    if (!/test/i.test(process.env.TEST_MONGODB_URI)) throw new Error('TEST_MONGODB_URI must name a test database (contain "test") - it is wiped');
+    await Database.getInstance().connect(process.env.TEST_MONGODB_URI);
+    await mongoose.connection.dropDatabase();
+    await mongoose.connection.syncIndexes();
+    DAOFactory.use('mongo');
+  } else {
+    DAOFactory.use('memory');
+  }
   await seed();
   admin = await login('admin@estore.test', 'Admin@4413');
   alice = await login('alice@example.com', 'Customer@4413');
   items = (await api().get('/api/items?limit=100')).body.items;
+});
+
+after(async () => {
+  if (USE_MONGO) await require('../src/config/db').getInstance().disconnect();
 });
 
 describe('identity', () => {
@@ -143,6 +161,10 @@ describe('catalog', () => {
     assert.equal(res.body.item.quantity, items[0].quantity);
     assert.equal((await api().get('/api/items/categories')).body.categories.length, 6);
     assert.ok((await api().get('/api/items/brands?category=Audio')).body.brands.includes('Sony'));
+    const models = (await api().get('/api/items/models?brand=Apple')).body.models;
+    assert.ok(models.includes('Air M4'));
+    const byModel = await api().get('/api/items?model=Air%20M4');
+    assert.ok(byModel.body.items.every((i) => i.model.startsWith('Air M4')));
   });
 
   test('reviews: post once, rating 1-5 only', async () => {
@@ -315,6 +337,26 @@ describe('administration', () => {
 
     const bad = await api().post('/api/admin/items').set(auth(admin)).send({ name: 'x', price: -1 });
     assert.equal(bad.status, 400);
+  });
+
+  test('admin can approve a payment that was denied', async () => {
+    PaymentGatewayFactory.set(PaymentGatewayFactory.create('local'));
+    const { token } = await newCustomer({ card: CARD });
+    const item = items.find((i) => i.quantity >= 10);
+    let denied;
+    for (let n = 0; n < 3 && !denied; n += 1) {
+      await api().post('/api/cart/items').set(auth(token)).send({ itemId: item._id, quantity: 1 });
+      const r = await api().post('/api/orders/checkout').set(auth(token)).send({ useSavedShipping: true, useSavedCard: true, card: { cvv: '123' } });
+      if (r.status === 402) denied = r.body.details.orderId;
+    }
+    assert.ok(denied);
+    const before = (await api().get(`/api/items/${item._id}`)).body.item.quantity;
+    const ok = await api().post(`/api/admin/sales/${denied}/approve`).set(auth(admin));
+    assert.equal(ok.status, 200);
+    assert.equal(ok.body.order.status, 'paid');
+    assert.equal((await api().get(`/api/items/${item._id}`)).body.item.quantity, before - 1);
+    assert.equal((await api().get('/api/cart').set(auth(token))).body.cart.itemCount, 0);
+    assert.equal((await api().post(`/api/admin/sales/${denied}/approve`).set(auth(admin))).status, 409);
   });
 
   test('customer accounts: list, view with history, update info', async () => {

@@ -176,6 +176,6 @@ Reserving stock before asking for payment means two customers can never both buy
 
 ## 6. Testing
 
-- `backend/tests/api.test.js` - 26 automated tests against the real Express app on the in-memory DAOs (`npm test`).
+- `backend/tests/api.test.js` - 27 automated tests against the real Express app, on the in-memory DAOs (`npm test`) or on MongoDB (`npm run test:mongo`).
 - `docs/postman_collection.json` - every endpoint with a valid and an invalid request; the login request saves the token for the rest.
 - Manual run-through of every use case in a browser, including the payment denial on every 3rd attempt.

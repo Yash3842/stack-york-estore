@@ -22,6 +22,10 @@ class MongoOrderDAO {
     return Order.findById(id).lean();
   }
 
+  async update(id, patch) {
+    return Order.findByIdAndUpdate(id, { $set: patch }, { returnDocument: 'after' }).lean();
+  }
+
   async findByUser(userId, { status = 'paid' } = {}) {
     return Order.find({ userId, status }).sort({ createdAt: -1 }).lean();
   }

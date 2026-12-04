@@ -34,6 +34,7 @@ Passwords: 8+ characters with a letter and a number. Addresses: `{ fullName, str
 | GET | `/` | 🔓 | `?category=&brand=a,b&model=&q=&minPrice=&maxPrice=&inStock=true&featured=true&sort=&page=&limit=` | `{ items, total, page, pages }` |
 | GET | `/categories` | 🔓 | - | `{ categories: [{ name, count }] }` |
 | GET | `/brands` | 🔓 | `?category=` | `{ brands }` |
+| GET | `/models` | 🔓 | `?category=&brand=a,b` | `{ models }` |
 | GET | `/:id` | 🔓 | - | `{ item }` |
 | GET | `/:id/reviews` | 🔓 | - | `{ reviews, average, count }` |
 | POST | `/:id/reviews` | 🔐 | `{ rating: 1-5, comment? }` | **201** `{ review }` (one per customer per product) |
@@ -102,6 +103,7 @@ Returns `{ approved: true, authorizationId }` or **402** `{ approved: false, mes
 | GET | `/sales` | `?customerId=&itemId=&from=YYYY-MM-DD&to=YYYY-MM-DD&status=paid\|payment_failed\|all&page=&limit=` | `{ orders, total, page, pages }` |
 | GET | `/sales/summary` | `?from=&to=` | `{ orders, units, revenue, averageOrder, byCategory, byDay, topProducts, lowStock }` |
 | GET | `/sales/:orderId` | - | `{ order }` |
+| POST | `/sales/:orderId/approve` | - | `{ order }` - approves a denied payment: re-reserves stock, marks it paid, removes the items from the customer's cart (409 if not a failed order) |
 | GET | `/items` | catalog filters + `lowStock=true` | `{ items, total }` |
 | POST | `/items` | `{ name, description, category, brand, model?, price, quantity, imageUrl?, specs?, featured?, sku? }` | **201** `{ item }` |
 | PUT | `/items/:id` | any item fields incl. `quantity`, `price` | `{ item }` |

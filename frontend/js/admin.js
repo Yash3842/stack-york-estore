@@ -93,7 +93,25 @@
       <div style="margin-top:12px" class="right">Subtotal ${money(o.subtotal)} &middot; Shipping ${money(o.shippingCost)} &middot; Tax ${money(o.tax)} &middot; <strong>Total ${money(o.total)}</strong></div>
       <p><strong>Ship to:</strong> ${addr(o.shippingAddress)}</p>
       <p><strong>Bill to:</strong> ${addr(o.billingAddress)}</p>
-      <p><strong>Payment:</strong> ${esc(o.payment?.brand)} ****${esc(o.payment?.last4)} ${o.payment?.authorizationId ? `&middot; ${esc(o.payment.authorizationId)}` : `&middot; ${esc(o.payment?.message || '')}`}</p>`);
+      <p><strong>Payment:</strong> ${esc(o.payment?.brand)} ****${esc(o.payment?.last4)} ${o.payment?.authorizationId ? `&middot; ${esc(o.payment.authorizationId)}` : ''} ${o.payment?.message ? `&middot; ${esc(o.payment.message)}` : ''}</p>
+      ${o.status === 'payment_failed' ? `<div class="alert alert-warn">The card was declined for this order. You can approve the payment manually - stock will be reserved again and the order marked paid.</div><div id="approve-err" class="alert alert-err" hidden></div><button class="btn btn-accent" id="approve" type="button">Approve payment</button>` : ''}`);
+    const btn = qs('#approve');
+    if (btn) {
+      btn.addEventListener('click', async () => {
+        busy(btn, true, 'Approving...');
+        try {
+          await api.post(`/admin/sales/${o._id}/approve`);
+          toast(`Order ${o.orderNumber} approved`);
+          closeDialog();
+          loadSales();
+          loaded.overview = false;
+          loaded.history = false;
+        } catch (err) {
+          busy(btn, false);
+          showError(qs('#approve-err'), err);
+        }
+      });
+    }
   }
 
   /* ---------- inventory ---------- */

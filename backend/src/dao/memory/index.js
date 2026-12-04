@@ -151,6 +151,8 @@ class MemoryOrderDAO {
 
   async findById(id) { return this.col.get(id); }
 
+  async update(id, patch) { return this.col.patch(id, patch); }
+
   async findByUser(userId, { status = 'paid' } = {}) {
     return this.col.all((o) => o.userId === userId && o.status === status).sort(comparator({ createdAt: -1 }));
   }

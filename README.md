@@ -60,17 +60,24 @@ Test card: `4242 4242 4242 4242`, any future expiry, any 3-digit CVV. **Every 3r
 cd backend && npm test
 ```
 
-26 automated API tests (Node's built-in test runner + supertest) cover every required use case and bad-input cases: registration/login validation, catalog filter/search/sort, cart stock limits, cart kept across logout, checkout (inventory reduced, cart emptied, history updated), every-3rd payment denial with rollback, concurrent over-ordering (409), admin authorisation, sales filters, inventory changes and history, customer updates. They run on the in-memory DAOs so they need no database.
+27 automated API tests (Node's built-in test runner + supertest) cover every required use case and bad-input cases: registration/login validation, catalog filter/search/sort, cart stock limits, cart kept across logout, checkout (inventory reduced, cart emptied, history updated), every-3rd payment denial with rollback, concurrent over-ordering (409), admin authorisation, sales filters, inventory changes and history, customer updates. They run on the in-memory DAOs so they need no database.
+
+To run the same tests against a real MongoDB (wipes the `estore_test` database first):
+
+```bash
+cd backend && npm run test:mongo                       # uses mongodb://localhost:27017/estore_test
+TEST_MONGODB_URI="mongodb+srv://.../estore_test" npm run test:mongo   # or an Atlas test database
+```
 
 A Postman collection with good and bad-input requests for every endpoint is in [`docs/postman_collection.json`](docs/postman_collection.json).
 
 ## Features
 
-**Customers** - register with shipping address and card · sign in/out · catalog with images · browse all / by category / by brand · keyword search · filter by price and stock · sort by price (both ways), name (A-Z, Z-A), best selling, top rated, newest · product details with stock left · cart with +/- quantity, remove, live totals, continue shopping · checkout with saved or temporary address/card · inventory checks (cannot order more than stock) · payment processing with retry · order summary · profile editing · purchase history.
+**Customers** - register with shipping address and card · sign in/out · catalog with images · browse all / by category / by brand / by model · keyword search · filter by price and stock · sort by price (both ways), name (A-Z, Z-A), best selling, top rated, newest · product details with stock left · cart with +/- quantity, remove, live totals, continue shopping · checkout with saved or temporary address/card · inventory checks (cannot order more than stock) · payment processing with retry · order summary · profile editing · purchase history.
 
 **Administrators** - sales history filtered by customer, product, date and status, with order details · sales summary with revenue by category and by day, top products, low stock, print/save as PDF · inventory: add products (with image upload), edit price/quantity/details, +/- stock · inventory history (every stock change, who and why) · customer accounts: search, view with purchase history, update info and card.
 
-**Extras (bonus)** - payment as a separate REST web service · Singleton, Factory and Observer patterns in addition to MVC + DAO · switchable data store · cart kept after logout and guest cart merged on login · reviews and 5-star ratings · "almost gone" low-stock badges · featured/hot products · store-helper chatbot · encrypted passwords (bcrypt) and masked cards · responsive layout.
+**Extras (bonus)** - payment as a separate REST web service · admins can approve a declined payment · Singleton, Factory and Observer patterns in addition to MVC + DAO · switchable data store · cart kept after logout and guest cart merged on login · reviews and 5-star ratings · "almost gone" low-stock badges · featured/hot products · store-helper chatbot · encrypted passwords (bcrypt) and masked cards · responsive layout.
 
 ## Project layout
 
