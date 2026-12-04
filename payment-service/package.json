@@ -1,0 +1,14 @@
+{
+  "name": "stack-estore-payment-service",
+  "version": "1.0.0",
+  "description": "Mock payment gateway REST service for the Stack@York e-store (denies every 3rd request)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
