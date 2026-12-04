@@ -15,6 +15,10 @@ Browser (views)  ──HTTP/JSON──>  API gateway (routes + controllers)
 
 ## Run it
 
+### Option 0 - VS Code (one click)
+
+Open the folder in VS Code, go to **Run and Debug** (Cmd/Ctrl+Shift+D), choose **Run Stack@York** and press play. It installs dependencies, starts the payment service and the API, and opens <http://localhost:5000>. Requires Node.js 20+.
+
 ### Option 1 - Docker (whole app, one command)
 
 ```bash

@@ -1,0 +1,60 @@
+{
+  // Run and Debug (Cmd+Shift+D) -> pick "Run Stack@York" -> press the green play button.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Payment service",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/payment-service/src/server.js",
+      "cwd": "${workspaceFolder}/payment-service",
+      "env": { "PORT": "5001" },
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "API + website (demo data, no database)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/backend/src/server.js",
+      "cwd": "${workspaceFolder}/backend",
+      "env": {
+        "PORT": "5000",
+        "DATA_STORE": "memory",
+        "PAYMENT_MODE": "http",
+        "PAYMENT_SERVICE_URL": "http://localhost:5001"
+      },
+      "console": "integratedTerminal",
+      "serverReadyAction": { "pattern": "running on (http://localhost:[0-9]+)", "uriFormat": "%s", "action": "openExternally" }
+    },
+    {
+      "name": "API + website (MongoDB)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/backend/src/server.js",
+      "cwd": "${workspaceFolder}/backend",
+      "env": {
+        "PORT": "5000",
+        "DATA_STORE": "mongo",
+        "SEED_ON_START": "true",
+        "PAYMENT_MODE": "http",
+        "PAYMENT_SERVICE_URL": "http://localhost:5001"
+      },
+      "console": "integratedTerminal",
+      "serverReadyAction": { "pattern": "running on (http://localhost:[0-9]+)", "uriFormat": "%s", "action": "openExternally" }
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Run Stack@York",
+      "configurations": ["Payment service", "API + website (demo data, no database)"],
+      "preLaunchTask": "Install dependencies",
+      "stopAll": true
+    },
+    {
+      "name": "Run Stack@York with MongoDB (set MONGODB_URI in backend/.env)",
+      "configurations": ["Payment service", "API + website (MongoDB)"],
+      "preLaunchTask": "Install dependencies",
+      "stopAll": true
+    }
+  ]
+}
