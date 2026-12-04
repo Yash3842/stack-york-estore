@@ -1,0 +1,347 @@
+/**
+ * End-to-end API tests: every required use case plus bad-input cases.
+ * Runs against the in-memory DAOs and the local payment gateway, so it needs
+ * no database or network:   npm test
+ */
+process.env.DATA_STORE = 'memory';
+process.env.PAYMENT_MODE = 'local';
+process.env.NODE_ENV = 'test';
+
+const { test, before, describe } = require('node:test');
+const assert = require('node:assert/strict');
+const request = require('supertest');
+const { createApp } = require('../src/app');
+const { seed } = require('../scripts/seedData');
+const DAOFactory = require('../src/dao/DAOFactory');
+const { PaymentGatewayFactory } = require('../src/services/payment/PaymentGatewayFactory');
+
+const app = createApp();
+const api = () => request(app);
+const ADDRESS = { fullName: 'Test User', street: '1 Test St', city: 'Toronto', province: 'ON', postalCode: 'M3J1P3', phone: '416-555-0100' };
+const CARD = { cardholderName: 'Test User', number: '4242 4242 4242 4242', expiryMonth: 12, expiryYear: new Date().getFullYear() + 2, cvv: '123' };
+
+let admin; let alice; let items;
+const auth = (t) => ({ Authorization: `Bearer ${t}` });
+
+async function login(email, password) {
+  const res = await api().post('/api/auth/login').send({ email, password });
+  assert.equal(res.status, 200, res.body.message);
+  return res.body.token;
+}
+
+async function newCustomer(extra = {}) {
+  const email = `u${Date.now()}${Math.random().toString(16).slice(2, 6)}@test.ca`;
+  const res = await api().post('/api/auth/register').send({ email, password: 'Passw0rd!', firstName: 'Test', lastName: 'User', shippingAddress: ADDRESS, ...extra });
+  assert.equal(res.status, 201, res.body.message);
+  return res.body;
+}
+
+before(async () => {
+  DAOFactory.use('memory');
+  await seed();
+  admin = await login('admin@estore.test', 'Admin@4413');
+  alice = await login('alice@example.com', 'Customer@4413');
+  items = (await api().get('/api/items?limit=100')).body.items;
+});
+
+describe('identity', () => {
+  test('register returns a token and never the password hash or full card', async () => {
+    const { token, user } = await newCustomer({ card: CARD });
+    assert.ok(token);
+    assert.equal(user.passwordHash, undefined);
+    assert.equal(user.card.last4, '4242');
+    assert.equal(user.card.number, undefined);
+    assert.equal(user.shippingAddress.postalCode, 'M3J 1P3');
+  });
+
+  test('register rejects bad input with clear messages', async () => {
+    const cases = [
+      [{ email: 'nope', password: 'Passw0rd!', firstName: 'a', lastName: 'b' }, /valid email/],
+      [{ email: 'x@y.ca', password: 'short', firstName: 'a', lastName: 'b' }, /8 characters/],
+      [{ email: 'x@y.ca', password: 'Passw0rd!', lastName: 'b' }, /First name is required/],
+      [{ email: 'x@y.ca', password: 'Passw0rd!', firstName: 'a', lastName: 'b', shippingAddress: { ...ADDRESS, province: 'XX' } }, /province/],
+      [{ email: 'x@y.ca', password: 'Passw0rd!', firstName: 'a', lastName: 'b', card: { ...CARD, number: '4242424242424241' } }, /Card number/],
+    ];
+    for (const [body, re] of cases) {
+      const res = await api().post('/api/auth/register').send(body);
+      assert.equal(res.status, 400);
+      assert.equal(res.body.status, 'error');
+      assert.match(res.body.message, re);
+    }
+  });
+
+  test('duplicate email -> 409; wrong password -> 401; garbage JSON -> 400', async () => {
+    const dup = await api().post('/api/auth/register').send({ email: 'alice@example.com', password: 'Passw0rd!', firstName: 'a', lastName: 'b' });
+    assert.equal(dup.status, 409);
+    const bad = await api().post('/api/auth/login').send({ email: 'alice@example.com', password: 'wrong-pass1' });
+    assert.equal(bad.status, 401);
+    const junk = await api().post('/api/auth/login').set('Content-Type', 'application/json').send('{bad json');
+    assert.equal(junk.status, 400);
+  });
+
+  test('protected routes need a valid token', async () => {
+    assert.equal((await api().get('/api/users/me')).status, 401);
+    assert.equal((await api().get('/api/users/me').set(auth('not.a.token'))).status, 401);
+  });
+});
+
+describe('profile', () => {
+  test('customer can view and update profile and card', async () => {
+    const { token } = await newCustomer();
+    const res = await api().put('/api/users/me').set(auth(token)).send({ firstName: 'Changed', card: CARD });
+    assert.equal(res.status, 200);
+    assert.equal(res.body.user.firstName, 'Changed');
+    assert.equal(res.body.user.card.brand, 'Visa');
+    const me = await api().get('/api/users/me').set(auth(token));
+    assert.equal(me.body.user.firstName, 'Changed');
+  });
+
+  test('empty update is rejected', async () => {
+    const res = await api().put('/api/users/me').set(auth(alice)).send({});
+    assert.equal(res.status, 400);
+  });
+});
+
+describe('catalog', () => {
+  test('lists items with images and stock flags, with or without login', async () => {
+    const res = await api().get('/api/items');
+    assert.equal(res.status, 200);
+    assert.equal(res.body.total, 30);
+    const i = res.body.items[0];
+    for (const k of ['imageUrl', 'quantity', 'inStock', 'lowStock', 'rating']) assert.ok(k in i, k);
+  });
+
+  test('filters by category and brand, searches by keyword', async () => {
+    const phones = await api().get('/api/items?category=Phones&limit=100');
+    assert.ok(phones.body.items.every((i) => i.category === 'Phones'));
+    const brands = await api().get('/api/items?brand=Sony,Bose&limit=100');
+    assert.ok(brands.body.items.length >= 4);
+    assert.ok(brands.body.items.every((i) => ['Sony', 'Bose'].includes(i.brand)));
+    const search = await api().get('/api/items?q=noise');
+    assert.ok(search.body.items.some((i) => /noise/i.test(i.description)));
+  });
+
+  test('sorts by price both ways and by name', async () => {
+    const asc = (await api().get('/api/items?sort=price-asc&limit=100')).body.items.map((i) => i.price);
+    assert.deepEqual(asc, [...asc].sort((a, b) => a - b));
+    const desc = (await api().get('/api/items?sort=price-desc&limit=100')).body.items.map((i) => i.price);
+    assert.deepEqual(desc, [...desc].sort((a, b) => b - a));
+    const names = (await api().get('/api/items?sort=name-asc&limit=100')).body.items.map((i) => i.name);
+    assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' })));
+  });
+
+  test('rejects bad query values', async () => {
+    assert.equal((await api().get('/api/items?sort=random')).status, 400);
+    assert.equal((await api().get('/api/items?minPrice=500&maxPrice=100')).status, 400);
+    assert.equal((await api().get('/api/items?page=-1')).status, 400);
+    assert.equal((await api().get('/api/items/not-an-id')).status, 400);
+    assert.equal((await api().get('/api/items/aaaaaaaaaaaaaaaaaaaaaaaa')).status, 404);
+  });
+
+  test('product details include stock remaining; categories and brands list', async () => {
+    const res = await api().get(`/api/items/${items[0]._id}`);
+    assert.equal(res.body.item.quantity, items[0].quantity);
+    assert.equal((await api().get('/api/items/categories')).body.categories.length, 6);
+    assert.ok((await api().get('/api/items/brands?category=Audio')).body.brands.includes('Sony'));
+  });
+
+  test('reviews: post once, rating 1-5 only', async () => {
+    const { token } = await newCustomer();
+    const id = items[5]._id;
+    assert.equal((await api().post(`/api/items/${id}/reviews`).set(auth(token)).send({ rating: 9 })).status, 400);
+    assert.equal((await api().post(`/api/items/${id}/reviews`).set(auth(token)).send({ rating: 4, comment: 'Good' })).status, 201);
+    assert.equal((await api().post(`/api/items/${id}/reviews`).set(auth(token)).send({ rating: 5 })).status, 409);
+    const list = await api().get(`/api/items/${id}/reviews`);
+    assert.ok(list.body.count >= 1);
+  });
+});
+
+describe('cart', () => {
+  test('add, change quantity, remove; totals update', async () => {
+    const { token } = await newCustomer();
+    const item = items.find((i) => i.quantity >= 5);
+    let res = await api().post('/api/cart/items').set(auth(token)).send({ itemId: item._id, quantity: 2 });
+    assert.equal(res.body.cart.subtotal, Math.round(item.price * 2 * 100) / 100);
+    res = await api().put(`/api/cart/items/${item._id}`).set(auth(token)).send({ quantity: 3 });
+    assert.equal(res.body.cart.itemCount, 3);
+    res = await api().delete(`/api/cart/items/${item._id}`).set(auth(token));
+    assert.equal(res.body.cart.itemCount, 0);
+  });
+
+  test('cannot add more than the stock left', async () => {
+    const { token } = await newCustomer();
+    const item = items.find((i) => i.quantity > 0 && i.quantity <= 3);
+    const res = await api().post('/api/cart/items').set(auth(token)).send({ itemId: item._id, quantity: item.quantity + 1 });
+    assert.equal(res.status, 400);
+    assert.match(res.body.message, /left in stock/);
+    const bad = await api().post('/api/cart/items').set(auth(token)).send({ itemId: item._id, quantity: 'two' });
+    assert.equal(bad.status, 400);
+  });
+
+  test('cart is kept across logout/login and guest cart merges in', async () => {
+    const email = `keep${Date.now()}@test.ca`;
+    await api().post('/api/auth/register').send({ email, password: 'Passw0rd!', firstName: 'K', lastName: 'P' });
+    let token = await login(email, 'Passw0rd!');
+    await api().post('/api/cart/items').set(auth(token)).send({ itemId: items[0]._id, quantity: 1 });
+    await api().post('/api/auth/logout').set(auth(token));
+    token = await login(email, 'Passw0rd!');
+    const merged = await api().post('/api/cart/merge').set(auth(token)).send({ items: [{ itemId: items[1]._id, quantity: 1 }, { itemId: 'junk', quantity: 1 }] });
+    assert.equal(merged.body.cart.items.length, 2);
+    assert.deepEqual(merged.body.skipped, ['junk']);
+  });
+});
+
+describe('checkout and payment', () => {
+  test('approved order reduces stock, empties cart, appears in history; every 3rd payment is denied', async () => {
+    PaymentGatewayFactory.set(PaymentGatewayFactory.create('local'));
+    const { token } = await newCustomer({ card: CARD });
+    const item = items.find((i) => i.quantity >= 10);
+    const stockBefore = (await api().get(`/api/items/${item._id}`)).body.item.quantity;
+
+    const results = [];
+    for (let n = 1; n <= 3; n += 1) {
+      await api().post('/api/cart/items').set(auth(token)).send({ itemId: item._id, quantity: 1 });
+      results.push(await api().post('/api/orders/checkout').set(auth(token)).send({ useSavedShipping: true, useSavedCard: true, card: { cvv: '123' } }));
+    }
+    assert.deepEqual(results.map((r) => r.status), [201, 201, 402]);
+    assert.equal(results[2].body.message, 'Credit Card Authorization Failed.');
+
+    const order = results[0].body.order;
+    assert.equal(order.status, 'paid');
+    assert.equal(order.taxRate, 0.13);
+    assert.equal(order.total, Math.round((order.subtotal + order.shippingCost + order.tax) * 100) / 100);
+
+    // 2 approved orders -> stock down by exactly 2 (the denied one was rolled back)
+    const stockAfter = (await api().get(`/api/items/${item._id}`)).body.item.quantity;
+    assert.equal(stockAfter, stockBefore - 2);
+
+    // denied payment leaves the cart intact so the user can retry
+    const cart = await api().get('/api/cart').set(auth(token));
+    assert.equal(cart.body.cart.itemCount, 1);
+    const retry = await api().post('/api/orders/checkout').set(auth(token)).send({ useSavedShipping: true, shippingAddress: ADDRESS, card: CARD });
+    assert.equal(retry.status, 201);
+    assert.equal((await api().get('/api/cart').set(auth(token))).body.cart.itemCount, 0);
+
+    const history = await api().get('/api/users/me/orders').set(auth(token));
+    assert.equal(history.body.orders.length, 3);
+  });
+
+  test('temporary shipping/card and saving them to the profile', async () => {
+    PaymentGatewayFactory.set(PaymentGatewayFactory.create('local'));
+    const { token } = await newCustomer();
+    await api().post('/api/cart/items').set(auth(token)).send({ itemId: items[2]._id, quantity: 1 });
+    const qc = { ...ADDRESS, city: 'Montreal', province: 'QC', postalCode: 'H3B 1E2' };
+    const res = await api().post('/api/orders/checkout').set(auth(token)).send({ shippingAddress: qc, card: CARD, saveToProfile: true });
+    assert.equal(res.status, 201);
+    assert.equal(res.body.order.taxRate, 0.14975);
+    const me = await api().get('/api/users/me').set(auth(token));
+    assert.equal(me.body.user.shippingAddress.province, 'QC');
+    assert.equal(me.body.user.card.last4, '4242');
+  });
+
+  test('checkout validation: empty cart, missing card, bad CVV, no saved card', async () => {
+    const { token } = await newCustomer();
+    assert.equal((await api().post('/api/orders/checkout').set(auth(token)).send({ useSavedShipping: true })).status, 400);
+    await api().post('/api/cart/items').set(auth(token)).send({ itemId: items[3]._id, quantity: 1 });
+    const noCard = await api().post('/api/orders/checkout').set(auth(token)).send({ useSavedShipping: true });
+    assert.equal(noCard.status, 400);
+    const badCvv = await api().post('/api/orders/checkout').set(auth(token)).send({ useSavedShipping: true, card: { ...CARD, cvv: '1' } });
+    assert.match(badCvv.body.message, /CVV/);
+    const noSaved = await api().post('/api/orders/checkout').set(auth(token)).send({ useSavedShipping: true, useSavedCard: true, card: { cvv: '123' } });
+    assert.match(noSaved.body.message, /no saved card/);
+  });
+
+  test('ordering more than stock (after someone else bought it) -> 409', async () => {
+    PaymentGatewayFactory.set(PaymentGatewayFactory.create('local'));
+    const low = items.find((i) => i.quantity >= 2 && i.quantity <= 3);
+    const a = await newCustomer({ card: CARD });
+    const b = await newCustomer({ card: CARD });
+    await api().post('/api/cart/items').set(auth(a.token)).send({ itemId: low._id, quantity: low.quantity });
+    await api().post('/api/cart/items').set(auth(b.token)).send({ itemId: low._id, quantity: low.quantity });
+    const first = await api().post('/api/orders/checkout').set(auth(a.token)).send({ useSavedShipping: true, useSavedCard: true, card: { cvv: '123' } });
+    assert.equal(first.status, 201);
+    const second = await api().post('/api/orders/checkout').set(auth(b.token)).send({ useSavedShipping: true, useSavedCard: true, card: { cvv: '123' } });
+    assert.equal(second.status, 409);
+    assert.equal(second.body.details.problems[0].available, 0);
+  });
+
+  test('users cannot read other users\' orders', async () => {
+    const { orders } = (await api().get('/api/users/me/orders').set(auth(alice))).body;
+    const { token } = await newCustomer();
+    assert.equal((await api().get(`/api/orders/${orders[0]._id}`).set(auth(token))).status, 404);
+    assert.equal((await api().get(`/api/orders/${orders[0]._id}`).set(auth(alice))).status, 200);
+  });
+});
+
+describe('administration', () => {
+  test('customers get 403 on admin routes', async () => {
+    assert.equal((await api().get('/api/admin/sales').set(auth(alice))).status, 403);
+  });
+
+  test('sales history filters by customer, product and date; order details', async () => {
+    const all = await api().get('/api/admin/sales?limit=100').set(auth(admin));
+    assert.ok(all.body.total >= 7);
+    const aliceId = all.body.orders.find((o) => o.customer.email === 'alice@example.com').userId;
+    const byCustomer = await api().get(`/api/admin/sales?customerId=${aliceId}&limit=100`).set(auth(admin));
+    assert.ok(byCustomer.body.orders.every((o) => o.userId === aliceId));
+    const itemId = all.body.orders[0].items[0].itemId;
+    const byItem = await api().get(`/api/admin/sales?itemId=${itemId}`).set(auth(admin));
+    assert.ok(byItem.body.orders.every((o) => o.items.some((l) => l.itemId === itemId)));
+    const today = new Date().toISOString().slice(0, 10);
+    const byDate = await api().get(`/api/admin/sales?from=${today}&to=${today}`).set(auth(admin));
+    assert.ok(byDate.body.orders.every((o) => new Date(o.createdAt).toISOString().slice(0, 10) === today));
+    assert.equal((await api().get('/api/admin/sales?from=2026-13-45').set(auth(admin))).status, 400);
+    const detail = await api().get(`/api/admin/sales/${all.body.orders[0]._id}`).set(auth(admin));
+    assert.ok(detail.body.order.items[0].price);
+    const summary = await api().get('/api/admin/sales/summary').set(auth(admin));
+    assert.ok(summary.body.revenue > 0 && summary.body.byCategory.length > 0);
+  });
+
+  test('inventory: add item, set qty/price, adjust stock, history is recorded', async () => {
+    const created = await api().post('/api/admin/items').set(auth(admin)).send({ name: 'USB-C Hub', description: '7-in-1 hub', category: 'Accessories', brand: 'Anker', price: 59.99, quantity: 10 });
+    assert.equal(created.status, 201);
+    const id = created.body.item._id;
+    assert.equal((await api().get(`/api/items/${id}`)).body.item.quantity, 10);
+
+    const upd = await api().put(`/api/admin/items/${id}`).set(auth(admin)).send({ price: 49.99, quantity: 12 });
+    assert.equal(upd.body.item.price, 49.99);
+    const adj = await api().patch(`/api/admin/items/${id}/stock`).set(auth(admin)).send({ change: -5 });
+    assert.equal(adj.body.item.quantity, 7);
+    const tooMuch = await api().patch(`/api/admin/items/${id}/stock`).set(auth(admin)).send({ change: -50 });
+    assert.equal(tooMuch.status, 400);
+
+    const hist = await api().get(`/api/admin/inventory/history?itemId=${id}`).set(auth(admin));
+    assert.deepEqual(hist.body.entries.map((e) => e.reason).sort(), ['adjustment', 'created', 'restock']);
+
+    const bad = await api().post('/api/admin/items').set(auth(admin)).send({ name: 'x', price: -1 });
+    assert.equal(bad.status, 400);
+  });
+
+  test('customer accounts: list, view with history, update info', async () => {
+    const list = await api().get('/api/admin/users?q=alice').set(auth(admin));
+    const aliceUser = list.body.users[0];
+    assert.equal(aliceUser.email, 'alice@example.com');
+    const view = await api().get(`/api/admin/users/${aliceUser._id}`).set(auth(admin));
+    assert.ok(view.body.orders.length >= 3);
+    const upd = await api().put(`/api/admin/users/${aliceUser._id}`).set(auth(admin)).send({ shippingAddress: { ...ADDRESS, city: 'Ottawa', postalCode: 'K1A 0B1' }, card: CARD });
+    assert.equal(upd.body.user.shippingAddress.city, 'Ottawa');
+    assert.equal(upd.body.user.card.last4, '4242');
+    assert.equal((await api().put(`/api/admin/users/${aliceUser._id}`).set(auth(admin)).send({ role: 'owner' })).status, 400);
+  });
+});
+
+describe('misc', () => {
+  test('chatbot answers FAQ and product questions', async () => {
+    const faq = await api().post('/api/chat').send({ message: 'how much is shipping' });
+    assert.match(faq.body.reply, /Shipping/);
+    const prod = await api().post('/api/chat').send({ message: 'headphones under 450' });
+    assert.ok(prod.body.products.every((p) => p.price <= 450));
+    assert.equal((await api().post('/api/chat').send({})).status, 400);
+  });
+
+  test('unknown API route -> 404 JSON', async () => {
+    const res = await api().get('/api/nope');
+    assert.equal(res.status, 404);
+    assert.equal(res.body.status, 'error');
+  });
+});

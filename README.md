@@ -1,0 +1,104 @@
+# Stack@York - Electronics E-Store
+
+EECS 4413 (Fall 2026) team project. An online electronics store where customers browse, filter, search and sort products, keep a cart, check out and see their purchase history, and where administrators manage sales history, inventory and customer accounts.
+
+**Stack:** Node.js + Express (REST API, MVC + DAO) · MongoDB (Mongoose) · HTML/CSS/vanilla JavaScript · separate payment REST service · Docker
+
+```
+Browser (views)  ──HTTP/JSON──>  API gateway (routes + controllers)
+                                    │
+                                 services  (business logic: catalog, cart, ordering, identity, admin)
+                                    │                    └──HTTP──> payment-service (deny every 3rd request)
+                                 DAOFactory ──> Mongo DAOs ──> MongoDB
+                                            └─> Memory DAOs (tests / zero-setup demo)
+```
+
+## Run it
+
+### Option 1 - Docker (whole app, one command)
+
+```bash
+docker compose up --build
+```
+
+Open <http://localhost:5000>. This starts MongoDB, the payment service and the API (which also serves the website), and loads the sample data on first start.
+
+### Option 2 - Node.js, no database needed (fastest demo)
+
+```bash
+cd payment-service && npm install && npm start          # terminal 1 (port 5001)
+cd backend && npm install && DATA_STORE=memory npm start # terminal 2 (port 5000)
+```
+
+Open <http://localhost:5000>. Data lives in memory and resets when the server restarts. On Windows PowerShell use `$env:DATA_STORE="memory"; npm start`.
+
+### Option 3 - Node.js with MongoDB (local or Atlas)
+
+```bash
+cd backend
+cp .env.example .env      # set MONGODB_URI (Atlas or mongodb://localhost:27017/estore) and JWT_SECRET
+npm install
+npm run seed              # sample data (use -- --reset to start over)
+npm start
+```
+
+Start the payment service as in option 2, or set `PAYMENT_MODE=local` in `.env` to run the same payment rule inside the API.
+
+### Test accounts
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | admin@estore.test | Admin@4413 |
+| Customer | alice@example.com | Customer@4413 |
+| Customer | bob@example.com | Customer@4413 |
+
+Test card: `4242 4242 4242 4242`, any future expiry, any 3-digit CVV. **Every 3rd payment request is denied** and shows "Credit Card Authorization Failed." with *Try again* and *Cancel*.
+
+## Tests
+
+```bash
+cd backend && npm test
+```
+
+26 automated API tests (Node's built-in test runner + supertest) cover every required use case and bad-input cases: registration/login validation, catalog filter/search/sort, cart stock limits, cart kept across logout, checkout (inventory reduced, cart emptied, history updated), every-3rd payment denial with rollback, concurrent over-ordering (409), admin authorisation, sales filters, inventory changes and history, customer updates. They run on the in-memory DAOs so they need no database.
+
+A Postman collection with good and bad-input requests for every endpoint is in [`docs/postman_collection.json`](docs/postman_collection.json).
+
+## Features
+
+**Customers** - register with shipping address and card · sign in/out · catalog with images · browse all / by category / by brand · keyword search · filter by price and stock · sort by price (both ways), name (A-Z, Z-A), best selling, top rated, newest · product details with stock left · cart with +/- quantity, remove, live totals, continue shopping · checkout with saved or temporary address/card · inventory checks (cannot order more than stock) · payment processing with retry · order summary · profile editing · purchase history.
+
+**Administrators** - sales history filtered by customer, product, date and status, with order details · sales summary with revenue by category and by day, top products, low stock, print/save as PDF · inventory: add products (with image upload), edit price/quantity/details, +/- stock · inventory history (every stock change, who and why) · customer accounts: search, view with purchase history, update info and card.
+
+**Extras (bonus)** - payment as a separate REST web service · Singleton, Factory and Observer patterns in addition to MVC + DAO · switchable data store · cart kept after logout and guest cart merged on login · reviews and 5-star ratings · "almost gone" low-stock badges · featured/hot products · store-helper chatbot · encrypted passwords (bcrypt) and masked cards · responsive layout.
+
+## Project layout
+
+```
+backend/
+  src/
+    config/        index.js (env settings), db.js (Database Singleton)
+    models/        Mongoose schemas
+    dao/           DAOFactory.js, mongo/*DAO.js, memory/ (same interface), queryHelpers.js
+    services/      authService, userService, catalogService, cartService, orderService, adminService, chatService
+                   payment/PaymentGatewayFactory.js
+    events/        InventorySubject.js (Observer)
+    controllers/   one controller per area - HTTP in, JSON out
+    routes/        URL -> controller map (API gateway)
+    middleware/    JWT auth, admin check, central error handler
+    utils/         validators, AppError, tax, ids
+  scripts/         seed.js, seedData.js, products.js, generateImages.js
+  tests/           api.test.js
+payment-service/   stand-alone mock payment gateway
+frontend/          index (catalog), product, cart, checkout, login, register, account, order, admin
+docs/              API.md, ARCHITECTURE.md, postman_collection.json
+docker-compose.yml
+```
+
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the design write-up (layers, patterns, data model) and [`docs/API.md`](docs/API.md) for every endpoint.
+
+## Deploying to the cloud
+
+1. Create a free MongoDB Atlas cluster and copy its connection string.
+2. Deploy `payment-service/` as a Node web service (e.g. Render: build `npm install`, start `npm start`).
+3. Deploy `backend/` as a second web service with env vars `MONGODB_URI`, `JWT_SECRET`, `PAYMENT_SERVICE_URL=<payment service URL>`, `SEED_ON_START=true`. Set its root to the repository root and start command `cd backend && npm install && npm start` so the `frontend/` folder is served too.
