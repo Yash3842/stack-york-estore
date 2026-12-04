@@ -33,7 +33,7 @@ class HttpPaymentGateway {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(request),
-        signal: AbortSignal.timeout(8000),
+        signal: AbortSignal.timeout(config.paymentTimeoutMs),
       });
     } catch {
       throw new AppError(503, 'The payment service is not reachable right now. Please try again in a moment.');

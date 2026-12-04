@@ -108,8 +108,10 @@ docker-compose.yml
 
 See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the design write-up (layers, patterns, data model) and [`docs/API.md`](docs/API.md) for every endpoint.
 
-## Deploying to the cloud
+## Deploying to the cloud (Render + MongoDB Atlas, free tiers)
 
-1. Create a free MongoDB Atlas cluster and copy its connection string.
-2. Deploy `payment-service/` as a Node web service (e.g. Render: build `npm install`, start `npm start`).
-3. Deploy `backend/` as a second web service with env vars `MONGODB_URI`, `JWT_SECRET`, `PAYMENT_SERVICE_URL=<payment service URL>`, `SEED_ON_START=true`. Set its root to the repository root and start command `cd backend && npm install && npm start` so the `frontend/` folder is served too.
+1. **MongoDB Atlas:** create a free M0 cluster, a database user, and allow network access from anywhere (`0.0.0.0/0` - Render's free plan has no fixed IP). Copy the connection string and add the database name: `mongodb+srv://<user>:<password>@<cluster>.mongodb.net/estore`.
+2. **Render:** New -> **Blueprint** -> pick this repository. `render.yaml` creates both services (`stack-york-payment` and `stack-york-estore`) and generates `JWT_SECRET`. Paste the Atlas string when it asks for `MONGODB_URI`.
+3. Open `https://stack-york-estore.onrender.com`. The first start seeds the sample data.
+
+Free services sleep after 15 minutes idle; the first request after that takes about a minute. If Render gives the payment service a different URL, update `PAYMENT_SERVICE_URL` on the store service.

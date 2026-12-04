@@ -20,6 +20,8 @@ const config = {
   // rule in-process (used by tests and when the service is not running).
   paymentMode: (process.env.PAYMENT_MODE || 'http').toLowerCase(),
   paymentServiceUrl: process.env.PAYMENT_SERVICE_URL || 'http://localhost:5001',
+  // Free cloud hosts put idle services to sleep; waking one can take ~50 s.
+  paymentTimeoutMs: Number(process.env.PAYMENT_TIMEOUT_MS) || 8000,
 
   corsOrigin: process.env.CORS_ORIGIN || '*',
   lowStockThreshold: Number(process.env.LOW_STOCK_THRESHOLD) || 3,

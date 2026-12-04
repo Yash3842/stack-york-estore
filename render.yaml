@@ -1,0 +1,41 @@
+# Render Blueprint: New > Blueprint > pick this repo. Creates both services.
+# You will be asked for MONGODB_URI (your MongoDB Atlas connection string).
+services:
+  - type: web
+    name: stack-york-payment
+    runtime: node
+    plan: free
+    rootDir: payment-service
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/payment/status
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+
+  - type: web
+    name: stack-york-estore
+    runtime: node
+    plan: free
+    buildCommand: cd backend && npm ci --omit=dev
+    startCommand: cd backend && node src/server.js
+    healthCheckPath: /api/status
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DATA_STORE
+        value: mongo
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SEED_ON_START
+        value: "true"
+      - key: PAYMENT_MODE
+        value: http
+      - key: PAYMENT_SERVICE_URL
+        value: https://stack-york-payment.onrender.com
+      - key: PAYMENT_TIMEOUT_MS
+        value: "60000"
