@@ -73,7 +73,12 @@ Adding more than the stock left returns **400** `Only N left in stock for <name>
 | Method | Path | Body | Returns |
 | --- | --- | --- | --- |
 | POST | `/checkout` | see below | **201** `{ order }` · **402** payment denied · **409** stock problem |
-| GET | `/:id` | - | `{ order }` (own orders only) |
+| GET | `/:id` | - | `{ order }` (own orders only). Every order has `lifecycle: { stage, label, canCancel, canReturn, cancelBy, returnBy, shipsBy, deliveredBy }` |
+| GET | `/reasons` | - (public) | `{ cancel: [...], return: [...], returnWindowDays, cancelWindowHours }` - the reason lists shown to customers |
+| POST | `/:id/cancel` | `{ reason, note? }` | `{ order }` status `cancelled`: stock goes back, full refund recorded, email sent. Only while `processing` (first 24 h); **409** after it ships. `reason` must be from the list; "Other" needs a `note` |
+| POST | `/:id/return` | `{ reason, note? }` | `{ order }` with `returnRequest { rma, reason, status: 'requested' }`: only when `delivered` and within 30 days; email with RMA and drop-off steps |
+
+Order stages follow the order's age (no real courier): `processing` (0-24 h, can cancel) → `shipped` (until day 3) → `delivered` (can return until day 30) → `return_requested` → `refunded`; or `cancelled`.
 
 ```json
 {
@@ -115,10 +120,11 @@ Returns `{ approved: true, authorizationId }` or **402** `{ approved: false, mes
 
 | Method | Path | Query / Body | Returns |
 | --- | --- | --- | --- |
-| GET | `/sales` | `?customerId=&itemId=&from=YYYY-MM-DD&to=YYYY-MM-DD&status=paid\|payment_failed\|all&page=&limit=` | `{ orders, total, page, pages }` |
+| GET | `/sales` | `?customerId=&itemId=&from=YYYY-MM-DD&to=YYYY-MM-DD&status=paid\|payment_failed\|return_requested\|cancelled\|refunded\|all&page=&limit=` | `{ orders, total, page, pages }` |
 | GET | `/sales/summary` | `?from=&to=` | `{ orders, units, revenue, averageOrder, byCategory, byDay, topProducts, lowStock }` |
 | GET | `/sales/:orderId` | - | `{ order }` |
 | POST | `/sales/:orderId/approve` | - | `{ order }` - approves a denied payment: re-reserves stock, marks it paid, removes the items from the customer's cart (409 if not a failed order) |
+| POST | `/sales/:orderId/return/approve` | - | `{ order }` - the returned items arrived: restocks them, marks the order `refunded`, emails the customer (409 if no open return) |
 | GET | `/items` | catalog filters + `lowStock=true` | `{ items, total }` |
 | POST | `/items` | `{ name, description, category, brand, model?, price, quantity, imageUrl?, images?, options?, specs?, featured?, sku? }` | **201** `{ item }` |
 | PUT | `/items/:id` | any item fields incl. `quantity`, `price` | `{ item }` |

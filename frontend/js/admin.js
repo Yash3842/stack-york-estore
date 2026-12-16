@@ -13,7 +13,7 @@
     return qs('#dlg-body');
   }
   const closeDialog = () => qs('#dlg').close();
-  const statusBadge = (s) => (s === 'paid' ? '<span class="badge badge-ok">Paid</span>' : '<span class="badge badge-fail">Payment failed</span>');
+  const statusBadge = (o) => window.UI.orderBadge(typeof o === 'string' ? { status: o } : o);
   const addr = (a) => (a ? `${esc(a.fullName)}, ${esc(window.UI.streetLine(a))}, ${esc(a.city)} ${esc(a.province)} ${esc(a.postalCode)} &middot; ${esc(a.phone)}` : '<span class="muted">none</span>');
 
   /* ---------- overview ---------- */
@@ -74,7 +74,7 @@
       el.innerHTML = `
         <p class="muted small">${data.total} order${data.total === 1 ? '' : 's'} &middot; click a row for details</p>
         <div class="table-wrap"><table class="data"><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Items</th><th>Status</th><th class="num">Total</th></tr></thead><tbody>
-        ${data.orders.map((o) => `<tr class="clickable" data-order="${o._id}" tabindex="0"><td>${esc(o.orderNumber)}</td><td>${date(o.createdAt)}</td><td>${esc(o.customer?.name)}<br><span class="muted small">${esc(o.customer?.email)}</span></td><td>${o.items.map((l) => `${l.quantity} &times; ${esc(l.name)}${l.options && Object.keys(l.options).length ? ` <span class="muted small">(${esc(Object.values(l.options).join(' · '))})</span>` : ''}`).join('<br>')}</td><td>${statusBadge(o.status)}</td><td class="num">${money(o.total)}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">No orders match these filters</td></tr>'}
+        ${data.orders.map((o) => `<tr class="clickable" data-order="${o._id}" tabindex="0"><td>${esc(o.orderNumber)}</td><td>${date(o.createdAt)}</td><td>${esc(o.customer?.name)}<br><span class="muted small">${esc(o.customer?.email)}</span></td><td>${o.items.map((l) => `${l.quantity} &times; ${esc(l.name)}${l.options && Object.keys(l.options).length ? ` <span class="muted small">(${esc(Object.values(l.options).join(' · '))})</span>` : ''}`).join('<br>')}</td><td>${statusBadge(o)}</td><td class="num">${money(o.total)}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">No orders match these filters</td></tr>'}
         </tbody></table></div>
         ${data.pages > 1 ? `<nav class="pager">${Array.from({ length: data.pages }, (_, i) => `<button class="btn btn-sm ${i + 1 === data.page ? '' : 'btn-ghost'}" data-sales-page="${i + 1}">${i + 1}</button>`).join('')}</nav>` : ''}`;
     } catch (err) {
@@ -85,7 +85,7 @@
   async function showOrder(id) {
     const { order: o } = await api.get(`/admin/sales/${id}`);
     dialog(`Order ${o.orderNumber}`, `
-      <p>${statusBadge(o.status)} &middot; ${dateTime(o.createdAt)}</p>
+      <p>${statusBadge(o)} &middot; ${dateTime(o.createdAt)}</p>
       <p><strong>Customer:</strong> ${esc(o.customer?.name)} (${esc(o.customer?.email)})</p>
       <table class="data"><thead><tr><th>Product</th><th class="num">Price</th><th class="num">Qty</th><th class="num">Total</th></tr></thead><tbody>
       ${o.items.map((l) => `<tr><td>${esc(l.name)}<br><span class="muted small">${esc(l.brand)} &middot; ${esc(l.category)}${l.options && Object.keys(l.options).length ? ` &middot; ${esc(Object.values(l.options).join(' · '))}` : ''}</span></td><td class="num">${money(l.price)}</td><td class="num">${l.quantity}</td><td class="num">${money(l.lineTotal)}</td></tr>`).join('')}
@@ -94,7 +94,27 @@
       <p><strong>Ship to:</strong> ${addr(o.shippingAddress)}</p>
       <p><strong>Bill to:</strong> ${addr(o.billingAddress)}</p>
       <p><strong>Payment:</strong> ${esc(o.payment?.brand)} ****${esc(o.payment?.last4)} ${o.payment?.authorizationId ? `&middot; ${esc(o.payment.authorizationId)}` : ''} ${o.payment?.message ? `&middot; ${esc(o.payment.message)}` : ''}</p>
-      ${o.status === 'payment_failed' ? `<div class="alert alert-warn">The card was declined for this order. You can approve the payment manually - stock will be reserved again and the order marked paid.</div><div id="approve-err" class="alert alert-err" hidden></div><button class="btn btn-accent" id="approve" type="button">Approve payment</button>` : ''}`);
+      ${o.status === 'payment_failed' ? `<div class="alert alert-warn">The card was declined for this order. You can approve the payment manually - stock will be reserved again and the order marked paid.</div><div id="approve-err" class="alert alert-err" hidden></div><button class="btn btn-accent" id="approve" type="button">Approve payment</button>` : ''}
+      ${o.cancellation ? `<div class="alert alert-ok"><strong>Cancelled by the customer</strong> on ${dateTime(o.cancellation.at)} - ${esc(o.cancellation.reason)}${o.cancellation.note ? ` ("${esc(o.cancellation.note)}")` : ''}. Refunded ${money(o.cancellation.refund)}; stock was put back.</div>` : ''}
+      ${o.returnRequest ? `<div class="alert ${o.returnRequest.status === 'requested' ? 'alert-warn' : 'alert-ok'}"><strong>Return ${esc(o.returnRequest.rma)}</strong> requested ${dateTime(o.returnRequest.requestedAt)} - ${esc(o.returnRequest.reason)}${o.returnRequest.note ? ` ("${esc(o.returnRequest.note)}")` : ''}.${o.returnRequest.status === 'refunded' ? ` Refunded ${money(o.returnRequest.refund)} on ${dateTime(o.returnRequest.refundedAt)} by ${esc(o.returnRequest.approvedBy)}.` : ''}</div>` : ''}
+      ${o.returnRequest?.status === 'requested' ? `<div id="ret-err" class="alert alert-err" hidden></div><button class="btn btn-accent" id="approve-return" type="button">Items received - refund ${money(o.returnRequest.refund)} and restock</button>` : ''}`);
+    const rbtn = qs('#approve-return');
+    if (rbtn) {
+      rbtn.addEventListener('click', async () => {
+        busy(rbtn, true, 'Refunding...');
+        try {
+          await api.post(`/admin/sales/${o._id}/return/approve`);
+          toast(`Return ${o.returnRequest.rma} refunded`);
+          closeDialog();
+          loadSales();
+          loaded.overview = false;
+          loaded.history = false;
+        } catch (err) {
+          busy(rbtn, false);
+          showError(qs('#ret-err'), err);
+        }
+      });
+    }
     const btn = qs('#approve');
     if (btn) {
       btn.addEventListener('click', async () => {

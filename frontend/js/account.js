@@ -1,7 +1,7 @@
 /** Account view: purchase history + update name, addresses and card. */
 (function () {
   const { api, Session } = window.Api;
-  const { qs, qsa, esc, money, date, addressForm, cardForm, formData, showError, busy, toast, requireLogin } = window.UI;
+  const { qs, qsa, esc, money, date, orderBadge, addressForm, cardForm, formData, showError, busy, toast, requireLogin } = window.UI;
 
   async function loadOrders() {
     const el = qs('#tab-orders');
@@ -14,10 +14,11 @@
       el.innerHTML = orders.map((o) => `
         <article class="card order-card">
           <div class="head">
-            <div><strong>Order ${esc(o.orderNumber)}</strong><br><span class="muted small">${date(o.createdAt)} &middot; ${o.items.reduce((n, l) => n + l.quantity, 0)} item(s)</span></div>
+            <div><strong>Order ${esc(o.orderNumber)}</strong> ${orderBadge(o)}<br><span class="muted small">${date(o.createdAt)} &middot; ${o.items.reduce((n, l) => n + l.quantity, 0)} item(s)</span></div>
             <div class="right"><strong>${money(o.total)}</strong><br><a class="small" href="order.html?id=${o._id}">View details</a></div>
           </div>
           ${o.items.map((l) => `<div class="mini-line"><span>${l.quantity} &times; <a href="product.html?id=${l.itemId}">${esc(l.name)}</a>${l.options && Object.keys(l.options).length ? ` <span class="muted small">(${esc(Object.values(l.options).join(' · '))})</span>` : ''}</span><span>${money(l.lineTotal)}</span></div>`).join('')}
+          ${o.lifecycle?.canCancel || o.lifecycle?.canReturn ? `<div class="order-actions">${o.lifecycle.canCancel ? `<a class="btn btn-sm btn-ghost" href="order.html?id=${o._id}#cancel">Cancel order</a>` : ''}${o.lifecycle.canReturn ? `<a class="btn btn-sm btn-ghost" href="order.html?id=${o._id}#return">Return items</a>` : ''}</div>` : ''}
         </article>`).join('');
     } catch (err) {
       el.innerHTML = `<div class="alert alert-err">${esc(err.message)}</div>`;

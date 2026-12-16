@@ -64,7 +64,10 @@ router.delete('/cart', requireAuth, c.cart.clear);
 
 // Ordering
 router.post('/orders/checkout', requireAuth, c.orders.checkout);
+router.get('/orders/reasons', c.orders.reasons);
 router.get('/orders/:id', requireAuth, c.orders.get);
+router.post('/orders/:id/cancel', requireAuth, c.orders.cancel);
+router.post('/orders/:id/return', requireAuth, c.orders.requestReturn);
 
 // Uploaded photos/videos (review media), served from the database
 router.post('/media', requireAuth, upload.single('file'), c.media.upload);
@@ -83,6 +86,7 @@ admin.get('/sales', c.admin.sales);
 admin.get('/sales/summary', c.admin.summary);
 admin.get('/sales/:orderId', c.admin.sale);
 admin.post('/sales/:orderId/approve', c.admin.approvePayment);
+admin.post('/sales/:orderId/return/approve', c.admin.approveReturn);
 admin.get('/items', c.admin.items);
 admin.post('/items', c.admin.createItem);
 admin.put('/items/:id', c.admin.updateItem);

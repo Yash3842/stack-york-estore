@@ -651,6 +651,90 @@ describe('administration', () => {
   });
 });
 
+describe('cancel and return orders', () => {
+  const { MailerFactory, ConsoleMailer } = require('../src/services/mail/MailerFactory');
+  test('reasons list is public', async () => {
+    const res = await api().get('/api/orders/reasons');
+    assert.equal(res.status, 200);
+    assert.ok(res.body.cancel.includes('Ordered by mistake'));
+    assert.ok(res.body.return.includes('Item arrived damaged'));
+  });
+
+  test('a new order can be cancelled with a reason: stock back, refund recorded, email sent, not in revenue', async () => {
+    const mailer = new ConsoleMailer();
+    MailerFactory.set(mailer);
+    PaymentGatewayFactory.set(PaymentGatewayFactory.create('local'));
+    const { token } = await newCustomer({ card: CARD });
+    const item = items.find((i) => i.quantity >= 5);
+    const before = (await api().get(`/api/items/${item._id}`)).body.item.quantity;
+    await api().post('/api/cart/items').set(auth(token)).send({ itemId: item._id, quantity: 2 });
+    const placed = await api().post('/api/orders/checkout').set(auth(token)).send({ useSavedShipping: true, useSavedCard: true, card: { cvv: '123' } });
+    assert.equal(placed.status, 201);
+    const o = placed.body.order;
+    assert.equal(o.lifecycle.stage, 'processing');
+    assert.equal(o.lifecycle.canCancel, true);
+    assert.equal(o.lifecycle.canReturn, false);
+
+    assert.equal((await api().post(`/api/orders/${o._id}/cancel`).set(auth(token)).send({ reason: 'Because' })).status, 400);
+    assert.equal((await api().post(`/api/orders/${o._id}/cancel`).set(auth(token)).send({ reason: 'Other' })).status, 400); // Other needs a comment
+    assert.equal((await api().post(`/api/orders/${o._id}/cancel`).set(auth(alice)).send({ reason: 'Ordered by mistake' })).status, 404); // not hers
+    assert.equal((await api().post(`/api/orders/${o._id}/return`).set(auth(token)).send({ reason: 'Item arrived damaged' })).status, 409); // not shipped yet
+
+    const res = await api().post(`/api/orders/${o._id}/cancel`).set(auth(token)).send({ reason: 'Ordered by mistake', note: 'wrong colour' });
+    assert.equal(res.status, 200, res.body.message);
+    assert.equal(res.body.order.status, 'cancelled');
+    assert.equal(res.body.order.lifecycle.label, 'Cancelled');
+    assert.equal(res.body.order.cancellation.reason, 'Ordered by mistake');
+    assert.equal(res.body.order.cancellation.refund, o.total);
+    assert.equal((await api().get(`/api/items/${item._id}`)).body.item.quantity, before);
+    assert.equal((await api().post(`/api/orders/${o._id}/cancel`).set(auth(token)).send({ reason: 'Ordered by mistake' })).status, 409);
+
+    await new Promise((r) => setTimeout(r, 20));
+    assert.ok(mailer.outbox.some((m) => m.subject === `Order cancelled: ${o.orderNumber}`));
+    const history = (await api().get('/api/users/me/orders').set(auth(token))).body.orders;
+    assert.equal(history[0].lifecycle.stage, 'cancelled');
+    const paid = (await api().get('/api/admin/sales?status=paid&limit=100').set(auth(admin))).body.orders;
+    assert.ok(!paid.some((x) => x._id === o._id));
+    assert.ok((await api().get('/api/admin/sales?status=cancelled').set(auth(admin))).body.orders.some((x) => x._id === o._id));
+  });
+
+  test('a delivered order can be returned; admin refunds it when the items arrive', async () => {
+    const history = (await api().get('/api/users/me/orders').set(auth(alice))).body.orders;
+    const o = history.find((x) => x.lifecycle.canReturn);
+    assert.ok(o, 'alice has a delivered order within 30 days');
+    assert.equal(o.lifecycle.stage, 'delivered');
+    assert.equal((await api().post(`/api/orders/${o._id}/cancel`).set(auth(alice)).send({ reason: 'Ordered by mistake' })).status, 409);
+
+    const res = await api().post(`/api/orders/${o._id}/return`).set(auth(alice)).send({ reason: 'Item arrived damaged', note: 'screen cracked' });
+    assert.equal(res.status, 200, res.body.message);
+    assert.match(res.body.order.returnRequest.rma, /^RMA-/);
+    assert.equal(res.body.order.lifecycle.stage, 'return_requested');
+    assert.equal((await api().post(`/api/orders/${o._id}/return`).set(auth(alice)).send({ reason: 'Item arrived damaged' })).status, 409);
+
+    const open = (await api().get('/api/admin/sales?status=return_requested').set(auth(admin))).body.orders;
+    assert.ok(open.some((x) => x._id === o._id));
+    const line = o.items[0];
+    const before = (await api().get(`/api/items/${line.itemId}`)).body.item.quantity;
+    assert.equal((await api().post(`/api/admin/sales/${o._id}/return/approve`).set(auth(alice))).status, 403);
+    const done = await api().post(`/api/admin/sales/${o._id}/return/approve`).set(auth(admin));
+    assert.equal(done.status, 200, done.body.message);
+    assert.equal(done.body.order.status, 'refunded');
+    assert.equal((await api().get(`/api/items/${line.itemId}`)).body.item.quantity, before + line.quantity);
+    assert.equal((await api().post(`/api/admin/sales/${o._id}/return/approve`).set(auth(admin))).status, 409);
+  });
+
+  test('chat explains returns and links to orders that qualify', async () => {
+    const guest = await api().post('/api/chat').send({ message: 'Returns' });
+    assert.match(guest.body.reply, /30 days/);
+    assert.ok(guest.body.actions.some((a) => a.href === 'login.html'));
+    const signedIn = await api().post('/api/chat').set(auth(alice)).send({ message: 'how do I return something' });
+    assert.match(signedIn.body.reply, /RMA|return/i);
+    assert.ok(signedIn.body.actions.length >= 1);
+    const cancel = await api().post('/api/chat').set(auth(alice)).send({ message: 'Cancel an order' });
+    assert.match(cancel.body.reply, /cancel/i);
+  });
+});
+
 describe('misc', () => {
   test('chatbot answers FAQ and product questions', async () => {
     const faq = await api().post('/api/chat').send({ message: 'how much is shipping' });

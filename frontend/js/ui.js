@@ -344,8 +344,15 @@
     document.head.appendChild(script);
   }
 
+  /** Coloured pill for an order's stage (Processing, Shipped, Delivered, Cancelled ...). */
+  function orderBadge(o) {
+    const lc = o.lifecycle || { stage: o.status, label: o.status === 'payment_failed' ? 'Payment failed' : 'Paid' };
+    const cls = { processing: 'badge-info', shipped: 'badge-info', delivered: 'badge-ok', paid: 'badge-ok', return_requested: 'badge-low', refunded: 'badge-out', cancelled: 'badge-out', payment_failed: 'badge-fail' }[lc.stage] || 'badge-ok';
+    return `<span class="badge ${cls}">${esc(lc.label)}</span>`;
+  }
+
   window.UI = {
-    money, esc, qs, qsa, param, streetLine, date, dateTime, stars, stockBadge, toast, mountLayout, requireLogin, googleButton,
+    money, esc, qs, qsa, param, streetLine, date, dateTime, stars, stockBadge, toast, mountLayout, requireLogin, googleButton, orderBadge,
     addressForm, cardForm, formData, showError, busy, TAX, PROVINCES,
   };
 

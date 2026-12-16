@@ -17,38 +17,141 @@
   <script>
     (function () {
       const { api } = window.Api;
-      const { qs, esc, money, dateTime, param, requireLogin } = window.UI;
+      const { qs, esc, money, date, dateTime, param, requireLogin, orderBadge, showError, busy, toast } = window.UI;
       const addr = (a) => a ? `${esc(a.fullName)}<br>${esc(window.UI.streetLine(a))}<br>${esc(a.city)}, ${esc(a.province)} ${esc(a.postalCode)}<br>${esc(a.phone)}` : '-';
+      let reasons = null;
+
+      function steps(o) {
+        const lc = o.lifecycle;
+        const s = lc.stage;
+        if (s === 'payment_failed') return '';
+        let list;
+        if (s === 'cancelled') {
+          list = [['Ordered', date(o.createdAt), true], ['Cancelled', date(o.cancellation?.at || o.updatedAt), true]];
+        } else {
+          const order = ['processing', 'shipped', 'delivered', 'return_requested', 'refunded'];
+          const at = order.indexOf(s);
+          list = [
+            ['Ordered', date(o.createdAt), true],
+            ['Shipped', at >= 1 ? date(lc.shipsBy) : `by ${date(lc.shipsBy)}`, at >= 1],
+            ['Delivered', at >= 2 ? date(lc.deliveredBy) : `by ${date(lc.deliveredBy)}`, at >= 2],
+          ];
+          if (at >= 3) list.push(['Return started', date(o.returnRequest.requestedAt), true], ['Refunded', at >= 4 ? date(o.returnRequest.refundedAt) : 'when items arrive', at >= 4]);
+        }
+        const last = list.map((x) => x[2]).lastIndexOf(true);
+        return `<ol class="order-steps" aria-label="Order progress">${list.map(([t, d, done], i) => `<li class="${done ? 'done' : ''} ${i === last ? 'now' : ''}">${t}<small>${esc(d)}</small></li>`).join('')}</ol>`;
+      }
+
+      function afterSale(o) {
+        const lc = o.lifecycle;
+        const c = o.cancellation; const r = o.returnRequest;
+        let info = '';
+        if (lc.stage === 'cancelled') info = `<div class="alert alert-ok"><strong>Order cancelled</strong> on ${dateTime(c.at)} - reason: ${esc(c.reason)}${c.note ? ` ("${esc(c.note)}")` : ''}. A full refund of ${money(c.refund)} was issued to your ${esc(o.payment?.brand || 'card')} ending ${esc(o.payment?.last4 || '')}. It can take 3-5 business days to appear.</div>`;
+        if (lc.stage === 'return_requested') info = `<div class="alert alert-warn"><strong>Return started - ${esc(r.rma)}</strong><br>Reason: ${esc(r.reason)}${r.note ? ` ("${esc(r.note)}")` : ''}.<br><strong>Next steps:</strong> pack the items with all accessories, write <strong>${esc(r.rma)}</strong> on the box and drop it at any Canada Post location within 14 days (free). We refund ${money(r.refund)} to your card as soon as it arrives - we've emailed you these instructions.</div>`;
+        if (lc.stage === 'refunded') info = `<div class="alert alert-ok"><strong>Returned and refunded</strong> (${esc(r.rma)}). ${money(r.refund)} was refunded to your card on ${date(r.refundedAt)}.</div>`;
+        let buttons = '';
+        if (lc.canCancel) buttons += `<button class="btn btn-ghost" type="button" data-open="cancel">Cancel order</button>`;
+        if (lc.canReturn) buttons += `<button class="btn btn-ghost" type="button" data-open="return">Return items</button>`;
+        let hint = '';
+        if (lc.canCancel) hint = `You can cancel this order until it ships (${dateTime(lc.cancelBy)}).`;
+        else if (lc.stage === 'shipped') hint = `This order has shipped, so it can't be cancelled. You can return it once it's delivered (until ${date(lc.returnBy)}).`;
+        else if (lc.canReturn) hint = `Free returns until ${date(lc.returnBy)}.`;
+        else if (lc.stage === 'delivered') hint = `The return window for this order ended on ${date(lc.returnBy)}.`;
+        return `<section class="card after-sale no-print" id="after-sale">
+          <h2 style="margin-top:0">Need to change something?</h2>
+          ${info}
+          ${hint ? `<p class="muted">${esc(hint)}</p>` : ''}
+          ${buttons ? `<div class="order-actions">${buttons}</div>` : ''}
+          <div id="as-form"></div>
+        </section>`;
+      }
+
+      async function openForm(kind, o) {
+        const box = qs('#as-form');
+        if (!box) return;
+        reasons = reasons || await api.get('/orders/reasons', { auth: false });
+        const list = kind === 'cancel' ? reasons.cancel : reasons.return;
+        const title = kind === 'cancel' ? 'Why are you cancelling?' : 'Why are you returning this?';
+        const what = kind === 'cancel'
+          ? `Cancelling refunds the full ${money(o.total)} to your card and puts the items back in stock.`
+          : `After you submit, you'll get a return number (RMA) and instructions by email. We refund ${money(o.total)} when the items arrive.`;
+        box.innerHTML = `<form id="as" novalidate style="margin-top:14px">
+          <fieldset><legend>${title}</legend>
+          ${list.map((r, i) => `<label class="reason"><input type="radio" name="reason" value="${esc(r)}" ${i === 0 ? '' : ''} required> ${esc(r)}</label>`).join('')}
+          </fieldset>
+          <label>Comments ${'<span class="muted small">(optional - required for "Other")</span>'}<textarea name="note" maxlength="500" placeholder="Anything else we should know?"></textarea></label>
+          <p class="muted small">${esc(what)}</p>
+          <div id="as-err" class="alert alert-err" hidden></div>
+          <div class="order-actions">
+            <button class="btn ${kind === 'cancel' ? 'btn-danger' : 'btn-accent'}" type="submit">${kind === 'cancel' ? 'Confirm cancellation' : 'Submit return request'}</button>
+            <button class="btn btn-ghost" type="button" id="as-back">${kind === 'cancel' ? 'Keep my order' : 'Never mind'}</button>
+          </div>
+        </form>`;
+        qs('#as-back').addEventListener('click', () => { box.innerHTML = ''; });
+        qs('#as').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const f = e.target;
+          const reason = f.reason.value;
+          const err = qs('#as-err');
+          if (!reason) { showError(err, new Error('Please choose a reason.')); return; }
+          const btn = f.querySelector('[type=submit]');
+          try {
+            busy(btn, true);
+            const { order } = await api.post(`/orders/${o._id}/${kind}`, { reason, note: f.note.value.trim() });
+            toast(kind === 'cancel' ? `Order ${order.orderNumber} cancelled - refund issued` : `Return started: ${order.returnRequest.rma}`);
+            history.replaceState(null, '', `order.html?id=${order._id}`);
+            render(order);
+          } catch (ex) {
+            showError(err, ex);
+            busy(btn, false);
+          }
+        });
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      function render(o) {
+        qs('#order').innerHTML = `
+          ${param('new') ? `<div class="alert alert-ok" role="status"><strong>Thank you! Your order is confirmed.</strong> Payment approved (${esc(o.payment?.authorizationId || '')}). A confirmation email is on its way to ${esc(o.customer?.email || 'you')}.</div>` : ''}
+          <div class="toolbar"><h1 style="margin:0">Order ${esc(o.orderNumber)} ${orderBadge(o)}</h1><button class="btn btn-ghost btn-sm no-print" onclick="print()">Print</button></div>
+          <p class="muted">Placed ${dateTime(o.createdAt)}</p>
+          ${steps(o)}
+          <div class="two-col">
+            <div>
+            <section class="card">
+              <div class="table-wrap" style="border:0">
+                <table class="data"><thead><tr><th>Product</th><th class="num">Price</th><th class="num">Qty</th><th class="num">Total</th></tr></thead><tbody>
+                ${o.items.map((l) => `<tr><td><a href="product.html?id=${l.itemId}">${esc(l.name)}</a><br><span class="muted small">${esc(l.brand)}${l.options && Object.keys(l.options).length ? ` &middot; ${esc(Object.values(l.options).join(' · '))}` : ''}</span></td><td class="num">${money(l.price)}</td><td class="num">${l.quantity}</td><td class="num">${money(l.lineTotal)}</td></tr>`).join('')}
+                </tbody></table>
+              </div>
+              <div class="grid2" style="margin-top:18px">
+                <div><h3>Shipping to</h3><p>${addr(o.shippingAddress)}</p></div>
+                <div><h3>Paid with</h3><p>${esc(o.payment?.brand || 'Card')} ending in ${esc(o.payment?.last4 || '----')}</p><h3>Billing address</h3><p>${addr(o.billingAddress)}</p></div>
+              </div>
+            </section>
+            ${afterSale(o)}
+            </div>
+            <aside class="card summary">
+              <h2>Summary</h2>
+              <div class="line"><span>Subtotal</span><span>${money(o.subtotal)}</span></div>
+              <div class="line"><span>Shipping</span><span>${o.shippingCost ? money(o.shippingCost) : 'Free'}</span></div>
+              <div class="line"><span>Tax (${(o.taxRate * 100).toFixed(o.taxRate * 100 % 1 ? 3 : 0)}%)</span><span>${money(o.tax)}</span></div>
+              <div class="line total"><span>Total</span><span>${money(o.total)}</span></div>
+              ${['cancelled', 'refunded'].includes(o.lifecycle.stage) ? `<div class="line"><span>Refunded</span><span>-${money(o.total)}</span></div>` : ''}
+              <a class="btn btn-accent btn-block no-print" href="index.html" style="margin-top:12px">Continue shopping</a>
+              <a class="btn btn-ghost btn-block no-print" href="account.html" style="margin-top:8px">Purchase history</a>
+            </aside>
+          </div>`;
+        qs('#order').querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => openForm(b.dataset.open, o)));
+        const want = location.hash.slice(1);
+        if ((want === 'cancel' && o.lifecycle.canCancel) || (want === 'return' && o.lifecycle.canReturn)) openForm(want, o);
+        else if (want === 'cancel' || want === 'return') qs('#after-sale')?.scrollIntoView({ block: 'center' });
+      }
+
       document.addEventListener('DOMContentLoaded', async () => {
         if (!requireLogin()) return;
         try {
-          const { order: o } = await api.get(`/orders/${encodeURIComponent(param('id') || '')}`);
-          qs('#order').innerHTML = `
-            ${param('new') ? `<div class="alert alert-ok" role="status"><strong>Thank you! Your order is confirmed.</strong> Payment approved (${esc(o.payment?.authorizationId || '')}).</div>` : ''}
-            <div class="toolbar"><h1 style="margin:0">Order ${esc(o.orderNumber)}</h1><button class="btn btn-ghost btn-sm no-print" onclick="print()">Print</button></div>
-            <p class="muted">Placed ${dateTime(o.createdAt)}</p>
-            <div class="two-col">
-              <section class="card">
-                <div class="table-wrap" style="border:0">
-                  <table class="data"><thead><tr><th>Product</th><th class="num">Price</th><th class="num">Qty</th><th class="num">Total</th></tr></thead><tbody>
-                  ${o.items.map((l) => `<tr><td><a href="product.html?id=${l.itemId}">${esc(l.name)}</a><br><span class="muted small">${esc(l.brand)}${l.options && Object.keys(l.options).length ? ` &middot; ${esc(Object.values(l.options).join(' · '))}` : ''}</span></td><td class="num">${money(l.price)}</td><td class="num">${l.quantity}</td><td class="num">${money(l.lineTotal)}</td></tr>`).join('')}
-                  </tbody></table>
-                </div>
-                <div class="grid2" style="margin-top:18px">
-                  <div><h3>Shipping to</h3><p>${addr(o.shippingAddress)}</p></div>
-                  <div><h3>Paid with</h3><p>${esc(o.payment?.brand || 'Card')} ending in ${esc(o.payment?.last4 || '----')}</p><h3>Billing address</h3><p>${addr(o.billingAddress)}</p></div>
-                </div>
-              </section>
-              <aside class="card summary">
-                <h2>Summary</h2>
-                <div class="line"><span>Subtotal</span><span>${money(o.subtotal)}</span></div>
-                <div class="line"><span>Shipping</span><span>${o.shippingCost ? money(o.shippingCost) : 'Free'}</span></div>
-                <div class="line"><span>Tax (${(o.taxRate * 100).toFixed(o.taxRate * 100 % 1 ? 3 : 0)}%)</span><span>${money(o.tax)}</span></div>
-                <div class="line total"><span>Total</span><span>${money(o.total)}</span></div>
-                <a class="btn btn-accent btn-block no-print" href="index.html" style="margin-top:12px">Continue shopping</a>
-                <a class="btn btn-ghost btn-block no-print" href="account.html" style="margin-top:8px">Purchase history</a>
-              </aside>
-            </div>`;
+          const { order } = await api.get(`/orders/${encodeURIComponent(param('id') || '')}`);
+          render(order);
         } catch (err) {
           qs('#order').innerHTML = `<div class="empty"><h2>Order not found</h2><p>${esc(err.message)}</p><a class="btn" href="account.html">Your orders</a></div>`;
         }

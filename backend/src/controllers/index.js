@@ -60,6 +60,9 @@ const cart = {
 const orders = {
   checkout: async (req, res) => ok(res, { order: await orderService.checkout(req.user._id, req.body) }, 201),
   get: async (req, res) => ok(res, { order: await orderService.getOwnOrder(req.user._id, req.params.id, { isAdmin: req.user.role === 'admin' }) }),
+  reasons: async (_req, res) => ok(res, { cancel: orderService.CANCEL_REASONS, return: orderService.RETURN_REASONS, returnWindowDays: orderService.RETURN_WINDOW_DAYS, cancelWindowHours: orderService.CANCEL_WINDOW_HOURS }),
+  cancel: async (req, res) => ok(res, { order: await orderService.cancelOrder(req.user._id, req.params.id, req.body) }),
+  requestReturn: async (req, res) => ok(res, { order: await orderService.requestReturn(req.user._id, req.params.id, req.body) }),
 };
 
 const payment = {
@@ -80,6 +83,7 @@ const admin = {
   summary: async (req, res) => ok(res, await adminService.salesSummary(req.query)),
   sale: async (req, res) => ok(res, { order: await adminService.getSale(req.params.orderId) }),
   approvePayment: async (req, res) => ok(res, { order: await orderService.approveFailedPayment(req.params.orderId, req.user) }),
+  approveReturn: async (req, res) => ok(res, { order: await orderService.approveReturn(req.params.orderId, req.user) }),
   items: async (req, res) => ok(res, await adminService.listItems(req.query)),
   createItem: async (req, res) => ok(res, { item: await adminService.createItem(req.body, req.user) }, 201),
   updateItem: async (req, res) => ok(res, { item: await adminService.updateItem(req.params.id, req.body, req.user) }),

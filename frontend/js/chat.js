@@ -9,8 +9,8 @@
   const { api } = window.Api;
   const { esc, money } = window.UI;
   const KEY = 'sy_chat';
-  const GREETING = 'Hi! I can find products ("headphones under 400"), track your orders, and answer questions about shipping, returns and payment.';
-  const START_CHIPS = ['Laptops under $1000', 'Track my order', 'Shipping', 'Returns'];
+  const GREETING = 'Hi! I can find products ("headphones under 400"), track your orders, help with returns and cancellations, and answer questions about shipping and payment.';
+  const START_CHIPS = ['Laptops under $1000', 'Track my order', 'Returns', 'Cancel an order', 'Shipping'];
 
   const load = () => { try { return JSON.parse(sessionStorage.getItem(KEY)) || null; } catch { return null; } };
   const save = (s) => { try { sessionStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private mode */ } };
@@ -84,7 +84,9 @@
         typing.remove();
         const list = res.products?.length ? `<br>${res.products.map((p) => `&bull; <a href="product.html?id=${p._id}">${esc(p.name)}</a> - ${money(p.price)}`).join('<br>')}` : '';
         if (res.end) { endChat(res.reply); return; }
-        push('bot', esc(res.reply) + list, res.suggestions);
+        const safe = (h) => /^[a-z]+\.html([?#][\w=&%#.-]*)?$/i.test(h);
+        const actions = res.actions?.length ? `<div class="chat-actions">${res.actions.filter((a) => safe(a.href)).map((a) => `<a class="btn btn-sm btn-accent" href="${esc(a.href)}">${esc(a.label)}</a>`).join('')}</div>` : '';
+        push('bot', esc(res.reply) + list + actions, res.suggestions);
       } catch (err) {
         typing.remove();
         push('bot', `${esc(err.message)} Please try again in a moment.`, START_CHIPS);

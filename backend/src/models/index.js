@@ -108,7 +108,9 @@ const OrderSchema = new Schema({
   shippingAddress: AddressSchema,
   billingAddress: AddressSchema,
   payment: { brand: String, last4: String, authorizationId: String, message: String },
-  status: { type: String, enum: ['paid', 'payment_failed'], default: 'paid', index: true },
+  status: { type: String, enum: ['paid', 'payment_failed', 'cancelled', 'refunded'], default: 'paid', index: true },
+  cancellation: { reason: String, note: String, at: Date, by: String, refund: Number },
+  returnRequest: { rma: String, reason: String, note: String, status: { type: String, enum: ['requested', 'refunded'] }, requestedAt: Date, refundedAt: Date, approvedBy: String, refund: Number },
 }, opts);
 
 /** Uploaded photos and videos (review media, product images). Stored in the database, not on disk. */
@@ -139,7 +141,7 @@ const InventoryLogSchema = new Schema({
   itemName: String,
   change: Number,
   quantityAfter: Number,
-  reason: { type: String, enum: ['created', 'sale', 'restock', 'adjustment'] },
+  reason: { type: String, enum: ['created', 'sale', 'restock', 'adjustment', 'cancellation', 'return'] },
   note: String,
   by: String,
 }, opts);

@@ -6,7 +6,8 @@ function buildWhere(f = {}) {
   const where = {};
   if (f.userId) where.userId = f.userId;
   if (f.itemId) where['items.itemId'] = f.itemId;
-  if (f.status) where.status = f.status;
+  if (f.status) where.status = Array.isArray(f.status) ? { $in: f.status } : f.status;
+  if (f.returnRequested) where['returnRequest.status'] = 'requested';
   const range = dateRange(f.from, f.to);
   if (range) where.createdAt = range;
   return where;
@@ -27,7 +28,7 @@ class MongoOrderDAO {
   }
 
   async findByUser(userId, { status = 'paid' } = {}) {
-    return Order.find({ userId, status }).sort({ createdAt: -1 }).lean();
+    return Order.find({ userId, status: Array.isArray(status) ? { $in: status } : status }).sort({ createdAt: -1 }).lean();
   }
 
   async search(filters = {}) {

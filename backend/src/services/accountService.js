@@ -104,17 +104,85 @@ async function resetPassword(body = {}) {
 }
 
 /** Order confirmation email - best effort, never blocks or fails a checkout. */
-async function sendOrderConfirmation(user, order) {
-  const lines = order.items.map((l) => {
-    const extra = l.options && Object.keys(l.options).length ? ` (${Object.values(l.options).join(', ')})` : '';
-    return `  ${l.quantity} x ${l.name}${extra} - $${l.lineTotal.toFixed(2)}`;
-  }).join('\n');
-  const text = `Hi ${user.firstName},\n\nThanks for your order ${order.orderNumber}.\n\n${lines}\n\nSubtotal $${order.subtotal.toFixed(2)}\nShipping $${order.shippingCost.toFixed(2)}\nTax $${order.tax.toFixed(2)}\nTotal $${order.total.toFixed(2)}\n\nShipping to: ${order.shippingAddress.fullName}, ${order.shippingAddress.street}${order.shippingAddress.unit ? ` ${order.shippingAddress.unit}` : ''}, ${order.shippingAddress.city} ${order.shippingAddress.province} ${order.shippingAddress.postalCode}\n\n- Stack@York`;
+const STORE_URL = (process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || `http://localhost:${config.port || 5050}`).replace(/\/$/, '');
+const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = (n) => `$${Number(n || 0).toFixed(2)}`;
+const day = (d) => new Date(d).toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+const optText = (l) => (l.options && Object.keys(l.options).length ? ` (${Object.values(l.options).join(', ')})` : '');
+
+/** Shared order email: heading, message, the items table and totals, and a button to the order page. */
+function orderEmail(user, order, { heading, lead, extraText = '', extraHtml = '' }) {
+  const link = `${STORE_URL}/order.html?id=${order._id}`;
+  const a = order.shippingAddress || {};
+  const ship = `${a.fullName || ''}, ${a.street || ''}${a.unit ? ` ${a.unit}` : ''}, ${a.city || ''} ${a.province || ''} ${a.postalCode || ''}`;
+  const lines = order.items.map((l) => `  ${l.quantity} x ${l.name}${optText(l)} - ${money(l.lineTotal)}`).join('\n');
+  const text = `Hi ${user.firstName},\n\n${lead.charAt(0).toUpperCase()}${lead.slice(1)}\n${extraText ? `\n${extraText}\n` : ''}\nOrder ${order.orderNumber} - placed ${day(order.createdAt)}\n${lines}\n\nSubtotal ${money(order.subtotal)}\nShipping ${order.shippingCost ? money(order.shippingCost) : 'Free'}\nTax ${money(order.tax)}\nTotal ${money(order.total)}\n\nShipping to: ${ship}\nPaid with: ${order.payment?.brand || 'Card'} ending ${order.payment?.last4 || '----'}\n\nView your order: ${link}\n\n- Stack@York`;
+  const rows = order.items.map((l) => `<tr><td style="padding:8px 0;border-bottom:1px solid #e6e6dc">${l.quantity} &times; ${esc(l.name)}<br><span style="color:#777;font-size:13px">${esc(Object.values(l.options || {}).join(' · '))}</span></td><td style="padding:8px 0;border-bottom:1px solid #e6e6dc;text-align:right">${money(l.lineTotal)}</td></tr>`).join('');
+  const tot = (k, v, b) => `<tr><td style="padding:3px 0;${b ? 'font-weight:bold' : 'color:#555'}">${k}</td><td style="padding:3px 0;text-align:right;${b ? 'font-weight:bold' : ''}">${v}</td></tr>`;
+  const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:auto;color:#1d1d1b">
+  <p style="font-family:Georgia,serif;font-size:22px;margin:0 0 18px"><b>Stack@York</b></p>
+  <h2 style="font-family:Georgia,serif;font-weight:500;margin:0 0 8px">${esc(heading)}</h2>
+  <p>Hi ${esc(user.firstName)}, ${esc(lead)}</p>${extraHtml}
+  <div style="background:#f6f6ef;border-radius:12px;padding:16px 18px;margin:16px 0">
+    <p style="margin:0 0 8px"><b>Order ${esc(order.orderNumber)}</b><br><span style="color:#777;font-size:13px">Placed ${day(order.createdAt)}</span></p>
+    <table style="width:100%;border-collapse:collapse;font-size:14px">${rows}</table>
+    <table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:8px">${tot('Subtotal', money(order.subtotal))}${tot('Shipping', order.shippingCost ? money(order.shippingCost) : 'Free')}${tot('Tax', money(order.tax))}${tot('Total', money(order.total), true)}</table>
+  </div>
+  <p style="font-size:14px"><b>Shipping to</b><br>${esc(ship)}<br><b>Paid with</b> ${esc(order.payment?.brand || 'Card')} ending ${esc(order.payment?.last4 || '----')}</p>
+  <p><a href="${link}" style="background:#4f5a2e;color:#fff;text-decoration:none;padding:12px 20px;border-radius:999px;display:inline-block">View your order</a></p>
+  <p style="color:#777;font-size:12px">Questions? Reply to this email or use the chat on our store.</p></div>`;
+  return { text, html };
+}
+
+async function sendMail(to, subject, body, what) {
   try {
-    await MailerFactory.get().send({ to: user.email, subject: `Order confirmed: ${order.orderNumber}`, text });
+    await MailerFactory.get().send({ to, subject, ...body });
   } catch (err) {
-    console.error('[mail] order confirmation failed:', err.message);
+    console.error(`[mail] ${what} failed:`, err.message);
   }
 }
 
-module.exports = { sendVerification, verifyEmail, forgotPassword, resetPassword, sendOrderConfirmation, issueCode };
+async function sendOrderConfirmation(user, order) {
+  const lc = order.lifecycle;
+  const extra = lc ? `It ships by ${day(lc.shipsBy)} and should arrive by ${day(lc.deliveredBy)}. Changed your mind? You can cancel it from your order page until ${day(lc.cancelBy)}.` : '';
+  const body = orderEmail(user, order, {
+    heading: 'Thanks for your order!',
+    lead: 'your order is confirmed and your payment was approved.',
+    extraText: extra,
+    extraHtml: extra ? `<p style="font-size:14px">${esc(extra)}</p>` : '',
+  });
+  await sendMail(user.email, `Order confirmed: ${order.orderNumber}`, body, 'order confirmation');
+}
+
+/** Emails for cancellations, return requests and refunds. */
+async function sendOrderUpdate(user, order, kind) {
+  const c = order.cancellation || {};
+  const r = order.returnRequest || {};
+  const card = `${order.payment?.brand || 'card'} ending ${order.payment?.last4 || '----'}`;
+  const variants = {
+    cancelled: {
+      subject: `Order cancelled: ${order.orderNumber}`,
+      heading: 'Your order has been cancelled',
+      lead: `we've cancelled order ${order.orderNumber} as you asked (reason: ${c.reason}).`,
+      extra: `A full refund of ${money(c.refund ?? order.total)} has been issued to your ${card}. It can take 3-5 business days to appear.`,
+    },
+    return_requested: {
+      subject: `Return started: ${order.orderNumber} (${r.rma})`,
+      heading: 'Your return has started',
+      lead: `we've received your return request for order ${order.orderNumber} (reason: ${r.reason}).`,
+      extra: `Your return number is ${r.rma}. Pack the items with all accessories, write ${r.rma} on the box and drop it at any Canada Post location within 14 days - return shipping is free. We'll refund ${money(r.refund ?? order.total)} to your ${card} as soon as the items arrive.`,
+    },
+    refunded: {
+      subject: `Refund issued: ${order.orderNumber}`,
+      heading: 'Your return is complete',
+      lead: `we received the items from order ${order.orderNumber} (${r.rma}).`,
+      extra: `A refund of ${money(r.refund ?? order.total)} has been issued to your ${card}. It can take 3-5 business days to appear.`,
+    },
+  };
+  const m = variants[kind];
+  if (!m) return;
+  const body = orderEmail(user, order, { heading: m.heading, lead: m.lead, extraText: m.extra, extraHtml: `<p style="background:#eceedf;border-radius:10px;padding:12px 14px;font-size:14px">${esc(m.extra)}</p>` });
+  await sendMail(user.email, m.subject, body, kind);
+}
+
+module.exports = { sendVerification, verifyEmail, forgotPassword, resetPassword, sendOrderConfirmation, sendOrderUpdate, issueCode };

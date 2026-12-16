@@ -22,15 +22,19 @@ function salesFilters(q = {}) {
   f.to = v.date(q.to, 'to');
   if (f.from && f.to && f.from > f.to) throw AppError.badRequest('"from" date must be before "to" date');
   const status = q.status ?? 'paid';
-  if (!['paid', 'payment_failed', 'all'].includes(status)) throw AppError.badRequest('status must be paid, payment_failed or all');
-  if (status !== 'all') f.status = status;
+  const STATUSES = ['paid', 'payment_failed', 'cancelled', 'refunded', 'return_requested', 'all'];
+  if (!STATUSES.includes(status)) throw AppError.badRequest(`status must be one of: ${STATUSES.join(', ')}`);
+  if (status === 'return_requested') f.returnRequested = true;
+  else if (status !== 'all') f.status = status;
   if (q.page) f.page = v.int(q.page, 'page', { min: 1 });
   if (q.limit) f.limit = v.int(q.limit, 'limit', { min: 1, max: 100 });
   return f;
 }
 
 async function sales(query) {
-  return orders().search(salesFilters(query));
+  const { withLifecycle } = require('./orderService');
+  const res = await orders().search(salesFilters(query));
+  return { ...res, orders: res.orders.map(withLifecycle) };
 }
 
 async function salesSummary(query = {}) {
@@ -69,7 +73,7 @@ async function getSale(orderId) {
   v.objectId(orderId, 'Order id');
   const order = await orders().findById(orderId);
   if (!order) throw AppError.notFound('Order not found');
-  return order;
+  return require('./orderService').withLifecycle(order);
 }
 
 /* ---------------- Inventory ---------------- */
@@ -229,7 +233,7 @@ async function getUser(id) {
   v.objectId(id, 'User id');
   const user = await users().findById(id);
   if (!user) throw AppError.notFound('User not found');
-  const history = await orders().findByUser(id);
+  const history = (await orders().findByUser(id, { status: ['paid', 'cancelled', 'refunded'] })).map(require('./orderService').withLifecycle);
   return { user, orders: history };
 }
 

@@ -76,9 +76,10 @@
   async function loadBrands() {
     const { brands } = await api.get(`/items/brands${state.category ? `?category=${encodeURIComponent(state.category)}` : ''}`, { auth: false });
     for (const b of [...state.brands]) if (!brands.includes(b)) state.brands.delete(b);
-    qs('#brands').innerHTML = brands.map((b) => `
-      <label class="check"><input type="checkbox" value="${esc(b)}" ${state.brands.has(b) ? 'checked' : ''}> ${esc(b)}</label>`).join('')
-      || '<span class="muted small">No brands</span>';
+    qs('#brands').innerHTML = brands.length
+      ? `<label class="check"><input type="checkbox" value="" data-all ${state.brands.size ? '' : 'checked'}> <strong>All brands</strong></label>${brands.map((b) => `
+      <label class="check"><input type="checkbox" value="${esc(b)}" ${state.brands.has(b) ? 'checked' : ''}> ${esc(b)}</label>`).join('')}`
+      : '<span class="muted small">No brands</span>';
   }
 
   async function loadModels() {
@@ -185,7 +186,16 @@
       loadResults();
     });
     qs('#brands').addEventListener('change', (e) => {
-      if (e.target.checked) state.brands.add(e.target.value); else state.brands.delete(e.target.value);
+      const all = qs('#brands [data-all]');
+      if (e.target.hasAttribute('data-all')) {
+        // "All brands" clears the brand filter (and can't be unticked on its own).
+        state.brands.clear();
+        qs('#brands').querySelectorAll('input:not([data-all])').forEach((i) => { i.checked = false; });
+        e.target.checked = true;
+      } else {
+        if (e.target.checked) state.brands.add(e.target.value); else state.brands.delete(e.target.value);
+        if (all) all.checked = state.brands.size === 0;
+      }
       state.page = 1;
       loadModels().then(loadResults);
     });

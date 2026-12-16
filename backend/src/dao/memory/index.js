@@ -138,7 +138,8 @@ class MemoryOrderDAO {
   matches(o, f) {
     if (f.userId && o.userId !== f.userId) return false;
     if (f.itemId && !o.items.some((l) => l.itemId === f.itemId)) return false;
-    if (f.status && o.status !== f.status) return false;
+    if (f.status && !(Array.isArray(f.status) ? f.status.includes(o.status) : o.status === f.status)) return false;
+    if (f.returnRequested && o.returnRequest?.status !== 'requested') return false;
     const range = dateRange(f.from, f.to);
     if (range) {
       const t = new Date(o.createdAt).getTime();
@@ -155,7 +156,7 @@ class MemoryOrderDAO {
   async update(id, patch) { return this.col.patch(id, patch); }
 
   async findByUser(userId, { status = 'paid' } = {}) {
-    return this.col.all((o) => o.userId === userId && o.status === status).sort(comparator({ createdAt: -1 }));
+    return this.col.all((o) => o.userId === userId && (Array.isArray(status) ? status.includes(o.status) : o.status === status)).sort(comparator({ createdAt: -1 }));
   }
 
   async search(filters = {}) {

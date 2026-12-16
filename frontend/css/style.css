@@ -436,3 +436,32 @@ dialog .close { border: 0; background: #f1f2f5; width: 34px; height: 34px; borde
 .review-media img, .review-media video { width: 120px; height: 90px; object-fit: cover; border-radius: 10px; background: #eee; display: block; }
 .review-media .preview { position: relative; }
 .review-media .preview button { position: absolute; top: -6px; right: -6px; background: #fff; border-radius: 50%; width: 22px; height: 22px; box-shadow: var(--shadow); text-decoration: none; }
+
+/* ---------- order after-sale: status, timeline, cancel / return ---------- */
+.badge-info { background: #e7eef7; color: #2f5d8a; }
+.chat-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chat-actions .btn { font-size: 12px; padding: 6px 12px; text-decoration: none; }
+.order-steps { display: flex; gap: 0; margin: 14px 0 22px; padding: 0; list-style: none; counter-reset: s; }
+.order-steps li { flex: 1; position: relative; text-align: center; font-size: 12px; color: var(--muted); padding-top: 26px; }
+.order-steps li::before { content: ''; position: absolute; top: 6px; left: 50%; transform: translateX(-50%); width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid #cfd2c4; z-index: 1; }
+.order-steps li::after { content: ''; position: absolute; top: 12px; left: -50%; width: 100%; height: 2px; background: #cfd2c4; }
+.order-steps li:first-child::after { display: none; }
+.order-steps li.done { color: var(--ink); }
+.order-steps li.done::before { background: var(--accent); border-color: var(--accent); }
+.order-steps li.done::after { background: var(--accent); }
+.order-steps li.now { font-weight: 600; }
+.order-steps small { display: block; color: var(--muted); font-weight: 400; }
+.after-sale { margin-top: 16px; }
+.after-sale fieldset { border: 0; padding: 0; margin: 10px 0; display: grid; gap: 8px; }
+.after-sale legend { font-weight: 600; margin-bottom: 6px; }
+.after-sale .reason { display: flex; justify-content: flex-start; gap: 10px; align-items: center; margin: 0; font-weight: 500; font-size: 14px; color: var(--ink); padding: 10px 12px; border: 1px solid var(--line, #e2e3d9); border-radius: 10px; cursor: pointer; }
+.after-sale .reason:has(input:checked) { border-color: var(--accent); background: var(--ok-soft); }
+.after-sale .reason input { width: auto; padding: 0; margin: 0; accent-color: var(--accent); flex: none; }
+.after-sale fieldset { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.after-sale fieldset legend { grid-column: 1 / -1; }
+.after-sale textarea { width: 100%; min-height: 70px; }
+.order-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.order-card .order-actions { margin-top: 12px; }
+@media (max-width: 560px) { .order-steps li { font-size: 11px; } .order-steps small { display: none; } }
+.btn-danger { background: var(--err); color: #fff; border-color: var(--err); }
+.btn-danger:hover { filter: brightness(.92); }

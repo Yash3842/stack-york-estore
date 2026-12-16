@@ -23,7 +23,9 @@ async function updateProfile(id, body = {}) {
 }
 
 async function purchaseHistory(userId) {
-  return DAOFactory.get('order').findByUser(userId);
+  const { withLifecycle } = require('./orderService');
+  const list = await DAOFactory.get('order').findByUser(userId, { status: ['paid', 'cancelled', 'refunded'] });
+  return list.map(withLifecycle);
 }
 
 module.exports = { getById, updateProfile, purchaseHistory };

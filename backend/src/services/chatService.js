@@ -5,14 +5,17 @@
  */
 const DAOFactory = require('../dao/DAOFactory');
 const v = require('../utils/validators');
-const { FREE_SHIPPING_OVER, SHIPPING_FEE } = require('./orderService');
+const { FREE_SHIPPING_OVER, SHIPPING_FEE, withLifecycle, RETURN_WINDOW_DAYS, CANCEL_WINDOW_HOURS } = require('./orderService');
 
-const SUGGEST = ['Laptops under $1000', 'Track my order', 'Shipping', 'Returns', 'End chat'];
+const SUGGEST = ['Laptops under $1000', 'Track my order', 'Returns', 'Cancel an order', 'End chat'];
 
 const END = /^\s*(end( chat)?|stop|bye|good ?bye|quit|exit|close|done|no thanks?|that'?s all|thanks?( you)?( so much)?|thx|ty)\s*[.!]*\s*$/i;
 const ORDER_WORDS = /\b(order|track|tracking|where('| i)?s my|status|delivery status|shipped)\b/i;
 const ORDER_NO = /\bSY-\d{8}-[0-9A-F]{4}\b/i;
 const LONG_NUMBER = /\b\d{6,}\b/;
+const RETURN_WORDS = /\b(return|returns|returning|refund|refunds|exchange|send (it )?back)\b/i;
+const CANCEL_WORDS = /\b(cancel|cancell?ation|cancelling|canceling)\b/i;
+const MY_ORDERS = ['paid', 'cancelled', 'refunded'];
 
 const fmtDate = (d) => new Date(d).toLocaleDateString('en-CA', { year: 'numeric', month: 'short', day: 'numeric' });
 const money = (n) => `$${Number(n).toFixed(2)}`;
@@ -25,11 +28,11 @@ async function orderReply(message, user) {
       ? `To keep orders private I can only look up ${asked} for its owner. Please sign in, then ask me again - or see it under Account > Orders.`
       : 'Sign in and I can tell you the status of your orders. Order numbers look like SY-20261204-4F2A and are in your confirmation email.';
   }
-  const orders = await DAOFactory.get('order').findByUser(user._id, { status: 'paid' });
+  const orders = (await DAOFactory.get('order').findByUser(user._id, { status: MY_ORDERS })).map(withLifecycle);
   if (asked) {
     const o = orders.find((x) => x.orderNumber === asked);
     if (!o) return `I couldn't find order ${asked} on your account. Check the number in your confirmation email, or see Account > Orders.`;
-    return `Order ${o.orderNumber} (placed ${fmtDate(o.createdAt)}, ${money(o.total)}) is confirmed and being prepared. It ships within 1-2 business days to ${o.shippingAddress?.city || 'your address'}.`;
+    return `Order ${o.orderNumber} (placed ${fmtDate(o.createdAt)}, ${money(o.total)}): ${statusLine(o)}`;
   }
   if (LONG_NUMBER.test(message)) {
     const last = orders[0];
@@ -37,12 +40,48 @@ async function orderReply(message, user) {
   }
   if (!orders.length) return 'You have no orders yet. When you check out, your order and its status will show up here and under Account > Orders.';
   const last = orders[0];
-  return `Your latest order is ${last.orderNumber}, placed ${fmtDate(last.createdAt)} for ${money(last.total)} - it's confirmed and ships within 1-2 business days. You have ${orders.length} order${orders.length === 1 ? '' : 's'} in total (Account > Orders).`;
+  return `Your latest order is ${last.orderNumber}, placed ${fmtDate(last.createdAt)} for ${money(last.total)}: ${statusLine(last)} You have ${orders.length} order${orders.length === 1 ? '' : 's'} in total (Account > Orders).`;
+}
+
+function statusLine(o) {
+  const lc = o.lifecycle;
+  switch (lc.stage) {
+    case 'processing': return `it's being prepared and ships by ${fmtDate(lc.shipsBy)}. You can still cancel it until then.`;
+    case 'shipped': return `it has shipped and should arrive by ${fmtDate(lc.deliveredBy)}.`;
+    case 'delivered': return `it was delivered.${lc.canReturn ? ` You can return it until ${fmtDate(lc.returnBy)}.` : ''}`;
+    case 'return_requested': return `a return is open (${o.returnRequest?.rma}). We'll refund you when the items arrive.`;
+    case 'refunded': return 'it was returned and refunded.';
+    case 'cancelled': return 'it was cancelled and refunded.';
+    default: return `status: ${lc.label}.`;
+  }
+}
+
+const orderLink = (o, hash) => ({ label: `${hash === 'cancel' ? 'Cancel' : 'Return'} ${o.orderNumber}`, href: `order.html?id=${o._id}#${hash}` });
+
+/** Returns and cancellations: explain the steps and link straight to the orders that qualify. */
+async function afterSaleReply(kind, user) {
+  const steps = kind === 'cancel'
+    ? `You can cancel an order until it ships (about ${CANCEL_WINDOW_HOURS} hours after you place it). Open the order, tap "Cancel order", pick a reason and confirm - the full amount goes back to your card and you get an email.`
+    : `Returns are free within ${RETURN_WINDOW_DAYS} days of your order, once it's delivered. How it works: 1) open the order and tap "Return items", 2) pick a reason, 3) you get a return number (RMA) by email, 4) drop the box at any Canada Post location, 5) we refund your card when it arrives.`;
+  if (!user) {
+    return { reply: `${steps} Sign in first so I can show which of your orders qualify.`, actions: [{ label: 'Sign in', href: 'login.html' }, { label: 'My orders', href: 'account.html' }] };
+  }
+  const orders = (await DAOFactory.get('order').findByUser(user._id, { status: MY_ORDERS })).map(withLifecycle);
+  const cancellable = orders.filter((o) => o.lifecycle.canCancel);
+  const returnable = orders.filter((o) => o.lifecycle.canReturn);
+  const shipped = orders.filter((o) => o.lifecycle.stage === 'shipped');
+  if (kind === 'cancel') {
+    if (cancellable.length) return { reply: `${steps} These orders can still be cancelled:`, actions: cancellable.slice(0, 3).map((o) => orderLink(o, 'cancel')) };
+    if (returnable.length) return { reply: 'None of your orders can be cancelled any more because they have already shipped - but you can return delivered orders for a full refund:', actions: returnable.slice(0, 3).map((o) => orderLink(o, 'return')) };
+    return { reply: `${steps} Right now none of your orders can be cancelled${shipped.length ? ' (they have already shipped - you can return them once delivered)' : ''}.`, actions: [{ label: 'My orders', href: 'account.html' }] };
+  }
+  if (returnable.length) return { reply: `${steps} These orders can be returned:`, actions: returnable.slice(0, 3).map((o) => orderLink(o, 'return')) };
+  if (cancellable.length) return { reply: `Your recent order hasn't shipped yet, so instead of a return you can simply cancel it for a full refund:`, actions: cancellable.slice(0, 3).map((o) => orderLink(o, 'cancel')) };
+  return { reply: `${steps} Right now none of your orders can be returned${shipped.length ? ' - yours is still on its way; you can start a return once it arrives' : ''}.`, actions: [{ label: 'My orders', href: 'account.html' }] };
 }
 
 const FAQ = [
   [/ship|deliver/i, `Shipping is free on orders over $${FREE_SHIPPING_OVER}. Below that it's a flat $${SHIPPING_FEE}. We ship anywhere in Canada.`],
-  [/return|refund|exchange/i, 'You can return unopened items within 30 days for a full refund. Contact us with your order number.'],
   [/tax|hst|gst|qst/i, 'Tax is based on the province you ship to, e.g. 13% HST in Ontario and 14.975% GST+QST in Quebec.'],
   [/pay|card|credit|visa|mastercard/i, 'We accept Visa, Mastercard, Amex and Discover. You can save a card to your profile - we only keep the last 4 digits.'],
   [/account|sign ?up|register|password|log ?in/i, 'Create an account from "Register" at the top. Your cart is kept when you sign in, and you can see your purchase history under your account.'],
@@ -68,8 +107,12 @@ async function reply(body = {}, user = undefined) {
   if (END.test(message)) {
     return { reply: `Thanks for chatting${name}! This conversation is closed - tap "Start a new chat" any time you need help.`, products: [], end: true };
   }
+  if (CANCEL_WORDS.test(message) || RETURN_WORDS.test(message)) {
+    const r = await afterSaleReply(CANCEL_WORDS.test(message) ? 'cancel' : 'return', user);
+    return { ...r, products: [], suggestions: ['Track my order', CANCEL_WORDS.test(message) ? 'Returns' : 'Cancel an order', 'End chat'] };
+  }
   if (ORDER_NO.test(message) || ORDER_WORDS.test(message) || /^\s*\d{6,}\s*$/.test(message)) {
-    return { reply: await orderReply(message, user), products: [], suggestions: ['Shipping', 'Returns', 'End chat'] };
+    return { reply: await orderReply(message, user), products: [], suggestions: ['Returns', 'Cancel an order', 'End chat'], actions: user ? [{ label: 'My orders', href: 'account.html' }] : [{ label: 'Sign in', href: 'login.html' }] };
   }
 
   const budget = message.match(/(?:under|below|less than|<)\s*\$?\s*(\d{2,5})/i);
@@ -99,7 +142,7 @@ async function reply(body = {}, user = undefined) {
   if (faq) return { reply: faq[1], products: [], suggestions: SUGGEST };
   if (category || budget) return { reply: 'Sorry, nothing in stock matches that right now. Try a higher budget or another category.', products: [], suggestions: SUGGEST };
   return {
-    reply: `I'm not sure I understood that${name}. I can find products (e.g. "laptops under 1000"), track your orders and answer questions about shipping, returns, payment and accounts.`,
+    reply: `I'm not sure I understood that${name}. I can find products (e.g. "laptops under 1000"), track your orders and answer questions about shipping, returns, cancellations, payment and accounts.`,
     products: [],
     suggestions: SUGGEST,
   };
