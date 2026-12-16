@@ -125,7 +125,9 @@ const META = {
   'ACC-001': ['2022-05-24', 284], 'ACC-002': ['2023-08-01', 156], 'ACC-003': ['2019-08-23', 349], 'ACC-004': ['2024-09-20', 172],
 };
 
+const FRENCH = require('./products-fr');
+
 module.exports = CATALOG.map((item) => {
   const [releaseDate, baseSales] = META[item.sku] || ['2024-01-01', 0];
-  return { ...item, releaseDate, baseSales, salesCount: baseSales };
+  return { ...item, descriptionFr: FRENCH[item.sku] || '', releaseDate, baseSales, salesCount: baseSales };
 });

@@ -39,6 +39,7 @@ const UserSchema = new Schema({
   role: { type: String, enum: ['customer', 'admin'], default: 'customer' },
   googleId: { type: String, index: true, sparse: true },
   phone: String,
+  language: { type: String, enum: ['en', 'fr'], default: 'en' },
   emailVerified: { type: Boolean, default: false },
   wishlist: [String],
   // One-time codes (hashed) for email verification and password reset. Never returned by the API.
@@ -53,6 +54,7 @@ const ItemSchema = new Schema({
   sku: { type: String, required: true, unique: true },
   name: { type: String, required: true },
   description: { type: String, required: true },
+  descriptionFr: { type: String, default: '' },
   category: { type: String, required: true, index: true },
   brand: { type: String, required: true, index: true },
   model: String,

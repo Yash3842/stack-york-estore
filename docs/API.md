@@ -68,6 +68,10 @@ Adding more than the stock left returns **400** `Only N left in stock for <name>
 
 **Options.** Items can have `options: [{ name, values: [{ label, hex?, priceDelta?, imageUrl? }] }]` (colour, storage, size ...) and `images` (gallery). Each line has `key` (`<itemId>|Colour=Black|Storage=256 GB`, URL-encode it in the path; a plain item id also works), `options`, `unitPrice` (item price + the chosen values' `priceDelta`) and `imageUrl` (the chosen colour's photo). Every colour/storage combination is its own line; stock is shared by all options of a product. An unknown option or value is **400**. Orders keep each line's `options` and `price`.
 
+## Language
+
+Send `Accept-Language: fr-CA` to get the store helper chat (`POST /api/chat`) in French; anything else gives English. Items include `descriptionFr`. Users have `language: 'en' | 'fr'` (set on `POST /auth/register`, `POST /auth/google` or `PUT /users/me`), and order, cancellation, return and verification emails are written in that language.
+
 ## Ordering - `/api/orders` (🔐)
 
 | Method | Path | Body | Returns |

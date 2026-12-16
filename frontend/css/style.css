@@ -465,3 +465,9 @@ dialog .close { border: 0; background: #f1f2f5; width: 34px; height: 34px; borde
 @media (max-width: 560px) { .order-steps li { font-size: 11px; } .order-steps small { display: none; } }
 .btn-danger { background: var(--err); color: #fff; border-color: var(--err); }
 .btn-danger:hover { filter: brightness(.92); }
+
+/* ---------- language switch ---------- */
+.lang-toggle { font: 600 12px/1 var(--font); letter-spacing: .06em; border: 1px solid #d9d4c7; background: #fff; color: var(--ink); border-radius: 999px; padding: 8px 10px; cursor: pointer; }
+.lang-toggle:hover { border-color: var(--accent); color: var(--accent); }
+.lang-foot { margin-top: 6px; font-size: 13px; }
+.lang-foot .on { font-weight: 700; text-decoration: none; color: var(--ink); }

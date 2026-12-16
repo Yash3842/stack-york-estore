@@ -21,7 +21,7 @@
   }
 
   async function request(method, path, body, { auth = true, form = false } = {}) {
-    const headers = {};
+    const headers = { 'Accept-Language': window.I18N?.lang === 'fr' ? 'fr-CA' : 'en-CA' };
     const token = store.get(TOKEN_KEY);
     if (auth && token) headers.Authorization = `Bearer ${token}`;
     let payload;

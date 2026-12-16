@@ -11,6 +11,8 @@
   <main id="main">
     <div id="order"><div class="skeleton" style="min-height:300px"></div></div>
   </main>
+  <script src="js/i18n-fr.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/config.js"></script>
   <script src="js/api.js"></script>
   <script src="js/ui.js"></script>
@@ -152,6 +154,11 @@
         try {
           const { order } = await api.get(`/orders/${encodeURIComponent(param('id') || '')}`);
           render(order);
+          // A chat link to this same order (#cancel / #return) only changes the hash: open the form then too.
+          window.addEventListener('hashchange', async () => {
+            const fresh = await api.get(`/orders/${encodeURIComponent(param('id') || '')}`).catch(() => null);
+            if (fresh) render(fresh.order);
+          });
         } catch (err) {
           qs('#order').innerHTML = `<div class="empty"><h2>Order not found</h2><p>${esc(err.message)}</p><a class="btn" href="account.html">Your orders</a></div>`;
         }

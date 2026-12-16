@@ -181,6 +181,7 @@
           <label class="check" style="align-self:end"><input type="checkbox" name="featured" ${i.featured ? 'checked' : ''}> Featured</label>
         </div>
         <label>Description<textarea name="description" required maxlength="2000">${esc(i.description || '')}</textarea></label>
+        <label>Description (French) <span class="muted small">(optional)</span><textarea name="descriptionFr" maxlength="2000" data-no-i18n>${esc(i.descriptionFr || '')}</textarea></label>
         <label>Specs <span class="muted">(one per line, "Name: value")</span><textarea name="specsText" style="min-height:70px">${esc(specs)}</textarea></label>
         <label>Options <span class="muted">(one per line - "Colour: Black #222222, Silver #d9d6cf" or "Storage: 128 GB, 256 GB +150"; +N adds to the price)</span><textarea name="optionsText" style="min-height:70px" placeholder="Colour: Black #2a2a2b, White #f1f1ee&#10;Storage: 128 GB, 256 GB +150">${esc(optionsToText(i.options))}</textarea></label>
         <label>Main image<input type="file" id="img-file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
@@ -277,7 +278,7 @@
       try { options = textToOptions(d.optionsText, item?.options); } catch (err) { showError(qs('#item-err', body), err); return; }
       const payload = {
         options, images: gallery,
-        name: d.name, category: d.category, brand: d.brand, model: d.model, description: d.description,
+        name: d.name, category: d.category, brand: d.brand, model: d.model, description: d.description, descriptionFr: d.descriptionFr || '',
         price: d.price === '' ? undefined : Number(d.price), quantity: d.quantity === '' ? undefined : Number(d.quantity),
         featured: !!d.featured, specs, imageUrl: d.imageUrl || undefined,
       };

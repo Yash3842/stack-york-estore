@@ -32,6 +32,10 @@ function profileParts(body, { partial = false, requireCvv = true } = {}) {
   if (body.billingAddress) out.billingAddress = v.address(body.billingAddress, 'Billing address');
   // The CVV is checked here and then discarded - card rules forbid storing it.
   if (body.card) out.card = v.maskCard(v.card(body.card, { requireCvv }));
+  if (body.language !== undefined) {
+    if (!['en', 'fr'].includes(body.language)) throw AppError.badRequest('language must be en or fr');
+    out.language = body.language;
+  }
   return out;
 }
 
@@ -96,7 +100,7 @@ async function loginWithGoogle(body = {}) {
     const passwordHash = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10);
     const firstName = (payload.given_name || payload.name || email.split('@')[0]).slice(0, 50);
     const lastName = (payload.family_name || '-').slice(0, 50);
-    user = await users().create({ email, passwordHash, firstName, lastName, role: 'customer', googleId: payload.sub, emailVerified: true, wishlist: [] });
+    user = await users().create({ email, passwordHash, firstName, lastName, role: 'customer', googleId: payload.sub, emailVerified: true, wishlist: [], language: body.language === 'fr' ? 'fr' : 'en' });
     created = true;
   }
   return { token: issueToken(user), user, created };

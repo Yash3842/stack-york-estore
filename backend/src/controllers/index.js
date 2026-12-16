@@ -130,7 +130,7 @@ const media = {
 };
 
 const chat = {
-  reply: async (req, res) => ok(res, await chatService.reply(req.body, req.user)),
+  reply: async (req, res) => ok(res, await chatService.reply(req.body, req.user, req.lang)),
 };
 
 module.exports = { auth, users, catalog, cart, orders, payment, admin, chat, wishlist, media };

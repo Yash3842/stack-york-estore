@@ -61,7 +61,7 @@
       const btn = e.submitter;
       busy(btn, true, 'Creating account...');
       try {
-        const result = await api.post('/auth/register', data, { auth: false });
+        const result = await api.post('/auth/register', { ...data, language: window.I18N?.lang || 'en' }, { auth: false });
         await Session.start(result);
         if (result.verification?.demoCode) {
           try { sessionStorage.setItem('sy_demo_code', result.verification.demoCode); } catch { /* ignore */ }

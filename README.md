@@ -15,6 +15,10 @@ Browser (views)  ──HTTP/JSON──>  API gateway (routes + controllers)
                                             └─> Memory DAOs (tests / zero-setup demo)
 ```
 
+
+### English / Français
+The whole store is bilingual (Canada): the **FR / EN** button in the header (or the English | Français links in the footer) switches every page, the store helper chat, money and date formats (fr-CA), product descriptions and API messages. A signed-in customer's choice is saved on their account, so order and verification emails arrive in the same language. Translations live in `frontend/js/i18n-fr.js` (UI) and `backend/scripts/products-fr.js` (product descriptions); `frontend/js/i18n.js` applies them.
+
 ## Run it
 
 ### Option 0 - VS Code (one click)

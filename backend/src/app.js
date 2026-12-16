@@ -17,6 +17,8 @@ function createApp() {
   app.disable('x-powered-by');
   app.use(cors({ origin: config.corsOrigin === '*' ? true : config.corsOrigin.split(',') }));
   app.use(express.json({ limit: '200kb' }));
+  // Language for server-written text (chat replies): "Accept-Language: fr-CA" -> French.
+  app.use((req, _res, next) => { req.lang = /^fr\b/i.test(req.headers['accept-language'] || '') ? 'fr' : 'en'; next(); });
 
   fs.mkdirSync(UPLOAD_DIR, { recursive: true });
   app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '7d' }));

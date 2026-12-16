@@ -166,6 +166,7 @@ async function syncCatalogExtras() {
       patch.images = sample.images;
     }
     if (!item.releaseDate && sample.releaseDate) patch.releaseDate = sample.releaseDate;
+    if (sample.descriptionFr && !item.descriptionFr) patch.descriptionFr = sample.descriptionFr;
     if ((item.salesCount || 0) < sample.baseSales) patch.salesCount = sample.baseSales + (item.salesCount || 0);
     if (Object.keys(patch).length) {
       await itemDAO.update(item._id, patch);

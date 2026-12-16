@@ -735,6 +735,48 @@ describe('cancel and return orders', () => {
   });
 });
 
+describe('French (Canada)', () => {
+  test('products carry a French description', async () => {
+    const res = await api().get('/api/items?limit=100');
+    const FR = require('../scripts/products-fr');
+    const seeded = res.body.items.filter((i) => FR[i.sku]);
+    const withFr = seeded.filter((i) => i.descriptionFr === FR[i.sku]);
+    assert.ok(seeded.length >= 38);
+    assert.equal(withFr.length, seeded.length);
+    assert.match(withFr[0].descriptionFr, /[a-zàâçéèêëîïôûùüÿœ]/i);
+  });
+
+  test('chat answers in French when the page is in French', async () => {
+    const fr = (message, a) => { const r = api().post('/api/chat').set('Accept-Language', 'fr-CA'); return (a ? r.set(auth(a)) : r).send({ message }); };
+    const ret = await fr('Retours');
+    assert.match(ret.body.reply, /gratuits dans les 30 jours/);
+    assert.ok(ret.body.actions.some((x) => x.label === 'Se connecter'));
+    assert.match((await fr('Suivre ma commande', alice)).body.reply, /Votre dernière commande est SY-/);
+    const cheap = await fr('portables moins de 1000');
+    assert.match(cheap.body.reply, /portables à moins de 1000 \$/);
+    assert.ok(cheap.body.products.every((p) => p.price <= 1000));
+    assert.match((await fr('livraison')).body.reply, /gratuite/);
+    assert.equal((await fr('Terminer')).body.end, true);
+    assert.deepEqual((await fr('blabla')).body.suggestions.slice(0, 2), ['Portables à moins de 1000 $', 'Suivre ma commande']);
+    // English stays English
+    assert.match((await api().post('/api/chat').send({ message: 'Returns' })).body.reply, /Returns are free/);
+  });
+
+  test('the account remembers the language, and emails use it', async () => {
+    const { MailerFactory, ConsoleMailer } = require('../src/services/mail/MailerFactory');
+    const mailer = new ConsoleMailer();
+    MailerFactory.set(mailer);
+    const reg = await newCustomer({ language: 'fr' });
+    const email = reg.user.email;
+    assert.equal(reg.user.language, 'fr');
+    await new Promise((r) => setTimeout(r, 20));
+    assert.ok(mailer.outbox.some((m) => m.to === email && m.subject === 'Votre code de vérification Stack@York'));
+    const upd = await api().put('/api/users/me').set(auth(reg.token)).send({ language: 'en' });
+    assert.equal(upd.body.user.language, 'en');
+    assert.equal((await api().put('/api/users/me').set(auth(reg.token)).send({ language: 'de' })).status, 400);
+  });
+});
+
 describe('misc', () => {
   test('chatbot answers FAQ and product questions', async () => {
     const faq = await api().post('/api/chat').send({ message: 'how much is shipping' });

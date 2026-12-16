@@ -4,13 +4,20 @@
 (function () {
   const { Session, Cart } = window.Api;
 
-  const money = (n) => new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }).format(n || 0);
+  const LOCALE = window.I18N?.locale || 'en-CA';
+  const money = (n) => new Intl.NumberFormat(LOCALE, { style: 'currency', currency: 'CAD' }).format(n || 0);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const qs = (sel, root = document) => root.querySelector(sel);
   const qsa = (sel, root = document) => [...root.querySelectorAll(sel)];
   const param = (k) => new URLSearchParams(location.search).get(k);
-  const date = (d) => new Date(d).toLocaleDateString('en-CA', { year: 'numeric', month: 'short', day: 'numeric' });
-  const dateTime = (d) => new Date(d).toLocaleString('en-CA', { dateStyle: 'medium', timeStyle: 'short' });
+  const date = (d) => new Date(d).toLocaleDateString(LOCALE, { year: 'numeric', month: 'short', day: 'numeric' });
+  const dateTime = (d) => new Date(d).toLocaleString(LOCALE, { dateStyle: 'medium', timeStyle: 'short' });
+  /** "Sep 2026" / "septembre 2026" (release dates are stored as UTC midnight). */
+  const monthYear = (d, month = 'short') => new Date(d).toLocaleDateString(LOCALE, { month, year: 'numeric', timeZone: 'UTC' });
+  const number = (n) => Number(n || 0).toLocaleString(LOCALE);
+  const isFr = () => window.I18N?.lang === 'fr';
+  /** The product description in the chosen language (French when the product has one). */
+  const describe = (item) => (isFr() && item.descriptionFr) || item.description || '';
 
   const TAX = { AB: 0.05, BC: 0.12, MB: 0.12, NB: 0.15, NL: 0.15, NS: 0.14, NT: 0.05, NU: 0.05, ON: 0.13, PE: 0.15, QC: 0.14975, SK: 0.11, YT: 0.05 };
   const PROVINCES = Object.keys(TAX);
@@ -72,6 +79,7 @@
           <a href="cart.html" class="cart-link ${page === 'cart.html' ? 'active' : ''}" aria-label="Shopping cart">
             Cart <span class="count" data-cart-count hidden>0</span>
           </a>
+          ${langButton()}
         </nav>
       </div>`;
   }
@@ -92,10 +100,18 @@
     </div>`;
   }
 
+  /** EN | FR switch. Each language is written in its own language so anyone can find it. */
+  function langButton() {
+    const fr = isFr();
+    return `<button type="button" class="lang-toggle" data-lang="${fr ? 'en' : 'fr'}" data-no-i18n lang="${fr ? 'en' : 'fr'}"
+      aria-label="${fr ? 'Switch to English / Passer à l’anglais' : 'Passer au français / Switch to French'}" title="${fr ? 'English' : 'Français'}">${fr ? 'EN' : 'FR'}</button>`;
+  }
+
   function footer() {
     return `<div class="foot-inner">
       <div><strong>Stack@York</strong> &middot; Electronics e-store &middot; EECS 4413 team project</div>
       <div class="muted">Free shipping over $100 &middot; Prices in CAD &middot; Demo store - no real payments &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="credits.html">Photo credits</a></div>
+      <div class="lang-foot" data-no-i18n><button type="button" class="linklike ${isFr() ? '' : 'on'}" data-lang="en" lang="en" aria-pressed="${!isFr()}">English</button> | <button type="button" class="linklike ${isFr() ? 'on' : ''}" data-lang="fr" lang="fr" aria-pressed="${isFr()}">Français</button></div>
     </div>`;
   }
 
@@ -108,6 +124,10 @@
     f.className = 'site-footer';
     f.innerHTML = footer();
     document.body.appendChild(f);
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-lang]');
+      if (b && b.dataset.lang !== (window.I18N?.lang || 'en')) window.I18N?.set(b.dataset.lang);
+    });
     h.addEventListener('click', async (e) => {
       if (e.target.closest('[data-logout]')) {
         await Session.logout();
@@ -323,7 +343,7 @@
         client_id: clientId,
         callback: async ({ credential }) => {
           try {
-            const result = await window.Api.api.post('/auth/google', { credential }, { auth: false });
+            const result = await window.Api.api.post('/auth/google', { credential, language: window.I18N?.lang || 'en' }, { auth: false });
             await Session.start(result);
             onSignedIn(result);
           } catch (err) {
@@ -352,7 +372,7 @@
   }
 
   window.UI = {
-    money, esc, qs, qsa, param, streetLine, date, dateTime, stars, stockBadge, toast, mountLayout, requireLogin, googleButton, orderBadge,
+    money, esc, qs, qsa, param, streetLine, date, dateTime, monthYear, number, isFr, describe, stars, stockBadge, toast, mountLayout, requireLogin, googleButton, orderBadge,
     addressForm, cardForm, formData, showError, busy, TAX, PROVINCES,
   };
 

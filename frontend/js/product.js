@@ -70,11 +70,11 @@
         <div>
           <span class="brand-line muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:13px">${esc(item.brand)}${item.model ? ` &middot; ${esc(item.model)}` : ''}</span>
           <h1>${esc(item.name)}</h1>
-          ${item.releaseDate ? `<p class="muted small" style="margin:-6px 0 6px">Released ${new Date(item.releaseDate).toLocaleDateString('en-CA', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</p>` : ''}
+          ${item.releaseDate ? `<p class="muted small" style="margin:-6px 0 6px">Released ${window.UI.monthYear(item.releaseDate, 'long')}</p>` : ''}
           ${item.reviewCount ? `<a href="#reviews">${stars(item.rating, item.reviewCount)}</a>` : '<span class="muted small">No reviews yet</span>'}
           <div class="price" id="price">${money(item.price)}</div>
           ${stockLine(item)}
-          <p>${esc(item.description)}</p>
+          <p>${esc(window.UI.describe(item))}</p>
           ${optionPickers()}
           <div class="buy-row">
             <div class="qty" role="group" aria-label="Quantity">

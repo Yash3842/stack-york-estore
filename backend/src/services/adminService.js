@@ -84,6 +84,7 @@ function itemFields(body, { partial = false } = {}) {
   const want = (k) => !partial || body[k] !== undefined;
   if (want('name')) out.name = v.str(body.name, 'Name', { max: 120 });
   if (want('description')) out.description = v.str(body.description, 'Description', { max: 2000 });
+  if (body.descriptionFr !== undefined) out.descriptionFr = v.str(body.descriptionFr, 'Description (French)', { required: false, max: 2000 }) || '';
   if (want('category')) out.category = v.str(body.category, 'Category', { max: 60 });
   if (want('brand')) out.brand = v.str(body.brand, 'Brand', { max: 60 });
   if (body.model !== undefined) out.model = v.str(body.model, 'Model', { required: false, max: 60 }) || '';
