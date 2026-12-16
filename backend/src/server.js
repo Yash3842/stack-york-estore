@@ -3,7 +3,7 @@ const config = require('./config');
 const Database = require('./config/db');
 const DAOFactory = require('./dao/DAOFactory');
 const { createApp } = require('./app');
-const { seed, syncCatalogExtras } = require('../scripts/seedData');
+const { seed, syncCatalogExtras, enforceAccounts } = require('../scripts/seedData');
 
 async function start() {
   if (DAOFactory.store === 'mongo') {
@@ -26,6 +26,11 @@ async function start() {
   let synced = 0;
   try { synced = await syncCatalogExtras(); } catch (err) { console.error('[seed] catalog update failed:', err.message); }
   if (synced) console.log(`[seed] updated options/photos on ${synced} product(s)`);
+  try {
+    const acc = await enforceAccounts();
+    if (acc.removed) console.log(`[accounts] removed ${acc.removed} demo/test account(s)`);
+    console.log(config.adminEmail ? `[accounts] admin: ${acc.admins ? 'set' : 'will be set when that email registers'}` : '[accounts] ADMIN_EMAIL is not set - there is no admin account');
+  } catch (err) { console.error('[accounts] update failed:', err.message); }
 
   const app = createApp();
   // Express 5 passes listen errors to this callback (e.g. the port is taken -

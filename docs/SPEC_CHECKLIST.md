@@ -72,4 +72,4 @@ Every requirement in *EECS 4413 team Project Specifications (V1)*, where it live
 | Docker so TAs can run it on other machines | `docker compose up --build` → <http://localhost:5050> (store, payment service, MongoDB) |
 | Source code on GitHub with TA access | <https://github.com/Yash3842/stack-york-estore> (add the TA as a collaborator) |
 | Design report (10-15 pages) | Being written by a team member; `docs/ARCHITECTURE.md`, `docs/API.md` and this checklist are source material |
-| Presentation | Demo accounts: `alice@example.com` / `Customer@4413` (customer), `admin@estore.test` / `Admin@4413` (admin) |
+| Presentation | Register a customer account live; sign in to the admin dashboard with the store's admin account (`ADMIN_EMAIL`) |

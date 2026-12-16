@@ -2,12 +2,24 @@
   "info": {
     "name": "Stack@York E-Store API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Run the two Login requests first. Good and bad-input cases for every endpoint."
+    "description": "Fill in adminEmail and adminPassword (the store admin), then run 0. Setup first. Good and bad-input cases for every endpoint."
   },
   "variable": [
     {
       "key": "baseUrl",
       "value": "http://localhost:5050/api"
+    },
+    {
+      "key": "adminEmail",
+      "value": ""
+    },
+    {
+      "key": "adminPassword",
+      "value": ""
+    },
+    {
+      "key": "customerEmail",
+      "value": ""
     },
     {
       "key": "adminToken",
@@ -100,7 +112,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"admin@estore.test\",\n  \"password\": \"Admin@4413\"\n}",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -110,15 +122,16 @@
           }
         },
         {
-          "name": "Login (customer)",
+          "name": "Register customer",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"status 200\", () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test(\"status 201\", () => pm.expect(pm.response.code).to.eql(201));",
                   "pm.collectionVariables.set(\"customerToken\", pm.response.json().token);",
+                  "pm.collectionVariables.set(\"customerEmail\", pm.response.json().user.email);",
                   "pm.collectionVariables.set(\"userId\", pm.response.json().user._id);"
                 ]
               }
@@ -133,18 +146,18 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/auth/login",
+              "raw": "{{baseUrl}}/auth/register",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "auth",
-                "login"
+                "register"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"alice@example.com\",\n  \"password\": \"Customer@4413\"\n}",
+              "raw": "{\n  \"email\": \"postman{{$timestamp}}@test.ca\",\n  \"password\": \"Passw0rd!\",\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Customer\",\n  \"phone\": \"416-736-2100\",\n  \"shippingAddress\": {\n    \"fullName\": \"Test User\",\n    \"street\": \"4700 Keele St\",\n    \"city\": \"Toronto\",\n    \"province\": \"ON\",\n    \"postalCode\": \"M3J 1P3\",\n    \"phone\": \"416-736-2100\"\n  },\n  \"card\": {\n    \"cardholderName\": \"Test User\",\n    \"number\": \"4242424242424242\",\n    \"expiryMonth\": 12,\n    \"expiryYear\": 2029,\n    \"cvv\": \"123\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -275,7 +288,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"alice@example.com\"\n}",
+              "raw": "{\n  \"email\": \"{{customerEmail}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -317,7 +330,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"alice@example.com\",\n  \"code\": \"000000\",\n  \"password\": \"Customer@4413\"\n}",
+              "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"code\": \"000000\",\n  \"password\": \"Passw0rd!\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -485,7 +498,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"alice@example.com\",\n  \"password\": \"Passw0rd!\",\n  \"firstName\": \"A\",\n  \"lastName\": \"B\"\n}",
+              "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"Passw0rd!\",\n  \"firstName\": \"A\",\n  \"lastName\": \"B\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -527,7 +540,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"alice@example.com\",\n  \"password\": \"wrongpass1\"\n}",
+              "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"wrongpass1\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -685,7 +698,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"firstName\": \"Alice\",\n  \"shippingAddress\": {\n    \"fullName\": \"Test User\",\n    \"street\": \"4700 Keele St\",\n    \"city\": \"Toronto\",\n    \"province\": \"ON\",\n    \"postalCode\": \"M3J 1P3\",\n    \"phone\": \"416-736-2100\"\n  }\n}",
+              "raw": "{\n  \"firstName\": \"Postman\",\n  \"shippingAddress\": {\n    \"fullName\": \"Test User\",\n    \"street\": \"4700 Keele St\",\n    \"city\": \"Toronto\",\n    \"province\": \"ON\",\n    \"postalCode\": \"M3J 1P3\",\n    \"phone\": \"416-736-2100\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2872,7 +2885,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/admin/users?q=alice",
+              "raw": "{{baseUrl}}/admin/users?q=postman",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -2883,7 +2896,7 @@
               "query": [
                 {
                   "key": "q",
-                  "value": "alice"
+                  "value": "postman"
                 }
               ]
             }

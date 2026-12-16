@@ -1,7 +1,8 @@
 /**
  * Writes docs/postman_collection.json - every endpoint with a good and a bad-input request.
  *   node scripts/buildPostman.js
- * Run "Login (admin)" and "Login (customer)" first: they store tokens in collection variables.
+ * Set the adminEmail / adminPassword collection variables to the store's admin account (ADMIN_EMAIL),
+ * then run "0. Setup" first: it signs the admin in and registers a fresh customer, storing their tokens.
  */
 const fs = require('fs');
 const path = require('path');
@@ -32,9 +33,12 @@ const ok = (status = 200) => ({ name: `status ${status}`, status });
 const folder = (name, item) => ({ name, item });
 
 const collection = {
-  info: { name: 'Stack@York E-Store API', schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json', description: 'Run the two Login requests first. Good and bad-input cases for every endpoint.' },
+  info: { name: 'Stack@York E-Store API', schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json', description: 'Fill in adminEmail and adminPassword (the store admin), then run 0. Setup first. Good and bad-input cases for every endpoint.' },
   variable: [
     { key: 'baseUrl', value: 'http://localhost:5050/api' },
+    { key: 'adminEmail', value: '' },
+    { key: 'adminPassword', value: '' },
+    { key: 'customerEmail', value: '' },
     { key: 'adminToken', value: '' },
     { key: 'customerToken', value: '' },
     { key: 'itemId', value: '' },
@@ -44,25 +48,25 @@ const collection = {
   item: [
     folder('0. Setup', [
       req('Status', 'GET', '/status', { test: ok() }),
-      req('Login (admin)', 'POST', '/auth/login', { body: { email: 'admin@estore.test', password: 'Admin@4413' }, test: ok(), save: ['pm.collectionVariables.set("adminToken", pm.response.json().token);'] }),
-      req('Login (customer)', 'POST', '/auth/login', { body: { email: 'alice@example.com', password: 'Customer@4413' }, test: ok(), save: ['pm.collectionVariables.set("customerToken", pm.response.json().token);', 'pm.collectionVariables.set("userId", pm.response.json().user._id);'] }),
+      req('Login (admin)', 'POST', '/auth/login', { body: { email: '{{adminEmail}}', password: '{{adminPassword}}' }, test: ok(), save: ['pm.collectionVariables.set("adminToken", pm.response.json().token);'] }),
+      req('Register customer', 'POST', '/auth/register', { body: { email: 'postman{{$timestamp}}@test.ca', password: 'Passw0rd!', firstName: 'Postman', lastName: 'Customer', phone: '416-736-2100', shippingAddress: ADDRESS, card: CARD }, test: ok(201), save: ['pm.collectionVariables.set("customerToken", pm.response.json().token);', 'pm.collectionVariables.set("customerEmail", pm.response.json().user.email);', 'pm.collectionVariables.set("userId", pm.response.json().user._id);'] }),
     ]),
     folder('1. Identity', [
       req('Register - ok', 'POST', '/auth/register', { body: { email: 'new{{$timestamp}}@test.ca', password: 'Passw0rd!', firstName: 'New', lastName: 'Customer', phone: '416-736-2100', shippingAddress: ADDRESS, card: CARD }, test: ok(201) }),
       req('Register - 7-digit phone (400)', 'POST', '/auth/register', { body: { email: 'p@test.ca', password: 'Passw0rd!', firstName: 'A', lastName: 'B', phone: '555-0100' }, test: ok(400) }),
-      req('Forgot password (same reply for any email)', 'POST', '/auth/forgot-password', { body: { email: 'alice@example.com' }, test: ok() }),
-      req('Reset password - wrong code (400)', 'POST', '/auth/reset-password', { body: { email: 'alice@example.com', code: '000000', password: 'Customer@4413' }, test: ok(400) }),
+      req('Forgot password (same reply for any email)', 'POST', '/auth/forgot-password', { body: { email: '{{customerEmail}}' }, test: ok() }),
+      req('Reset password - wrong code (400)', 'POST', '/auth/reset-password', { body: { email: '{{customerEmail}}', code: '000000', password: 'Passw0rd!' }, test: ok(400) }),
       req('Register - bad email (400)', 'POST', '/auth/register', { body: { email: 'not-an-email', password: 'Passw0rd!', firstName: 'A', lastName: 'B' }, test: ok(400) }),
       req('Register - weak password (400)', 'POST', '/auth/register', { body: { email: 'x@test.ca', password: '123', firstName: 'A', lastName: 'B' }, test: ok(400) }),
       req('Register - bad card number (400)', 'POST', '/auth/register', { body: { email: 'x@test.ca', password: 'Passw0rd!', firstName: 'A', lastName: 'B', card: { ...CARD, number: '1234567812345678' } }, test: ok(400) }),
-      req('Register - duplicate email (409)', 'POST', '/auth/register', { body: { email: 'alice@example.com', password: 'Passw0rd!', firstName: 'A', lastName: 'B' }, test: ok(409) }),
-      req('Login - wrong password (401)', 'POST', '/auth/login', { body: { email: 'alice@example.com', password: 'wrongpass1' }, test: ok(401) }),
+      req('Register - duplicate email (409)', 'POST', '/auth/register', { body: { email: '{{customerEmail}}', password: 'Passw0rd!', firstName: 'A', lastName: 'B' }, test: ok(409) }),
+      req('Login - wrong password (401)', 'POST', '/auth/login', { body: { email: '{{customerEmail}}', password: 'wrongpass1' }, test: ok(401) }),
       req('Logout', 'POST', '/auth/logout', { token: 'customerToken', test: ok() }),
     ]),
     folder('2. Profile', [
       req('Get my profile', 'GET', '/users/me', { token: 'customerToken', test: ok() }),
       req('Get profile - no token (401)', 'GET', '/users/me', { test: ok(401) }),
-      req('Update profile', 'PUT', '/users/me', { token: 'customerToken', body: { firstName: 'Alice', shippingAddress: ADDRESS }, test: ok() }),
+      req('Update profile', 'PUT', '/users/me', { token: 'customerToken', body: { firstName: 'Postman', shippingAddress: ADDRESS }, test: ok() }),
       req('Update profile - bad postal code (400)', 'PUT', '/users/me', { token: 'customerToken', body: { shippingAddress: { ...ADDRESS, postalCode: '12345' } }, test: ok(400) }),
       req('Purchase history', 'GET', '/users/me/orders', { token: 'customerToken', test: ok() }),
       req('Wishlist - add', 'POST', '/wishlist/{{itemId}}', { token: 'customerToken' }),
@@ -124,7 +128,7 @@ const collection = {
       req('Add stock +5', 'PATCH', '/admin/items/{{itemId}}/stock', { token: 'adminToken', body: { change: 5, note: 'Delivery' }, test: ok() }),
       req('Remove too much stock (400)', 'PATCH', '/admin/items/{{itemId}}/stock', { token: 'adminToken', body: { change: -100000 }, test: ok(400) }),
       req('Inventory history', 'GET', '/admin/inventory/history', { token: 'adminToken', test: ok() }),
-      req('Customers', 'GET', '/admin/users?q=alice', { token: 'adminToken', test: ok() }),
+      req('Customers', 'GET', '/admin/users?q=postman', { token: 'adminToken', test: ok() }),
       req('Customer with history', 'GET', '/admin/users/{{userId}}', { token: 'adminToken', test: ok() }),
       req('Update customer', 'PUT', '/admin/users/{{userId}}', { token: 'adminToken', body: { shippingAddress: ADDRESS }, test: ok() }),
       req('Update customer - bad role (400)', 'PUT', '/admin/users/{{userId}}', { token: 'adminToken', body: { role: 'superuser' }, test: ok(400) }),

@@ -12,7 +12,7 @@
       "console": "integratedTerminal"
     },
     {
-      "name": "API + website (demo data, no database)",
+      "name": "API + website (no database)",
       "type": "node",
       "request": "launch",
       "program": "${workspaceFolder}/backend/src/server.js",
@@ -46,7 +46,7 @@
   "compounds": [
     {
       "name": "Run Stack@York",
-      "configurations": ["Payment service", "API + website (demo data, no database)"],
+      "configurations": ["Payment service", "API + website (no database)"],
       "preLaunchTask": "Install dependencies",
       "stopAll": true
     },

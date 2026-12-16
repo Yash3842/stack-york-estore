@@ -40,6 +40,11 @@ const config = {
 
   // Seed the database with sample data on start-up if it is empty.
   seedOnStart: process.env.SEED_ON_START === 'true',
+  // Sample customer/admin accounts with sample orders and reviews. Only for the automated tests
+  // (or DEMO_USERS=true); a real deployment has no shared demo logins.
+  demoUsers: process.env.DEMO_USERS === 'true' || process.env.NODE_ENV === 'test',
+  // The one administrator: the account with this email is the admin, every other account is a customer.
+  adminEmail: (process.env.ADMIN_EMAIL || '').trim().toLowerCase(),
 };
 
 module.exports = config;

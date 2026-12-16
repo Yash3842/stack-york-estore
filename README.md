@@ -31,7 +31,7 @@ Open the folder in VS Code, go to **Run and Debug** (Cmd/Ctrl+Shift+D), choose *
 docker compose up --build
 ```
 
-Open <http://localhost:5050>. This starts MongoDB, the payment service and the API (which also serves the website), and loads the sample data on first start.
+Open <http://localhost:5050>. This starts MongoDB, the payment service and the API (which also serves the website), and loads the product catalogue on first start. Put `ADMIN_EMAIL=you@example.com` in a `.env` file next to `docker-compose.yml` to choose the admin account.
 
 ### Option 2 - Node.js, no database needed (fastest demo)
 
@@ -48,19 +48,17 @@ Open <http://localhost:5050>. Data lives in memory and resets when the server re
 cd backend
 cp .env.example .env      # set MONGODB_URI (Atlas or mongodb://localhost:27017/estore) and JWT_SECRET
 npm install
-npm run seed              # sample data (use -- --reset to start over)
+npm run seed              # product catalogue (use -- --reset to start over)
 npm start
 ```
 
 Start the payment service as in option 2, or set `PAYMENT_MODE=local` in `.env` to run the same payment rule inside the API.
 
-### Test accounts
+### Accounts
 
-| Role | Email | Password |
-| --- | --- | --- |
-| Admin | admin@estore.test | Admin@4413 |
-| Customer | alice@example.com | Customer@4413 |
-| Customer | bob@example.com | Customer@4413 |
+There are no shared demo logins. Shoppers create their own account on the **Register** page (anyone can browse and use the cart; checking out requires signing in).
+
+The store has exactly **one administrator**: the account whose email is set in the `ADMIN_EMAIL` setting (on Render, in `docker-compose.yml` via a `.env` file next to it, or in `backend/.env`). Register with that email once and it becomes the admin; every other account is a customer. Admins land on the admin dashboard after signing in.
 
 Test card: `4242 4242 4242 4242`, any future expiry, any 3-digit CVV. **Every 3rd payment request is denied** and shows "Credit Card Authorization Failed." with *Try again* and *Cancel*.
 

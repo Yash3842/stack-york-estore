@@ -38,6 +38,12 @@ services:
       PAYMENT_MODE: http
       PAYMENT_SERVICE_URL: http://payment:5001
       SEED_ON_START: "true"
+      # The one admin account (register with this email). Set it in a .env file next to this file.
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      # Real emails are optional locally; without them codes are shown on screen.
+      MAIL_PROVIDER: ${MAIL_PROVIDER:-console}
+      MAIL_FROM: ${MAIL_FROM:-}
+      BREVO_API_KEY: ${BREVO_API_KEY:-}
     ports:
       - "5050:5050"
     volumes:

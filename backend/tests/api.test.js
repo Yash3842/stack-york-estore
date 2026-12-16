@@ -735,6 +735,32 @@ describe('cancel and return orders', () => {
   });
 });
 
+describe('single admin account', () => {
+  test('only ADMIN_EMAIL becomes an admin when it registers; everyone else is a customer', async () => {
+    const config = require('../src/config');
+    const old = config.adminEmail;
+    const adminEmail = `boss${Date.now()}@test.ca`;
+    config.adminEmail = adminEmail;
+    try {
+      const boss = await newCustomer({ email: adminEmail.toUpperCase() });
+      assert.equal(boss.user.role, 'admin');
+      assert.equal((await api().get('/api/admin/sales').set(auth(boss.token))).status, 200);
+      const other = await newCustomer();
+      assert.equal(other.user.role, 'customer');
+      assert.equal((await api().get('/api/admin/sales').set(auth(other.token))).status, 403);
+    } finally {
+      config.adminEmail = old;
+    }
+  });
+
+  test('a real deployment loads no demo accounts', async () => {
+    const config = require('../src/config');
+    assert.equal(config.demoUsers, true); // tests only
+    const { PEOPLE } = require('../scripts/seedData');
+    assert.ok(PEOPLE.every((p) => /@(example\.com|estore\.test)$/.test(p.email)));
+  });
+});
+
 describe('French (Canada)', () => {
   test('products carry a French description', async () => {
     const res = await api().get('/api/items?limit=100');

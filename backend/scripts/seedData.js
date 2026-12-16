@@ -1,9 +1,11 @@
 /**
  * Loads sample data through the DAOs, so it works with either data store.
- *   Admin:     admin@estore.test   / Admin@4413
- *   Customers: alice@example.com   / Customer@4413   (also bob@, carol@)
+ * The product catalogue is always loaded. The sample accounts below (with their
+ * orders and reviews) are only created for the automated tests (config.demoUsers);
+ * a real deployment has no shared demo logins - its only admin is ADMIN_EMAIL.
  */
 const bcrypt = require('bcryptjs');
+const config = require('../src/config');
 const DAOFactory = require('../src/dao/DAOFactory');
 const { orderNumber } = require('../src/utils/ids');
 const { taxRateFor, round2 } = require('../src/utils/tax');
@@ -42,7 +44,7 @@ async function seed() {
   const logDAO = DAOFactory.get('inventoryLog');
 
   const users = [];
-  for (const { password, ...person } of PEOPLE) {
+  for (const { password, ...person } of (config.demoUsers ? PEOPLE : [])) {
     const passwordHash = await bcrypt.hash(password, 10);
     users.push(await userDAO.create({ ...person, phone: person.shippingAddress.phone, emailVerified: true, wishlist: [], billingAddress: person.shippingAddress, passwordHash }));
   }
@@ -54,6 +56,7 @@ async function seed() {
     await logDAO.create({ itemId: item._id, itemName: item.name, change: item.quantity, quantityAfter: item.quantity, reason: 'created', by: 'seed' });
   }
   const bySku = Object.fromEntries(items.map((i) => [i.sku, i]));
+  if (!config.demoUsers) return { users: 0, items: items.length, orders: 0, reviews: 0 };
 
   // [customer index, days ago, [[sku, qty], ...]]
   const history = [
@@ -198,4 +201,29 @@ async function syncCatalogExtras() {
   return updated + added;
 }
 
-module.exports = { seed, syncCatalogExtras, syncReport, PEOPLE };
+/**
+ * Accounts: removes the old shared demo logins (and the test accounts made while checking
+ * the live site) together with their orders, carts and reviews, and makes ADMIN_EMAIL the
+ * only administrator. Runs at start-up on MongoDB; does nothing while demo users are on.
+ */
+async function enforceAccounts() {
+  if (DAOFactory.store !== 'mongo' || config.demoUsers) return { removed: 0, admins: 0 };
+  const { User, Order, Cart, Review } = require('../src/models');
+  const demoEmails = PEOPLE.map((p) => p.email);
+  const stale = await User.find({ $or: [{ email: { $in: demoEmails } }, { email: /\+(stacktest|audit)\d+@/ }] }, { _id: 1 }).lean();
+  const ids = stale.map((u) => u._id);
+  const idStrings = ids.map(String); // orders, carts and reviews store the user id as a string
+  if (ids.length) {
+    await Order.deleteMany({ userId: { $in: idStrings } });
+    await Cart.deleteMany({ userId: { $in: idStrings } });
+    await Review.deleteMany({ userId: { $in: idStrings } });
+    await User.deleteMany({ _id: { $in: ids } });
+  }
+  const filter = config.adminEmail ? { role: 'admin', email: { $ne: config.adminEmail } } : { role: 'admin' };
+  await User.updateMany(filter, { $set: { role: 'customer' } });
+  let admins = 0;
+  if (config.adminEmail) admins = (await User.updateOne({ email: config.adminEmail }, { $set: { role: 'admin' } })).matchedCount;
+  return { removed: ids.length, admins };
+}
+
+module.exports = { seed, syncCatalogExtras, syncReport, enforceAccounts, PEOPLE };

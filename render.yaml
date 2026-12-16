@@ -41,6 +41,9 @@ services:
         value: "60000"
       - key: GOOGLE_CLIENT_ID
         sync: false
+      # The one admin account: register with this email and it becomes the admin.
+      - key: ADMIN_EMAIL
+        sync: false
       # Real emails (verification codes, order confirmations) through Brevo's HTTPS API.
       - key: MAIL_PROVIDER
         value: brevo

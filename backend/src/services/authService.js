@@ -10,6 +10,9 @@ const googleAuth = require('./googleAuth');
 
 const users = () => DAOFactory.get('user');
 
+/** Only ADMIN_EMAIL gets the admin role; everyone who signs up is a customer. */
+const roleFor = (email) => (config.adminEmail && String(email).toLowerCase() === config.adminEmail ? 'admin' : 'customer');
+
 function issueToken(user) {
   return jwt.sign({ sub: user._id, role: user.role }, config.jwtSecret, { expiresIn: config.jwtExpiresIn });
 }
@@ -50,7 +53,7 @@ async function register(body = {}) {
   if (!profile.phone) throw AppError.badRequest('Phone is required');
   let user;
   try {
-    user = await users().create({ email, passwordHash, role: 'customer', emailVerified: false, wishlist: [], ...profile });
+    user = await users().create({ email, passwordHash, role: roleFor(email), emailVerified: false, wishlist: [], ...profile });
   } catch (err) {
     if (err.code === 11000) throw AppError.conflict('An account with this email already exists');
     throw err;
@@ -100,7 +103,7 @@ async function loginWithGoogle(body = {}) {
     const passwordHash = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10);
     const firstName = (payload.given_name || payload.name || email.split('@')[0]).slice(0, 50);
     const lastName = (payload.family_name || '-').slice(0, 50);
-    user = await users().create({ email, passwordHash, firstName, lastName, role: 'customer', googleId: payload.sub, emailVerified: true, wishlist: [], language: body.language === 'fr' ? 'fr' : 'en' });
+    user = await users().create({ email, passwordHash, firstName, lastName, role: roleFor(email), googleId: payload.sub, emailVerified: true, wishlist: [], language: body.language === 'fr' ? 'fr' : 'en' });
     created = true;
   }
   return { token: issueToken(user), user, created };
