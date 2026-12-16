@@ -35,14 +35,26 @@
     return `<div class="gallery">
         <img id="main-img" src="${esc(Options.resolve(item, chosen).imageUrl)}" alt="${esc(item.name)}" width="800" height="600">
       </div>
+      <p class="photo-credit" id="photo-credit"></p>
       ${pics.length > 1 ? `<div class="thumbs" role="group" aria-label="More photos">${pics.map((u, i) => `<button type="button" class="thumb-btn" data-img="${esc(u)}" aria-label="Photo ${i + 1}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}`;
+  }
+
+  // Licence credits for real photos (frontend/data/photo-credits.json, built by scripts/buildCredits.js).
+  let credits = {};
+  const creditsReady = fetch('data/photo-credits.json').then((r) => (r.ok ? r.json() : {})).then((c) => { credits = c; }).catch(() => {});
+  function showPhoto(url) {
+    qs('#main-img').src = url;
+    const c = credits[url];
+    qs('#photo-credit').innerHTML = c
+      ? `Photo: ${esc(c.author)} &middot; ${c.licenseUrl ? `<a href="${esc(c.licenseUrl)}" target="_blank" rel="noopener license">${esc(c.license)}</a>` : esc(c.license)} &middot; <a href="${esc(c.page)}" target="_blank" rel="noopener">Wikimedia Commons</a>${c.note ? ` &middot; ${esc(c.note)}` : ''}`
+      : '';
   }
 
   function refreshChoice() {
     const r = Options.resolve(item, chosen);
     chosen = r.options;
     qs('#price').textContent = money(r.unitPrice);
-    qs('#main-img').src = r.imageUrl;
+    showPhoto(r.imageUrl);
     document.querySelectorAll('[data-group]').forEach((b) => b.setAttribute('aria-pressed', String(chosen[b.dataset.group] === b.dataset.value)));
     document.querySelectorAll('[data-chosen]').forEach((el) => { el.textContent = chosen[el.dataset.chosen]; });
   }
@@ -88,13 +100,14 @@
       if (pick) { chosen[pick.dataset.group] = pick.dataset.value; refreshChoice(); return; }
       const thumb = e.target.closest('[data-img]');
       if (thumb) {
-        qs('#main-img').src = thumb.dataset.img;
+        showPhoto(thumb.dataset.img);
         // Picking a colour's photo also picks that colour.
         const colour = Options.groups(item).find((g) => g.values.some((v) => v.imageUrl === thumb.dataset.img));
-        if (colour) { chosen[colour.name] = colour.values.find((v) => v.imageUrl === thumb.dataset.img).label; refreshChoice(); qs('#main-img').src = thumb.dataset.img; }
+        if (colour) { chosen[colour.name] = colour.values.find((v) => v.imageUrl === thumb.dataset.img).label; refreshChoice(); showPhoto(thumb.dataset.img); }
       }
     });
     refreshChoice();
+    creditsReady.then(() => showPhoto(qs('#main-img').getAttribute('src')));
 
     const qty = qs('#qty');
     const clamp = () => {

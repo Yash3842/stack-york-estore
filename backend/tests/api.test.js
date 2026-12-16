@@ -349,7 +349,7 @@ describe('product options (colour, storage, size)', () => {
 
   test('items list their option groups and gallery photos', async () => {
     const item = phone();
-    assert.ok(item.options.find((g) => g.name === 'Colour').values.every((v) => v.hex && v.imageUrl));
+    assert.ok(item.options.find((g) => g.name === 'Colour').values.every((v) => v.hex));
     assert.ok(Array.isArray(item.images) && item.images.length >= 2);
   });
 
@@ -364,7 +364,7 @@ describe('product options (colour, storage, size)', () => {
     let line = res.body.cart.items[0];
     assert.equal(line.unitPrice, Math.round((item.price + bigger.priceDelta) * 100) / 100);
     assert.equal(line.options.Colour, colours[1].label);
-    assert.equal(line.imageUrl, colours[1].imageUrl);
+    assert.equal(line.imageUrl, colours[1].imageUrl || item.imageUrl);
     // Same product, default options -> a second line at the base price
     res = await api().post('/api/cart/items').set(auth(token)).send({ itemId: item._id, quantity: 1 });
     assert.equal(res.body.cart.items.length, 2);

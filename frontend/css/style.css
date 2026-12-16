@@ -125,7 +125,7 @@ fieldset:disabled { opacity: .5; }
 .hero-tile { position: relative; border-radius: 20px; overflow: hidden; background: #fff; box-shadow: 0 20px 50px rgba(29, 29, 27, .18); aspect-ratio: 4/3; }
 .hero-tile:first-child { grid-row: span 2; aspect-ratio: auto; }
 .hero-img { display: block; width: 100%; height: 100%; }
-.hero-img img { width: 100%; height: 100%; object-fit: cover; }
+.hero-img img { width: 100%; height: 100%; object-fit: contain; background: #f3f1ec; }
 .hero-tile:first-child { background: #efece4; }
 .hero-tile:first-child .hero-img img { object-fit: contain; }
 .hero-cap { position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; background: rgba(255, 255, 255, .92); backdrop-filter: blur(6px); border-radius: 12px; padding: 7px 10px; font-size: 13px; text-align: left; }
@@ -154,7 +154,8 @@ fieldset:disabled { opacity: .5; }
 .product { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; transition: box-shadow .15s, transform .15s; }
 .product:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
 .product .img { position: relative; aspect-ratio: 4/3; background: #eef0f4; display: block; }
-.product .img img { width: 100%; height: 100%; object-fit: cover; }
+.product .img img { width: 100%; height: 100%; object-fit: contain; }
+.product .img { background: #f3f1ec; }
 .product .img .badges { position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
 .product .body { padding: 14px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
 .product .brand-line { font: 500 12px var(--mono); color: var(--muted); }
@@ -174,7 +175,10 @@ fieldset:disabled { opacity: .5; }
 .crumbs a { color: var(--muted); }
 .pdp { display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px; align-items: start; }
 .pdp .gallery { border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: #eef0f4; }
-.pdp .gallery img { width: 100%; height: auto; }
+.pdp .gallery { background: #f3f1ec; aspect-ratio: 4/3; display: grid; place-items: center; }
+.pdp .gallery img { width: 100%; height: 100%; object-fit: contain; }
+.photo-credit { font-size: 12px; color: var(--muted); margin: 6px 2px 0; }
+.photo-credit a { color: inherit; }
 .pdp .price { font-family: var(--font); font-size: 28px; font-weight: 600; margin: 6px 0 4px; }
 .stock-line { font-weight: 600; margin: 8px 0 16px; }
 .stock-line.ok { color: var(--ok); }

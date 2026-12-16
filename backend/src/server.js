@@ -24,7 +24,7 @@ async function start() {
     }
   }
   const synced = await syncCatalogExtras();
-  if (synced) console.log(`[seed] added options and photos to ${synced} product(s)`);
+  if (synced) console.log(`[seed] updated options/photos on ${synced} product(s)`);
 
   const app = createApp();
   // Express 5 passes listen errors to this callback (e.g. the port is taken -

@@ -80,7 +80,7 @@
   function footer() {
     return `<div class="foot-inner">
       <div><strong>Stack@York</strong> &middot; Electronics e-store &middot; EECS 4413 team project</div>
-      <div class="muted">Free shipping over $100 &middot; Prices in CAD &middot; Demo store - no real payments &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a></div>
+      <div class="muted">Free shipping over $100 &middot; Prices in CAD &middot; Demo store - no real payments &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="credits.html">Photo credits</a></div>
     </div>`;
   }
 

@@ -110,24 +110,54 @@ async function seed() {
 }
 
 /**
- * Brings existing sample products up to date with products.js: adds options
- * (colour, storage ...) and gallery photos to products that do not have them yet.
- * Products an admin has already given options to are left alone.
+ * Brings existing sample products up to date with products.js:
+ *  - adds options (colour, storage ...) to products that have none yet;
+ *  - switches products that still show sample pictures to the current sample
+ *    photos (real photos where we have them). Images an admin uploaded are kept.
  */
 async function syncCatalogExtras() {
   const itemDAO = DAOFactory.get('item');
   const { items } = await itemDAO.search({ all: true });
   const bySku = Object.fromEntries(products.map((p) => [p.sku, p]));
+  const isSample = (url) => !url || url.startsWith('/img/products/') || url.includes('wikimedia.org/');
   let updated = 0;
   for (const item of items) {
     const sample = bySku[item.sku];
-    if (!sample || (Array.isArray(item.options) && item.options.length)) continue;
-    const patch = { options: sample.options, images: sample.images };
-    // Keep an image the admin uploaded; otherwise use the new illustration.
-    if (!item.imageUrl || item.imageUrl.startsWith('/img/products/')) patch.imageUrl = sample.imageUrl;
-    if (item.specs && sample.specs) patch.specs = sample.specs;
-    await itemDAO.update(item._id, patch);
-    updated += 1;
+    if (!sample) continue;
+    const patch = {};
+    const hasOptions = Array.isArray(item.options) && item.options.length;
+    if (!hasOptions) {
+      patch.options = sample.options;
+      if (item.specs && sample.specs) patch.specs = sample.specs;
+    }
+    if (isSample(item.imageUrl) && item.imageUrl !== sample.imageUrl) {
+      patch.imageUrl = sample.imageUrl;
+      patch.images = sample.images;
+      if (hasOptions) {
+        // Same choices, but point colours at the new photos and put the pictured colour first.
+        patch.options = item.options.map((g) => {
+          const fresh = sample.options.find((x) => x.name === g.name);
+          if (!fresh) return g;
+          const values = g.values.map((v) => {
+            const f = fresh.values.find((x) => x.label === v.label);
+            const out = { ...v };
+            delete out.imageUrl;
+            if (f?.imageUrl) out.imageUrl = f.imageUrl;
+            else if (v.imageUrl && !isSample(v.imageUrl)) out.imageUrl = v.imageUrl;
+            return out;
+          });
+          const order = fresh.values.map((x) => x.label);
+          values.sort((a, b) => (order.indexOf(a.label) + 1 || 99) - (order.indexOf(b.label) + 1 || 99));
+          return { name: g.name, values };
+        });
+      }
+    } else if (!hasOptions) {
+      patch.images = sample.images;
+    }
+    if (Object.keys(patch).length) {
+      await itemDAO.update(item._id, patch);
+      updated += 1;
+    }
   }
   return updated;
 }
