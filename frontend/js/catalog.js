@@ -26,7 +26,10 @@
   }
 
   function card(item) {
-    const badges = [item.featured ? '<span class="badge badge-hot">Hot</span>' : '', stockBadge(item)].join('');
+    const isNew = item.releaseDate && (Date.now() - new Date(item.releaseDate).getTime()) < 150 * 864e5;
+    const badges = [isNew ? '<span class="badge badge-new">New</span>' : '', item.featured ? '<span class="badge badge-hot">Hot</span>' : '', stockBadge(item)].join('');
+    const sold = state.sort === 'popular' && item.salesCount ? `<span class="muted small">${item.salesCount.toLocaleString('en-CA')} sold</span>` : '';
+    const released = state.sort === 'newest' && item.releaseDate ? `<span class="muted small">Released ${new Date(item.releaseDate).toLocaleDateString('en-CA', { month: 'short', year: 'numeric', timeZone: 'UTC' })}</span>` : '';
     return `
       <article class="product">
         <a class="img" href="product.html?id=${item._id}" aria-label="${esc(item.name)} details">
@@ -38,6 +41,7 @@
           <h3><a href="product.html?id=${item._id}">${esc(item.name)}</a></h3>
           ${item.reviewCount ? stars(item.rating, item.reviewCount) : '<span class="muted small">No reviews yet</span>'}
           ${swatches(item)}
+          ${sold}${released}
           <div class="row">
             <span class="price">${window.Api.Options.groups(item).some((g) => g.values.some((v) => v.priceDelta)) ? '<span class="from">From</span> ' : ''}${money(item.price)}</span>
             ${item.inStock && window.Api.Options.hasChoices(item)

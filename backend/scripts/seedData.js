@@ -87,7 +87,9 @@ async function seed() {
     });
     for (const l of orderLines) {
       sold[l.itemId] = (sold[l.itemId] || 0) + l.quantity;
-      await itemDAO.update(l.itemId, { salesCount: sold[l.itemId] });
+      // Best selling = units sold before the store opened (baseSales) + sales here.
+      const base = products.find((p) => p.sku === Object.keys(bySku).find((k) => bySku[k]._id === l.itemId))?.baseSales || 0;
+      await itemDAO.update(l.itemId, { salesCount: base + sold[l.itemId] });
     }
     orders += 1;
   }
@@ -158,10 +160,21 @@ async function syncCatalogExtras() {
     } else if (!hasOptions) {
       patch.images = sample.images;
     }
+    if (!item.releaseDate && sample.releaseDate) patch.releaseDate = sample.releaseDate;
+    if ((item.salesCount || 0) < sample.baseSales) patch.salesCount = sample.baseSales + (item.salesCount || 0);
     if (Object.keys(patch).length) {
       await itemDAO.update(item._id, patch);
       updated += 1;
     }
+  }
+  // Sample products added to products.js after the database was first seeded.
+  const have = new Set(items.map((i) => i.sku));
+  const logDAO = DAOFactory.get('inventoryLog');
+  for (const product of products) {
+    if (have.has(product.sku)) continue;
+    const item = await itemDAO.create(product);
+    await logDAO.create({ itemId: item._id, itemName: item.name, change: item.quantity, quantityAfter: item.quantity, reason: 'created', by: 'catalog update' });
+    updated += 1;
   }
   return updated;
 }

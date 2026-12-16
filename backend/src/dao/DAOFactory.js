@@ -18,6 +18,7 @@ const FAMILIES = {
     order: require('./mongo/MongoOrderDAO'),
     review: require('./mongo/MongoReviewDAO'),
     inventoryLog: require('./mongo/MongoInventoryLogDAO'),
+    media: require('./mongo/MongoMediaDAO'),
   }),
   memory: () => {
     const m = require('./memory');
@@ -28,6 +29,7 @@ const FAMILIES = {
       order: m.MemoryOrderDAO,
       review: m.MemoryReviewDAO,
       inventoryLog: m.MemoryInventoryLogDAO,
+      media: m.MemoryMediaDAO,
     };
   },
 };

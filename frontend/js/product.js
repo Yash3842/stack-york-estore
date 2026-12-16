@@ -70,6 +70,7 @@
         <div>
           <span class="brand-line muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:13px">${esc(item.brand)}${item.model ? ` &middot; ${esc(item.model)}` : ''}</span>
           <h1>${esc(item.name)}</h1>
+          ${item.releaseDate ? `<p class="muted small" style="margin:-6px 0 6px">Released ${new Date(item.releaseDate).toLocaleDateString('en-CA', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</p>` : ''}
           ${item.reviewCount ? `<a href="#reviews">${stars(item.rating, item.reviewCount)}</a>` : '<span class="muted small">No reviews yet</span>'}
           <div class="price" id="price">${money(item.price)}</div>
           ${stockLine(item)}
@@ -163,6 +164,9 @@
       <div class="review">
         <div>${stars(r.rating)} <strong>${esc(r.userName)}</strong> <span class="muted small">&middot; ${date(r.createdAt)}</span></div>
         ${r.comment ? `<p style="margin:6px 0 0">${esc(r.comment)}</p>` : ''}
+        ${r.media?.length ? `<div class="review-media">${r.media.map((m) => (m.kind === 'video'
+    ? `<video src="${esc(m.url)}" controls preload="metadata" playsinline></video>`
+    : `<a href="${esc(m.url)}" target="_blank" rel="noopener"><img src="${esc(m.url)}" alt="Photo from ${esc(r.userName)}" loading="lazy"></a>`)).join('')}</div>` : ''}
       </div>`).join('');
 
     const wrap = qs('#review-form-wrap');
@@ -181,16 +185,48 @@
           ${[5, 4, 3, 2, 1].map((n) => `<input type="radio" name="rating" id="r${n}" value="${n}" required><label for="r${n}" title="${n} star${n > 1 ? 's' : ''}">★</label>`).join('')}
         </fieldset>
         <label>Comment (optional)<textarea name="comment" maxlength="1000"></textarea></label>
+        <div class="review-upload">
+          <label class="btn btn-ghost btn-sm" style="margin:0">&#128247; Add photos or a video
+            <input type="file" id="review-files" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime" multiple hidden>
+          </label>
+          <span class="muted small">Up to 4 files &middot; photos 3 MB, videos 12 MB</span>
+        </div>
+        <div class="review-media" id="review-previews"></div>
         <div id="review-err" class="alert alert-err" hidden></div>
         <button class="btn" type="submit">Post review</button>
       </form>`;
+    // Photos/videos are uploaded as soon as they are picked; the review sends their ids.
+    const attached = [];
+    const drawPreviews = () => {
+      qs('#review-previews').innerHTML = attached.map((m, n) => `<span class="preview">
+        ${m.kind === 'video' ? `<video src="${esc(m.url)}" muted playsinline></video>` : `<img src="${esc(m.url)}" alt="">`}
+        <button type="button" class="linklike" data-unattach="${n}" aria-label="Remove file ${n + 1}">&times;</button></span>`).join('');
+    };
+    qs('#review-files').addEventListener('change', async (e) => {
+      const err = qs('#review-err');
+      err.hidden = true;
+      for (const file of [...e.target.files]) {
+        if (attached.length >= 4) { err.hidden = false; err.textContent = 'You can attach at most 4 photos or videos'; break; }
+        const fd = new FormData();
+        fd.append('file', file);
+        try {
+          attached.push((await api.upload('/media', fd)).media);
+          drawPreviews();
+        } catch (ex) { err.hidden = false; err.textContent = `${file.name}: ${ex.message}`; }
+      }
+      e.target.value = '';
+    });
+    qs('#review-previews').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-unattach]');
+      if (b) { attached.splice(Number(b.dataset.unattach), 1); drawPreviews(); }
+    });
     qs('#review-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const f = e.target;
       const rating = f.rating.value;
       if (!rating) { qs('#review-err').hidden = false; qs('#review-err').textContent = 'Choose a star rating'; return; }
       try {
-        await api.post(`/items/${id}/reviews`, { rating: Number(rating), comment: f.comment.value });
+        await api.post(`/items/${id}/reviews`, { rating: Number(rating), comment: f.comment.value, media: attached.map((m) => m.id) });
         toast('Thanks for your review!');
         loadReviews();
       } catch (err) {

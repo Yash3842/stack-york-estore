@@ -1,6 +1,6 @@
 /** Shopping cart view: change quantities, remove, live total, continue shopping, checkout. */
 (function () {
-  const { Cart, Session } = window.Api;
+  const { Cart, Session, Options } = window.Api;
   const { qs, esc, money, toast } = window.UI;
   let cart;
 
@@ -30,8 +30,10 @@
                     <input type="number" min="1" max="99" value="${l.quantity}" aria-label="Quantity" data-qty>
                     <button type="button" data-step="1" aria-label="Increase" ${l.quantity >= l.item.quantity ? 'disabled' : ''}>+</button>
                   </div>
+                  ${Options.hasChoices(l.item) ? '<button class="linklike" type="button" data-edit>Edit</button>' : ''}
                   <button class="linklike" type="button" data-remove>Remove</button>
                 </div>
+                <div class="line-edit" hidden></div>
               </div>
               <div class="line-total">${money(l.lineTotal)}</div>
             </div>`).join('')}
@@ -48,6 +50,18 @@
           ${Session.loggedIn ? '' : '<p class="muted small" style="margin-bottom:0">You will be asked to sign in or create an account. Your cart is kept.</p>'}
         </aside>
       </div>`;
+  }
+
+  /** Inline editor: one dropdown per option group (colour, storage ...). */
+  function openEditor(lineEl, line) {
+    const box = lineEl.querySelector('.line-edit');
+    box.innerHTML = Options.groups(line.item).map((g) => `
+      <label>${esc(g.name)}
+        <select data-opt="${esc(g.name)}">${g.values.map((v) => `<option value="${esc(v.label)}" ${line.options?.[g.name] === v.label ? 'selected' : ''}>${esc(v.label)}${v.priceDelta ? ` (+${money(v.priceDelta)})` : ''}</option>`).join('')}</select>
+      </label>`).join('') + `
+      <div class="row" style="gap:8px;margin-top:4px"><button class="btn btn-sm btn-accent" type="button" data-save-edit>Save</button><button class="btn btn-sm btn-ghost" type="button" data-cancel-edit>Cancel</button></div>`;
+    box.hidden = false;
+    box.querySelector('select')?.focus();
   }
 
   async function update(key, fn) {
@@ -77,6 +91,14 @@
       const key = lineEl.dataset.key;
       if (e.target.closest('[data-remove]')) {
         update(key, (l) => Cart.remove(l)).then(() => toast('Item removed'));
+        return;
+      }
+      if (e.target.closest('[data-edit]')) { openEditor(lineEl, cart.items.find((l) => l.key === key)); return; }
+      if (e.target.closest('[data-cancel-edit]')) { lineEl.querySelector('.line-edit').hidden = true; return; }
+      if (e.target.closest('[data-save-edit]')) {
+        const chosen = {};
+        lineEl.querySelectorAll('[data-opt]').forEach((sel) => { chosen[sel.dataset.opt] = sel.value; });
+        update(key, (l) => Cart.changeOptions(l, chosen)).then(() => toast('Cart updated'));
         return;
       }
       const step = e.target.closest('[data-step]');

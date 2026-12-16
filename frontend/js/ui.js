@@ -67,14 +67,29 @@
             <button type="button" class="linklike shop-toggle ${page === 'index.html' ? 'active' : ''}" aria-expanded="false" aria-controls="shop-panel">Shop <span aria-hidden="true">&#9662;</span></button>
             <div class="shop-panel card" id="shop-panel" hidden></div>
           </div>
-          ${user ? link('account.html', `Hi, ${esc(user.firstName)}`) : link('login.html', 'Sign in')}
           ${user?.role === 'admin' ? link('admin.html', 'Admin') : ''}
-          ${user ? '<button type="button" class="linklike" data-logout>Sign out</button>' : link('register.html', 'Register')}
+          ${user ? accountMenu(user, page) : `${link('login.html', 'Sign in')}${link('register.html', 'Register')}`}
           <a href="cart.html" class="cart-link ${page === 'cart.html' ? 'active' : ''}" aria-label="Shopping cart">
             Cart <span class="count" data-cart-count hidden>0</span>
           </a>
         </nav>
       </div>`;
+  }
+
+  /** "Hi, Name" menu: account, switch to another signed-in account, add an account, sign out. */
+  function accountMenu(user, page) {
+    const others = Session.accounts.filter((a) => a.user._id !== user._id);
+    return `<div class="acct-menu">
+      <button type="button" class="linklike acct-toggle ${page === 'account.html' ? 'active' : ''}" aria-expanded="false" aria-controls="acct-panel">Hi, ${esc(user.firstName)} <span aria-hidden="true">&#9662;</span></button>
+      <div class="acct-panel card" id="acct-panel" hidden>
+        <div class="acct-who"><strong>${esc(user.firstName)} ${esc(user.lastName || '')}</strong><span class="muted small">${esc(user.email || '')}</span></div>
+        <a href="account.html">My account</a>
+        <a href="account.html#orders">My orders</a>
+        ${others.length ? `<div class="suggest-title" style="margin-top:8px">Switch account</div>${others.map((a) => `<button type="button" class="acct-switch" data-switch="${esc(a.user._id)}"><span class="avatar">${esc((a.user.firstName || '?')[0])}</span><span><strong>${esc(a.user.firstName)} ${esc(a.user.lastName || '')}</strong><br><span class="muted small">${esc(a.user.email)}</span></span></button>`).join('')}` : ''}
+        <a href="login.html?add=1">+ Add another account</a>
+        <button type="button" class="linklike acct-out" data-logout>Sign out</button>
+      </div>
+    </div>`;
   }
 
   function footer() {
@@ -93,10 +108,21 @@
     f.className = 'site-footer';
     f.innerHTML = footer();
     document.body.appendChild(f);
-    qs('[data-logout]')?.addEventListener('click', async () => {
-      await Session.logout();
-      toast('You are signed out');
-      setTimeout(() => { location.href = 'index.html'; }, 400);
+    h.addEventListener('click', async (e) => {
+      if (e.target.closest('[data-logout]')) {
+        await Session.logout();
+        toast('You are signed out');
+        setTimeout(() => { location.href = 'index.html'; }, 400);
+        return;
+      }
+      const sw = e.target.closest('[data-switch]');
+      if (sw) {
+        try {
+          await Session.switchTo(sw.dataset.switch);
+          toast(`Switched to ${Session.user.firstName}`);
+          setTimeout(() => location.reload(), 300);
+        } catch (err) { toast(err.message, 'err'); h.innerHTML = header(); bindHeader(h); }
+      }
     });
     Cart.refreshCount();
     bindHeader(h);
@@ -197,6 +223,15 @@
       if (!e.target.closest('.search')) hide();
     });
     input.addEventListener('focus', () => setOpen(false));
+
+    const acctToggle = h.querySelector('.acct-toggle');
+    const acctPanel = h.querySelector('#acct-panel');
+    if (acctToggle) {
+      const setAcct = (open) => { acctPanel.hidden = !open; acctToggle.setAttribute('aria-expanded', String(open)); };
+      acctToggle.addEventListener('click', () => { setAcct(acctPanel.hidden); setOpen(false); });
+      document.addEventListener('click', (e) => { if (!e.target.closest('.acct-menu')) setAcct(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setAcct(false); });
+    }
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
   }
 
@@ -314,5 +349,35 @@
     addressForm, cardForm, formData, showError, busy, TAX, PROVINCES,
   };
 
-  document.addEventListener('DOMContentLoaded', mountLayout);
+  /** Adds a Show/Hide button to every password box, including ones added later. */
+  function enhancePasswords(root = document) {
+    root.querySelectorAll('input[type="password"]:not([data-eye])').forEach((input) => {
+      input.dataset.eye = '1';
+      const wrap = document.createElement('span');
+      wrap.className = 'pw-wrap';
+      input.parentNode.insertBefore(wrap, input);
+      wrap.appendChild(input);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pw-eye';
+      btn.setAttribute('aria-label', 'Show password');
+      btn.setAttribute('aria-pressed', 'false');
+      btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+      btn.addEventListener('click', () => {
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.setAttribute('aria-pressed', String(show));
+        btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        btn.classList.toggle('on', show);
+        input.focus();
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    mountLayout();
+    enhancePasswords();
+    new MutationObserver(() => enhancePasswords()).observe(document.body, { childList: true, subtree: true });
+  });
 }());

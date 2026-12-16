@@ -70,6 +70,9 @@ const ItemSchema = new Schema({
   specs: { type: Map, of: String },
   featured: { type: Boolean, default: false },
   salesCount: { type: Number, default: 0 },
+  // When the product came out - used by the "Newest" sort.
+  releaseDate: Date,
+  baseSales: { type: Number, default: 0 },
 }, opts);
 ItemSchema.index({ name: 'text', description: 'text', brand: 'text', model: 'text', category: 'text' });
 
@@ -108,6 +111,16 @@ const OrderSchema = new Schema({
   status: { type: String, enum: ['paid', 'payment_failed'], default: 'paid', index: true },
 }, opts);
 
+/** Uploaded photos and videos (review media, product images). Stored in the database, not on disk. */
+const MediaSchema = new Schema({
+  _id: idField,
+  kind: { type: String, enum: ['image', 'video'], required: true },
+  mime: { type: String, required: true },
+  size: Number,
+  data: { type: Buffer, required: true },
+  ownerId: { type: String, index: true },
+}, opts);
+
 const ReviewSchema = new Schema({
   _id: idField,
   itemId: { type: String, required: true, index: true },
@@ -115,6 +128,7 @@ const ReviewSchema = new Schema({
   userName: String,
   rating: { type: Number, min: 1, max: 5, required: true },
   comment: String,
+  media: [{ _id: false, id: String, kind: String, url: String }],
 }, opts);
 ReviewSchema.index({ itemId: 1, userId: 1 }, { unique: true });
 
@@ -136,5 +150,6 @@ module.exports = {
   Cart: mongoose.models.Cart || mongoose.model('Cart', CartSchema),
   Order: mongoose.models.Order || mongoose.model('Order', OrderSchema),
   Review: mongoose.models.Review || mongoose.model('Review', ReviewSchema),
+  Media: mongoose.models.Media || mongoose.model('Media', MediaSchema),
   InventoryLog: mongoose.models.InventoryLog || mongoose.model('InventoryLog', InventoryLogSchema),
 };

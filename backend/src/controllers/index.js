@@ -10,6 +10,7 @@ const cartService = require('../services/cartService');
 const orderService = require('../services/orderService');
 const adminService = require('../services/adminService');
 const chatService = require('../services/chatService');
+const mediaService = require('../services/mediaService');
 const accountService = require('../services/accountService');
 const wishlistService = require('../services/wishlistService');
 const { MailerFactory } = require('../services/mail/MailerFactory');
@@ -89,7 +90,8 @@ const admin = {
   updateUser: async (req, res) => ok(res, { user: await adminService.updateUser(req.params.id, req.body) }),
   upload: async (req, res) => {
     if (!req.file) throw AppError.badRequest('Choose an image file to upload (field name "image")');
-    ok(res, { imageUrl: `/uploads/${req.file.filename}` }, 201);
+    const saved = await mediaService.save(req.file, req.user._id, { imagesOnly: true });
+    ok(res, { imageUrl: saved.url }, 201);
   },
 };
 
@@ -99,8 +101,32 @@ const wishlist = {
   remove: async (req, res) => ok(res, { items: await wishlistService.remove(req.user._id, req.params.itemId) }),
 };
 
-const chat = {
-  reply: async (req, res) => ok(res, await chatService.reply(req.body)),
+const media = {
+  upload: async (req, res) => ok(res, { media: await mediaService.save(req.file, req.user._id) }, 201),
+  /** Streams a stored file; supports byte ranges so videos can seek. */
+  get: async (req, res) => {
+    const m = await mediaService.get(req.params.id);
+    const d = m.data;
+    // Mongo returns a BSON Binary; the in-memory store returns a Uint8Array view.
+    const buf = Buffer.isBuffer(d) ? d
+      : d?._bsontype === 'Binary' ? Buffer.from(d.buffer)
+        : ArrayBuffer.isView(d) ? Buffer.from(d.buffer, d.byteOffset, d.byteLength) : Buffer.from(d);
+    res.set({ 'Content-Type': m.mime, 'Cache-Control': 'public, max-age=604800, immutable', 'Accept-Ranges': 'bytes', 'X-Content-Type-Options': 'nosniff' });
+    const range = /^bytes=(\d*)-(\d*)$/.exec(req.get('range') || '');
+    if (range) {
+      const start = range[1] ? Number(range[1]) : 0;
+      const end = range[2] ? Math.min(Number(range[2]), buf.length - 1) : buf.length - 1;
+      if (start > end || start >= buf.length) { res.status(416).set('Content-Range', `bytes */${buf.length}`).end(); return; }
+      res.status(206).set('Content-Range', `bytes ${start}-${end}/${buf.length}`);
+      res.end(buf.subarray(start, end + 1));
+      return;
+    }
+    res.end(buf);
+  },
 };
 
-module.exports = { auth, users, catalog, cart, orders, payment, admin, chat, wishlist };
+const chat = {
+  reply: async (req, res) => ok(res, await chatService.reply(req.body, req.user)),
+};
+
+module.exports = { auth, users, catalog, cart, orders, payment, admin, chat, wishlist, media };

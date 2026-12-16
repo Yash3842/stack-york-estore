@@ -55,7 +55,7 @@ const STORAGE_256 = [S('256 GB'), S('512 GB', 300), S('1 TB', 600)];
 const SSD_256 = [S('256 GB SSD'), S('512 GB SSD', 250), S('1 TB SSD', 500)];
 const SSD_512 = [S('512 GB SSD'), S('1 TB SSD', 300), S('2 TB SSD', 800)];
 
-module.exports = [
+const CATALOG = [
   // Phones
   p('PHN-001', 'iPhone 16 Pro', 'Phones', 'Apple', '16 Pro', 1449.99, 18, 'A titanium flagship with a 6.3" ProMotion display, A18 Pro chip and a 48 MP Fusion camera system.', { Display: '6.3" OLED 120 Hz', Camera: '48 MP main + 5x telephoto', Battery: 'Up to 27 h video' }, true, { colours: IPHONE_PRO, storage: STORAGE_256 }),
   p('PHN-002', 'iPhone 16', 'Phones', 'Apple', '16', 1129.99, 25, 'The everyday iPhone with Camera Control, Action button and all-day battery.', { Display: '6.1" OLED', Camera: '48 MP Fusion', Chip: 'A18' }, false, { colours: IPHONE, storage: STORAGE_128 }),
@@ -97,4 +97,35 @@ module.exports = [
   p('ACC-002', 'MX Keys S', 'Accessories', 'Logitech', 'MX Keys S', 149.99, 26, 'A low-profile backlit keyboard with smart keys, for up to three devices.', { Connection: 'Bluetooth / Bolt', Backlight: 'Smart' }, false, { colours: [C('Graphite', '#3b3c3f'), C('Pale Grey', '#d9d8d4')] }),
   p('ACC-003', '25W Super Fast Charger', 'Accessories', 'Samsung', 'EP-T2510', 34.99, 60, 'A compact USB-C wall charger with Super Fast Charging.', { Output: '25 W', Port: 'USB-C' }, false, { colours: BLACK_WHITE }),
   p('ACC-004', 'MagSafe Charger', 'Accessories', 'Apple', 'MagSafe 25W', 59.99, 3, 'Snap-on wireless charging for iPhone at up to 25 W.', { Output: 'Up to 25 W', Cable: '1 m USB-C' }, false, { colours: [C('White', '#f4f4f1')], size: [S('1 m cable'), S('2 m cable', 10)] }),
+
+  // Latest releases (2026)
+  p('PHN-007', 'iPhone 18 Pro', 'Phones', 'Apple', '18 Pro', 1749, 15, 'Apple\'s newest Pro iPhone with the A20 Pro chip, a 48 MP Fusion Main camera with variable aperture and a vapour chamber for sustained performance.', { Chip: 'A20 Pro', Camera: '48 MP Fusion, variable aperture', Software: 'iOS 27' }, true, { colours: [C('Burgundy', '#5e1f2b'), C('Glacier', '#cddde6'), C('Silver', '#dcdcdc'), C('Black', '#2b2b2d')], storage: [S('256 GB'), S('512 GB', 300), S('1 TB', 900), S('2 TB', 1800)] }),
+  p('PHN-008', 'iPhone 18 Pro Max', 'Phones', 'Apple', '18 Pro Max', 1899, 0, 'The biggest iPhone 18 Pro, with the largest battery-life jump ever on iPhone. Sold out for now - high demand since launch.', { Chip: 'A20 Pro', Camera: '48 MP Fusion, variable aperture', Software: 'iOS 27' }, false, { colours: [C('Burgundy', '#5e1f2b'), C('Glacier', '#cddde6'), C('Silver', '#dcdcdc'), C('Black', '#2b2b2d')], storage: [S('256 GB'), S('512 GB', 300), S('1 TB', 900), S('2 TB', 1800)] }),
+  p('PHN-009', 'Galaxy S26 Ultra', 'Phones', 'Samsung', 'S26 Ultra', 1899.99, 10, 'Samsung\'s 2026 flagship with a built-in S Pen, a 200 MP camera and its most capable Galaxy AI features yet.', { Camera: '200 MP main', 'S Pen': 'Built in', Software: 'One UI 8.5' }, true, { colours: [C('Black', '#2a2a2c'), C('Silver', '#d9d9d6'), C('Sky Blue', '#a9c6e0'), C('Cobalt Violet', '#5d5a8c')], storage: [S('256 GB'), S('512 GB', 280), S('1 TB', 700)] }),
+  p('PHN-010', 'Galaxy S26', 'Phones', 'Samsung', 'S26', 1249.99, 0, 'The compact Galaxy S26 with flagship cameras and Galaxy AI in a smaller body. Currently sold out.', { Software: 'One UI 8.5' }, false, { colours: [C('Silver', '#d9d9d6'), C('Black', '#2a2a2c'), C('Cobalt Violet', '#5d5a8c'), C('Icy Blue', '#c7d9e8')], storage: [S('256 GB'), S('512 GB', 280)] }),
+  p('PHN-011', 'Pixel 11 Pro', 'Phones', 'Google', '11 Pro', 1499, 8, 'Google\'s 2026 Pro phone with the Tensor G6 chip, a pro triple camera and Gemini built in.', { Chip: 'Tensor G6', Camera: 'Pro triple camera' }, true, { colours: [C('Canyon', '#c98f6f'), C('Olive', '#7d8466'), C('Fog', '#d9dcd6'), C('Matte Obsidian', '#2c2d30')], storage: [S('256 GB'), S('512 GB', 170), S('1 TB', 470)] }),
+  p('WEA-004', 'Apple Watch Series 12', 'Wearables', 'Apple', 'Series 12', 549, 14, 'The new Apple Watch with the S11 chip, the Health Sensing System, a readiness score and up to 24 hours of battery life.', { Chip: 'S11', Battery: 'Up to 24 h' }, false, { colours: [C('Dark Bronze', '#5c4a3d'), C('Black', '#232325'), C('Light Gold', '#e6d3b3'), C('Space Gray', '#6e6e73')], size: [S('42 mm'), S('46 mm', 30)] }),
+  p('WEA-005', 'Pixel Watch 5', 'Wearables', 'Google', 'Watch 5', 549.99, 0, 'Google\'s 2026 smartwatch with proactive Gemini help and advanced health tracking. Sold out - more coming soon.', { Battery: 'All day' }, false, { colours: [C('Olive', '#7d8466'), C('Obsidian', '#2c2d30')], size: [S('41 mm'), S('45 mm', 40)] }),
+  p('AUD-006', 'AirPods 5', 'Audio', 'Apple', 'AirPods 5', 179, 25, 'Open-ear AirPods with best-in-class open-ear noise cancellation, Adaptive EQ and swipe-to-adjust volume.', { Design: 'Open-ear', Charging: 'USB-C' }, false, { colours: [C('White', '#f4f4f1')], size: [S('Standard case'), S('Wireless Charging Case', 30)] }),
 ];
+
+/**
+ * Release date (for "Newest") and units sold before the store opened (for "Best selling");
+ * real sales are added on top of baseSales.
+ */
+const META = {
+  'PHN-001': ['2024-09-20', 412], 'PHN-002': ['2024-09-20', 538], 'PHN-003': ['2025-02-07', 301], 'PHN-004': ['2025-03-19', 266],
+  'PHN-005': ['2024-08-22', 187], 'PHN-006': ['2025-04-10', 224], 'PHN-007': ['2026-09-18', 356], 'PHN-008': ['2026-09-18', 389],
+  'PHN-009': ['2026-03-11', 341], 'PHN-010': ['2026-03-11', 198], 'PHN-011': ['2026-08-20', 142],
+  'LAP-001': ['2025-03-12', 297], 'LAP-002': ['2024-11-08', 121], 'LAP-003': ['2024-02-22', 64], 'LAP-004': ['2023-06-01', 143],
+  'LAP-005': ['2025-02-27', 58], 'LAP-006': ['2024-03-01', 96], 'LAP-007': ['2024-01-08', 47],
+  'TAB-001': ['2025-03-12', 176], 'TAB-002': ['2025-03-12', 254], 'TAB-003': ['2024-10-03', 83], 'TAB-004': ['2023-10-18', 132], 'TAB-005': ['2023-08-01', 39],
+  'AUD-001': ['2022-09-23', 621], 'AUD-002': ['2022-05-20', 318], 'AUD-003': ['2023-07-24', 147], 'AUD-004': ['2023-10-12', 112], 'AUD-005': ['2021-10-14', 205], 'AUD-006': ['2026-09-18', 264],
+  'WEA-001': ['2024-09-20', 233], 'WEA-002': ['2024-07-24', 128], 'WEA-003': ['2024-09-10', 91], 'WEA-004': ['2026-09-18', 167], 'WEA-005': ['2026-08-20', 88],
+  'ACC-001': ['2022-05-24', 284], 'ACC-002': ['2023-08-01', 156], 'ACC-003': ['2019-08-23', 349], 'ACC-004': ['2024-09-20', 172],
+};
+
+module.exports = CATALOG.map((item) => {
+  const [releaseDate, baseSales] = META[item.sku] || ['2024-01-01', 0];
+  return { ...item, releaseDate, baseSales, salesCount: baseSales };
+});

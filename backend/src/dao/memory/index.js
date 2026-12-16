@@ -166,6 +166,21 @@ class MemoryOrderDAO {
   }
 }
 
+class MemoryMediaDAO {
+  constructor() { this.col = new MemoryCollection(); }
+
+  async create(data) {
+    const row = await this.col.insert(data);
+    return { _id: row._id, kind: row.kind, mime: row.mime, size: row.size, ownerId: row.ownerId };
+  }
+
+  async findById(id) { return this.col.raw().find((m) => m._id === id) || null; }
+
+  async findManyMeta(ids) {
+    return this.col.raw().filter((m) => ids.includes(m._id)).map(({ data, ...meta }) => meta);
+  }
+}
+
 class MemoryReviewDAO {
   constructor() { this.col = new MemoryCollection(); }
 
@@ -210,5 +225,5 @@ class MemoryInventoryLogDAO {
 }
 
 module.exports = {
-  MemoryUserDAO, MemoryItemDAO, MemoryCartDAO, MemoryOrderDAO, MemoryReviewDAO, MemoryInventoryLogDAO,
+  MemoryUserDAO, MemoryItemDAO, MemoryCartDAO, MemoryOrderDAO, MemoryReviewDAO, MemoryInventoryLogDAO, MemoryMediaDAO,
 };

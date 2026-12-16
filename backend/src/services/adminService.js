@@ -97,6 +97,10 @@ function itemFields(body, { partial = false } = {}) {
       .map(([k, val]) => [String(k).replace(/[.$]/g, ' ').trim().slice(0, 40), String(val).slice(0, 120)])
       .filter(([k]) => k));
   }
+  if (body.releaseDate !== undefined && body.releaseDate !== '') {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(body.releaseDate)) || Number.isNaN(Date.parse(body.releaseDate))) throw AppError.badRequest('Release date must look like 2026-09-18');
+    out.releaseDate = String(body.releaseDate);
+  }
   if (body.images !== undefined) out.images = imageList(body.images);
   if (body.options !== undefined) out.options = optionGroups(body.options);
   return out;
@@ -165,7 +169,7 @@ async function createItem(body, admin) {
   const sku = v.str(body.sku, 'SKU', { required: false, max: 30 })
     || `${fields.category.slice(0, 3)}-${Date.now().toString(36)}`.toUpperCase();
   if (await items().findBySku(sku)) throw AppError.conflict('A product with this SKU already exists');
-  const item = await items().create({ ...fields, sku, imageUrl: fields.imageUrl || '/img/products/placeholder.svg' });
+  const item = await items().create({ releaseDate: new Date().toISOString().slice(0, 10), ...fields, sku, imageUrl: fields.imageUrl || '/img/products/placeholder.svg' });
   await InventorySubject.notify({ item, change: item.quantity, reason: 'created', by: admin?.email });
   const [presented] = await presentMany([item]);
   return presented;

@@ -8,7 +8,7 @@ const SORTS = {
   'price-desc': { price: -1, name: 1 },
   'name-asc': { name: 1 },
   'name-desc': { name: -1 },
-  newest: { createdAt: -1 },
+  newest: { releaseDate: -1, createdAt: -1, name: 1 },
   popular: { salesCount: -1, name: 1 },
   rating: { salesCount: -1, name: 1 }, // re-sorted by rating in the service
 };

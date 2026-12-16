@@ -7,6 +7,8 @@
   const TOKEN_KEY = 'sy_token';
   const USER_KEY = 'sy_user';
   const GUEST_CART_KEY = 'sy_guest_cart';
+  const ACCOUNTS_KEY = 'sy_accounts'; // other signed-in accounts on this browser, for "Switch account"
+
 
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch { return null; } },
@@ -58,8 +60,42 @@
     save({ token, user }) {
       if (token) store.set(TOKEN_KEY, token);
       if (user) store.set(USER_KEY, JSON.stringify(user));
+      const t = token || store.get(TOKEN_KEY);
+      const u = user || Session.user;
+      if (t && u) Session.remember({ token: t, user: u });
     },
-    clear() { store.del(TOKEN_KEY); store.del(USER_KEY); },
+    /** Signs out of the current account only (other saved accounts stay). */
+    clear() {
+      const current = Session.user;
+      if (current) Session.forget(current._id);
+      store.del(TOKEN_KEY);
+      store.del(USER_KEY);
+    },
+
+    /** Accounts signed in on this browser: [{ token, user }], current one included. */
+    get accounts() { try { return JSON.parse(store.get(ACCOUNTS_KEY) || '[]'); } catch { return []; } },
+    remember(entry) {
+      const list = Session.accounts.filter((a) => a.user._id !== entry.user._id);
+      list.unshift({ token: entry.token, user: { _id: entry.user._id, firstName: entry.user.firstName, lastName: entry.user.lastName, email: entry.user.email, role: entry.user.role } });
+      store.set(ACCOUNTS_KEY, JSON.stringify(list.slice(0, 5)));
+    },
+    forget(id) { store.set(ACCOUNTS_KEY, JSON.stringify(Session.accounts.filter((a) => a.user._id !== id))); },
+    /** Makes another saved account the current one. */
+    async switchTo(id) {
+      const entry = Session.accounts.find((a) => a.user._id === id);
+      if (!entry) throw new ApiError(404, 'That account is no longer signed in');
+      const prev = { token: store.get(TOKEN_KEY), user: Session.user };
+      store.set(TOKEN_KEY, entry.token);
+      store.set(USER_KEY, JSON.stringify(entry.user));
+      try {
+        const { user } = await api.get('/users/me');
+        Session.save({ token: entry.token, user });
+      } catch (err) {
+        Session.forget(id);
+        if (prev.token && prev.user) Session.save(prev); // stay on the account we were using
+        throw new ApiError(401, `The sign-in for ${entry.user.email} has expired - please sign in again`);
+      }
+    },
 
     /** Logs in or registers, then moves any guest cart onto the account. */
     async start(result) {
@@ -169,6 +205,23 @@
         .reduce((n, l) => n + l.quantity, 0);
       if (others + quantity > line.item.quantity) throw new ApiError(400, `Only ${line.item.quantity} left in stock for ${line.item.name}`);
       GuestCart.save(lines.map((l) => (Options.key(l.itemId, l.options || {}) === line.key ? { ...l, quantity } : l)).filter((l) => l.quantity > 0));
+      return Cart.get();
+    },
+
+    /** Changes the colour/storage/... of a cart line (same quantity). */
+    async changeOptions(line, chosen) {
+      const { options } = Options.resolve(line.item, chosen);
+      if (Session.loggedIn) return (await api.put(`/cart/items/${encodeURIComponent(line.key)}`, { quantity: line.quantity, options })).cart;
+      const target = Options.key(line.item._id, options);
+      let lines = GuestCart.lines();
+      const existing = lines.find((l) => Options.key(l.itemId, l.options || {}) === target);
+      if (existing && target !== line.key) {
+        existing.quantity = Math.min(existing.quantity + line.quantity, 99);
+        lines = lines.filter((l) => Options.key(l.itemId, l.options || {}) !== line.key);
+      } else {
+        lines = lines.map((l) => (Options.key(l.itemId, l.options || {}) === line.key ? { ...l, options } : l));
+      }
+      GuestCart.save(lines);
       return Cart.get();
     },
 

@@ -4,22 +4,19 @@
  * views (frontend) and the model (services + DAOs).
  */
 const path = require('path');
-const crypto = require('crypto');
 const express = require('express');
 const multer = require('multer');
 const c = require('../controllers');
-const { requireAuth, requireAdmin } = require('../middleware/auth');
+const { requireAuth, requireAdmin, optionalAuth } = require('../middleware/auth');
 
+// Older uploads were written to disk; new ones go to the database (see services/mediaService.js).
 const UPLOAD_DIR = path.join(__dirname, '..', '..', 'uploads');
 const upload = multer({
-  storage: multer.diskStorage({
-    destination: UPLOAD_DIR,
-    filename: (_req, file, cb) => cb(null, `${Date.now()}-${crypto.randomBytes(4).toString('hex')}${path.extname(file.originalname).toLowerCase()}`),
-  }),
-  limits: { fileSize: 2 * 1024 * 1024 },
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 12 * 1024 * 1024, files: 1 },
   fileFilter: (_req, file, cb) => {
-    const okType = /^image\/(png|jpe?g|webp|gif)$/.test(file.mimetype);
-    cb(okType ? null : Object.assign(new Error('Only PNG, JPG, WebP or GIF images are allowed'), { statusCode: 400 }), okType);
+    const okType = /^(image\/(png|jpe?g|webp|gif)|video\/(mp4|webm|quicktime))$/.test(file.mimetype);
+    cb(okType ? null : Object.assign(new Error('Only photos (PNG, JPG, WebP, GIF) or videos (MP4, WebM, MOV) are allowed'), { statusCode: 400 }), okType);
   },
 });
 
@@ -69,8 +66,12 @@ router.delete('/cart', requireAuth, c.cart.clear);
 router.post('/orders/checkout', requireAuth, c.orders.checkout);
 router.get('/orders/:id', requireAuth, c.orders.get);
 
+// Uploaded photos/videos (review media), served from the database
+router.post('/media', requireAuth, upload.single('file'), c.media.upload);
+router.get('/media/:id', c.media.get);
+
 // Store helper chatbot (bonus)
-router.post('/chat', c.chat.reply);
+router.post('/chat', optionalAuth, c.chat.reply);
 
 // Payment (proxied to the payment gateway)
 router.post('/payment/authorize', requireAuth, c.payment.authorize);

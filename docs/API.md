@@ -42,9 +42,9 @@ Passwords: 8+ characters with a letter and a number. Phones: 10 digits, stored a
 | GET | `/models` | 🔓 | `?category=&brand=a,b` | `{ models }` |
 | GET | `/:id` | 🔓 | - | `{ item }` |
 | GET | `/:id/reviews` | 🔓 | - | `{ reviews, average, count }` |
-| POST | `/:id/reviews` | 🔐 | `{ rating: 1-5, comment? }` | **201** `{ review }` (one per customer per product) |
+| POST | `/:id/reviews` | 🔐 | `{ rating: 1-5, comment?, media?: [mediaId] }` (up to 4 photos/videos from `POST /api/media`) | **201** `{ review }` (one per customer per product) |
 
-`sort`: `price-asc`, `price-desc`, `name-asc`, `name-desc`, `popular`, `rating`, `newest`.
+`sort`: `price-asc`, `price-desc`, `name-asc`, `name-desc`, `popular` (units sold), `rating`, `newest` (release date).
 `q` searches name, brand, model, description, category and SKU.
 Each item has `quantity` (stock left), `inStock`, `lowStock` (3 or fewer left), `rating`, `reviewCount`, `featured`, `specs`.
 
@@ -54,7 +54,7 @@ Each item has `quantity` (stock left), `inStock`, `lowStock` (3 or fewer left), 
 | --- | --- | --- | --- |
 | GET | `/` | - | `{ cart }` |
 | POST | `/items` | `{ itemId, quantity, options? }` adds to existing quantity; `options` like `{ "Colour": "Black", "Storage": "256 GB" }` (missing ones use the first value) | `{ cart }` |
-| PUT | `/items/:key` | `{ quantity }` sets it (0 removes) | `{ cart }` |
+| PUT | `/items/:key` | `{ quantity, options? }` sets the quantity (0 removes); with `options` the line moves to those options (merging with an identical line) | `{ cart }` |
 | DELETE | `/items/:key` | - | `{ cart }` |
 | DELETE | `/` | - | `{ cart }` emptied |
 | POST | `/merge` | `{ items: [{ itemId, quantity }] }` guest cart, sent after login | `{ cart, skipped }` |
@@ -103,9 +103,13 @@ Returns `{ approved: true, authorizationId }` or **402** `{ approved: false, mes
 
 `GET /` → `{ items }` · `POST /:itemId` adds · `DELETE /:itemId` removes. Kept on the account, so it survives logout.
 
+## Photos and videos - `/api/media`
+
+`POST /api/media` 🔐 multipart field `file` (PNG/JPG/WebP/GIF up to 3 MB, MP4/WebM/MOV up to 12 MB) → **201** `{ media: { id, kind, url } }`. `GET /api/media/:id` 🔓 returns the file (supports `Range` for video). Files are stored in the database so they survive restarts. Admin product image uploads use the same storage.
+
 ## Chatbot
 
-`POST /api/chat` 🔓 `{ message }` → `{ reply, products }`. Answers shipping/returns/payment/account questions and searches in-stock products ("laptops under 1000").
+`POST /api/chat` 🔓 (token optional) `{ message }` → `{ reply, products, suggestions?, end? }`. Searches in-stock products ("laptops under 1000"), answers shipping/returns/payment/account questions, gives order status for signed-in customers ("track my order", "SY-20261204-4F2A"), and ends the chat on "end"/"stop"/"bye" (`end: true`). Every message gets a reply.
 
 ## Admin - `/api/admin` (🛡️)
 

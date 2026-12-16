@@ -255,7 +255,7 @@ describe('catalog', () => {
   test('lists items with images and stock flags, with or without login', async () => {
     const res = await api().get('/api/items');
     assert.equal(res.status, 200);
-    assert.equal(res.body.total, 30);
+    assert.equal(res.body.total, require('../scripts/products').length);
     const i = res.body.items[0];
     for (const k of ['imageUrl', 'quantity', 'inStock', 'lowStock', 'rating']) assert.ok(k in i, k);
   });
@@ -279,6 +279,18 @@ describe('catalog', () => {
     assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' })));
   });
 
+  test('newest sorts by release date; best selling by units sold; some items are sold out', async () => {
+    const newest = (await api().get('/api/items?sort=newest&limit=5')).body.items;
+    const dates = newest.map((i) => new Date(i.releaseDate).getTime());
+    assert.deepEqual([...dates].sort((a, b) => b - a), dates);
+    assert.match(newest[0].releaseDate, /^2026/);
+    const popular = (await api().get('/api/items?sort=popular&limit=10')).body.items;
+    for (let k = 1; k < popular.length; k += 1) assert.ok(popular[k - 1].salesCount >= popular[k].salesCount);
+    assert.equal(popular[0].name, 'AirPods Pro 2');
+    const all = (await api().get('/api/items?limit=100')).body.items;
+    assert.ok(all.filter((i) => !i.inStock).length >= 3);
+  });
+
   test('rejects bad query values', async () => {
     assert.equal((await api().get('/api/items?sort=random')).status, 400);
     assert.equal((await api().get('/api/items?minPrice=500&maxPrice=100')).status, 400);
@@ -296,6 +308,36 @@ describe('catalog', () => {
     assert.ok(models.includes('Air M4'));
     const byModel = await api().get('/api/items?model=Air%20M4');
     assert.ok(byModel.body.items.every((i) => i.model.startsWith('Air M4')));
+  });
+
+  test('reviews can include photos and videos, stored in the database', async () => {
+    const { token } = await newCustomer();
+    const png = Buffer.from('89504e470d0a1a0a0000000d4948445200000001000000010806000000', 'hex');
+    let res = await api().post('/api/media').set(auth(token)).attach('file', png, { filename: 'a.png', contentType: 'image/png' });
+    assert.equal(res.status, 201, res.body.message);
+    const photo = res.body.media;
+    assert.equal(photo.kind, 'image');
+    res = await api().post('/api/media').set(auth(token)).attach('file', Buffer.alloc(2000, 1), { filename: 'v.mp4', contentType: 'video/mp4' });
+    const video = res.body.media;
+    assert.equal(video.kind, 'video');
+    res = await api().post('/api/media').set(auth(token)).attach('file', Buffer.from('hi'), { filename: 'x.txt', contentType: 'text/plain' });
+    assert.equal(res.status, 400);
+    // served back, with byte ranges for video
+    res = await api().get(photo.url);
+    assert.equal(res.status, 200);
+    assert.equal(res.headers['content-type'], 'image/png');
+    res = await api().get(video.url).set('Range', 'bytes=0-99');
+    assert.equal(res.status, 206);
+    assert.equal(res.headers['content-range'], 'bytes 0-99/2000');
+    // attach to a review
+    const item = items[5];
+    res = await api().post(`/api/items/${item._id}/reviews`).set(auth(token)).send({ rating: 5, comment: 'Looks great', media: [photo.id, video.id] });
+    assert.equal(res.status, 201, res.body.message);
+    assert.deepEqual(res.body.review.media.map((m) => m.kind), ['image', 'video']);
+    // someone else's file is refused
+    const other = await newCustomer();
+    res = await api().post(`/api/items/${item._id}/reviews`).set(auth(other.token)).send({ rating: 4, media: [photo.id] });
+    assert.equal(res.status, 400);
   });
 
   test('reviews: post once, rating 1-5 only', async () => {
@@ -379,6 +421,25 @@ describe('product options (colour, storage, size)', () => {
     assert.match(tooMany.body.message, /left in stock/);
     res = await api().delete(`/api/cart/items/${encodeURIComponent(line.key)}`).set(auth(token));
     assert.equal(res.body.cart.items.length, 1);
+  });
+
+  test('a cart line can be edited to other options, merging with an identical line', async () => {
+    const { token } = await newCustomer();
+    const item = phone();
+    const [c1, c2] = item.options.find((g) => g.name === 'Colour').values;
+    let res = await api().post('/api/cart/items').set(auth(token)).send({ itemId: item._id, quantity: 1, options: { Colour: c1.label } });
+    const key = res.body.cart.items[0].key;
+    res = await api().put(`/api/cart/items/${encodeURIComponent(key)}`).set(auth(token)).send({ quantity: 2, options: { Colour: c2.label } });
+    assert.equal(res.status, 200, res.body.message);
+    assert.equal(res.body.cart.items.length, 1);
+    assert.equal(res.body.cart.items[0].options.Colour, c2.label);
+    assert.equal(res.body.cart.items[0].quantity, 2);
+    await api().post('/api/cart/items').set(auth(token)).send({ itemId: item._id, quantity: 1, options: { Colour: c1.label } });
+    const lines = (await api().get('/api/cart').set(auth(token))).body.cart.items;
+    const first = lines.find((l) => l.options.Colour === c1.label);
+    res = await api().put(`/api/cart/items/${encodeURIComponent(first.key)}`).set(auth(token)).send({ quantity: 1, options: { Colour: c2.label } });
+    assert.equal(res.body.cart.items.length, 1);
+    assert.equal(res.body.cart.items[0].quantity, 3);
   });
 
   test('unknown options are rejected', async () => {

@@ -465,5 +465,109 @@ module.exports = {
       "license": "Official product image",
       "licenseUrl": ""
     }
+  ],
+  "PHN-007": [
+    {
+      "title": "official image 1",
+      "url": "https://www.apple.com/newsroom/images/2026/09/apple-debuts-iphone-18-pro-and-iphone-18-pro-max/article/Apple-iPhone-18-Pro-color-lineup-260909_big.jpg.large.jpg",
+      "page": "https://www.apple.com/ca/newsroom/2026/09/apple-debuts-iphone-18-pro-and-iphone-18-pro-max/",
+      "author": "Apple Inc.",
+      "license": "Official product image",
+      "licenseUrl": ""
+    }
+  ],
+  "PHN-008": [
+    {
+      "title": "official image 1",
+      "url": "https://www.apple.com/newsroom/images/2026/09/apple-debuts-iphone-18-pro-and-iphone-18-pro-max/article/Apple-iPhone-18-Pro-color-lineup-260909_big.jpg.large.jpg",
+      "page": "https://www.apple.com/ca/newsroom/2026/09/apple-debuts-iphone-18-pro-and-iphone-18-pro-max/",
+      "author": "Apple Inc.",
+      "license": "Official product image",
+      "licenseUrl": ""
+    }
+  ],
+  "PHN-009": [
+    {
+      "title": "official image 1",
+      "url": "https://img.global.news.samsung.com/global/wp-content/uploads/2026/02/26031540/Samsung-Mobile-Galaxy-Unpacked-2026-Galaxy-S26-Series-Launch_main3.jpg",
+      "page": "https://news.samsung.com/global/samsung-unveils-galaxy-s26-series-the-most-intuitive-galaxy-ai-phone-yet",
+      "author": "Samsung Electronics",
+      "license": "Official product image",
+      "licenseUrl": ""
+    }
+  ],
+  "PHN-010": [
+    {
+      "title": "official image 1",
+      "url": "https://img.global.news.samsung.com/global/wp-content/uploads/2026/02/26031538/Samsung-Mobile-Galaxy-Unpacked-2026-Galaxy-S26-Series-Launch_main1.jpg",
+      "page": "https://news.samsung.com/global/samsung-unveils-galaxy-s26-series-the-most-intuitive-galaxy-ai-phone-yet",
+      "author": "Samsung Electronics",
+      "license": "Official product image",
+      "licenseUrl": ""
+    },
+    {
+      "title": "official image 2",
+      "url": "https://img.global.news.samsung.com/global/wp-content/uploads/2026/02/26031539/Samsung-Mobile-Galaxy-Unpacked-2026-Galaxy-S26-Series-Launch_main2.jpg",
+      "page": "https://news.samsung.com/global/samsung-unveils-galaxy-s26-series-the-most-intuitive-galaxy-ai-phone-yet",
+      "author": "Samsung Electronics",
+      "license": "Official product image",
+      "licenseUrl": ""
+    }
+  ],
+  "PHN-011": [
+    {
+      "title": "official image 1",
+      "url": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/Pixel-11ProXL_Family-Shot.width-1600.format-webp.webp",
+      "page": "https://blog.google/products-and-platforms/devices/pixel/google-pixel-11-pro-xl/",
+      "author": "Google",
+      "license": "Official product image",
+      "licenseUrl": ""
+    },
+    {
+      "title": "official image 2",
+      "url": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/Fudge_Sizzle-Grizzly_Thumbnail_2730x1532_3.width-1300.png",
+      "page": "https://blog.google/products-and-platforms/devices/pixel/google-pixel-11-pro-xl/",
+      "author": "Google",
+      "license": "Official product image",
+      "licenseUrl": ""
+    }
+  ],
+  "WEA-004": [
+    {
+      "title": "official image 1",
+      "url": "https://www.apple.com/newsroom/images/2026/09/introducing-apple-watch-series-12-with-the-all-new-health-sensing-system/article/Apple-Watch-Series-12-2up-260909_big.jpg.large.jpg",
+      "page": "https://www.apple.com/ca/newsroom/2026/09/introducing-apple-watch-series-12-with-the-all-new-health-sensing-system/",
+      "author": "Apple Inc.",
+      "license": "Official product image",
+      "licenseUrl": ""
+    }
+  ],
+  "WEA-005": [
+    {
+      "title": "official image 1",
+      "url": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/Active_Band_Olive_Flat_Lay_-_Edited.width-1300.png",
+      "page": "https://blog.google/products-and-platforms/devices/pixel/pixel-watch-5/",
+      "author": "Google",
+      "license": "Official product image",
+      "licenseUrl": ""
+    }
+  ],
+  "AUD-006": [
+    {
+      "title": "official image 1",
+      "url": "https://www.apple.com/newsroom/images/2026/09/apple-introduces-airpods-5-with-best-in-class-open-ear-active-noise-cancellation/article/Apple-AirPods-5-hero-260909_big.jpg.large.jpg",
+      "page": "https://www.apple.com/ca/newsroom/2026/09/apple-introduces-airpods-5-with-best-in-class-open-ear-active-noise-cancellation/",
+      "author": "Apple Inc.",
+      "license": "Official product image",
+      "licenseUrl": ""
+    },
+    {
+      "title": "official image 2",
+      "url": "https://www.apple.com/newsroom/images/2026/09/apple-introduces-airpods-5-with-best-in-class-open-ear-active-noise-cancellation/article/Apple-AirPods-5-Wireless-Charging-Case-260909_inline.jpg.large.jpg",
+      "page": "https://www.apple.com/ca/newsroom/2026/09/apple-introduces-airpods-5-with-best-in-class-open-ear-active-noise-cancellation/",
+      "author": "Apple Inc.",
+      "license": "Official product image",
+      "licenseUrl": ""
+    }
   ]
 };

@@ -113,8 +113,9 @@ async function addReview(itemId, user, body = {}) {
   const rating = v.int(body.rating, 'Rating', { min: 1, max: 5 });
   const comment = v.str(body.comment, 'Comment', { required: false, max: 1000 }) || '';
   if (await reviews().findByUserAndItem(user._id, itemId)) throw AppError.conflict('You have already reviewed this product');
+  const media = await require('./mediaService').forReview(body.media, user._id);
   try {
-    return await reviews().create({ itemId, userId: user._id, userName: `${user.firstName} ${user.lastName.charAt(0)}.`, rating, comment });
+    return await reviews().create({ itemId, userId: user._id, userName: `${user.firstName} ${user.lastName.charAt(0)}.`, rating, comment, media });
   } catch (err) {
     if (err.code === 11000) throw AppError.conflict('You have already reviewed this product');
     throw err;

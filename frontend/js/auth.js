@@ -1,7 +1,7 @@
 /** Login and registration views. */
 (function () {
   const { api, Session } = window.Api;
-  const { qs, param, formData, showError, busy, addressForm, cardForm, toast } = window.UI;
+  const { qs, esc, param, formData, showError, busy, addressForm, cardForm, toast } = window.UI;
 
   // Only allow redirects back to our own pages.
   const next = () => {
@@ -76,6 +76,26 @@
     });
   }
 
+  /** Quick "Continue as" buttons for accounts already signed in on this browser, and the "add account" note. */
+  function savedAccounts(form, adding) {
+    const current = Session.user;
+    const others = Session.accounts.filter((a) => !current || a.user._id !== current._id);
+    const box = document.createElement('div');
+    box.className = 'saved-accounts';
+    box.innerHTML = `${adding && current ? `<div class="alert alert-ok">Adding another account - you'll stay signed in as ${esc(current.firstName)} too and can switch from the menu at the top.</div>` : ''}
+      ${others.length ? `<p class="suggest-title" style="margin:0 0 6px">Continue as</p>${others.map((a) => `<button type="button" class="acct-switch" data-switch="${esc(a.user._id)}"><span class="avatar">${esc((a.user.firstName || '?')[0])}</span><span><strong>${esc(a.user.firstName)} ${esc(a.user.lastName || '')}</strong><br><span class="muted small">${esc(a.user.email)}</span></span></button>`).join('')}<div class="divider">or use another account</div>` : ''}`;
+    form.before(box);
+    box.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-switch]');
+      if (!b) return;
+      try {
+        await Session.switchTo(b.dataset.switch);
+        toast(`Signed in as ${Session.user.firstName}`);
+        done();
+      } catch (err) { showError(qs('#err'), err); b.remove(); }
+    });
+  }
+
   /** "Continue with Google" - shown only when the server has a Google Client ID. */
   function initGoogle() {
     window.UI.googleButton(qs('#google-wrap'), qs('#google-btn'), {
@@ -89,9 +109,11 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    if (Session.loggedIn) { done(); return; }
+    const adding = param('add') === '1';
+    if (Session.loggedIn && !adding) { done(); return; }
     initGoogle();
     const login = qs('#login');
+    if (login) savedAccounts(login, adding);
     const register = qs('#register');
     if (login) initLogin(login);
     if (register) initRegister(register);

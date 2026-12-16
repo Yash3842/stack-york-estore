@@ -39,6 +39,7 @@ async function hydrate(userId) {
       item: {
         _id: item._id, name: item.name, brand: item.brand, category: item.category, price: item.price,
         imageUrl: item.imageUrl, quantity: item.quantity, inStock: item.inStock, lowStock: item.lowStock,
+        options: item.options || [],
       },
       options: choice.options,
       optionText: opt.describe(choice.options),
@@ -100,6 +101,7 @@ async function setQuantity(userId, key, body = {}) {
   if (qty === 0) return removeItem(userId, key);
   const { itemId, options: raw } = opt.parseKey(key);
   const item = await loadProduct(itemId);
+  if (body.options !== undefined && Object.keys(raw).length) return changeOptions(userId, item, key, qty, body.options);
   const { options } = opt.resolve(item, Object.keys(raw).length ? raw : body.options);
   const lineK = opt.lineKey(item._id, options);
   const lines = await keyedLines(userId);
@@ -107,6 +109,26 @@ async function setQuantity(userId, key, body = {}) {
   const total = totalFor(lines, item._id) - (existing ? existing.quantity : 0) + qty;
   if (total > item.quantity) throw stockError(item, total);
   if (existing) existing.quantity = qty; else lines.push({ itemId: item._id, quantity: qty, options, key: lineK });
+  await carts().save(userId, store(lines));
+  return hydrate(userId);
+}
+
+/** Edit in the cart: move a line to other options (e.g. Black -> Silver, 256 GB -> 512 GB). */
+async function changeOptions(userId, item, key, qty, rawOptions) {
+  const { options } = opt.resolve(item, rawOptions);
+  const target = opt.lineKey(item._id, options);
+  let lines = await keyedLines(userId);
+  const line = lines.find((l) => l.key === key);
+  if (!line) throw AppError.notFound('That item is no longer in your cart');
+  const others = totalFor(lines, item._id) - line.quantity;
+  if (others + qty > item.quantity) throw stockError(item, others + qty);
+  const existing = target !== key && lines.find((l) => l.key === target);
+  if (existing) {
+    existing.quantity = Math.min(existing.quantity + qty, MAX_PER_LINE);
+    lines = lines.filter((l) => l.key !== key);
+  } else {
+    Object.assign(line, { options, key: target, quantity: qty });
+  }
   await carts().save(userId, store(lines));
   return hydrate(userId);
 }
