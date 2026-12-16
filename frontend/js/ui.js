@@ -96,6 +96,10 @@
       setTimeout(() => { location.href = 'index.html'; }, 400);
     });
     Cart.refreshCount();
+    window.addEventListener('session-expired', () => {
+      h.innerHTML = header();
+      Cart.refreshCount();
+    });
   }
 
   /** Redirects to login if the visitor is not signed in. */

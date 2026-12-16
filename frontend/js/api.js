@@ -33,7 +33,10 @@
       throw new ApiError(0, 'Cannot reach the store server. Check your connection and try again.');
     }
     const data = await res.json().catch(() => ({}));
-    if (res.status === 401 && token) Session.clear(); // expired token
+    if (res.status === 401 && token) { // expired token: sign out and let the page update its header
+      Session.clear();
+      window.dispatchEvent(new Event('session-expired'));
+    }
     if (!res.ok) throw new ApiError(res.status, data.message || `Request failed (${res.status})`, data.details);
     return data;
   }
