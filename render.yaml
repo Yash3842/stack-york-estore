@@ -39,3 +39,14 @@ services:
         value: https://stack-york-payment.onrender.com
       - key: PAYMENT_TIMEOUT_MS
         value: "60000"
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      # Real emails (verification codes, order confirmations) through Brevo's HTTPS API.
+      - key: MAIL_PROVIDER
+        value: brevo
+      - key: MAIL_FROM
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: SHOW_DEMO_CODES
+        value: "false"
