@@ -46,7 +46,7 @@
     qs('#main-img').src = url;
     const c = credits[url];
     qs('#photo-credit').innerHTML = c
-      ? `Photo: ${esc(c.author)} &middot; ${c.licenseUrl ? `<a href="${esc(c.licenseUrl)}" target="_blank" rel="noopener license">${esc(c.license)}</a>` : esc(c.license)} &middot; <a href="${esc(c.page)}" target="_blank" rel="noopener">Wikimedia Commons</a>${c.note ? ` &middot; ${esc(c.note)}` : ''}`
+      ? `Photo: ${esc(c.author)} &middot; ${c.licenseUrl ? `<a href="${esc(c.licenseUrl)}" target="_blank" rel="noopener license">${esc(c.license)}</a>` : esc(c.license)} &middot; <a href="${esc(c.page)}" target="_blank" rel="noopener">source</a>${c.note ? ` &middot; ${esc(c.note)}` : ''}`
       : '';
   }
 

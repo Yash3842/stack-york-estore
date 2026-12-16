@@ -119,7 +119,11 @@ async function syncCatalogExtras() {
   const itemDAO = DAOFactory.get('item');
   const { items } = await itemDAO.search({ all: true });
   const bySku = Object.fromEntries(products.map((p) => [p.sku, p]));
-  const isSample = (url) => !url || url.startsWith('/img/products/') || url.includes('wikimedia.org/');
+  // Sample pictures: our illustrations, earlier Wikimedia photos, or any host the sample photos use.
+  // Anything else (an admin upload) is left alone.
+  const sampleHosts = new Set(products.flatMap((p) => p.images || []).filter((u) => /^https:/.test(u)).map((u) => new URL(u).hostname));
+  const isSample = (url) => !url || url.startsWith('/img/products/') || url.includes('wikimedia.org/')
+    || (/^https:/.test(url) && sampleHosts.has(new URL(url).hostname));
   let updated = 0;
   for (const item of items) {
     const sample = bySku[item.sku];

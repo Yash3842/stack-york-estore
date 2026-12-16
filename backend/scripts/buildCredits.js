@@ -21,7 +21,7 @@ for (const [sku, list] of Object.entries(photos)) {
     const lic = ph.licenseUrl ? `<a href="${esc(ph.licenseUrl)}" rel="license noopener" target="_blank">${esc(ph.license)}</a>` : esc(ph.license);
     rows.push(`<tr><td>${esc(nameOf[sku] || sku)}${ph.note ? `<br><span class="muted small">${esc(ph.note)}</span>` : ''}</td>
       <td><a href="${esc(ph.page)}" target="_blank" rel="noopener"><img src="${esc(ph.url)}" alt="" loading="lazy" style="width:72px;aspect-ratio:4/3;object-fit:cover;border-radius:6px"></a></td>
-      <td><a href="${esc(ph.page)}" target="_blank" rel="noopener">${esc(ph.title)}</a></td><td>${esc(ph.author)}</td><td>${lic}</td></tr>`);
+      <td><a href="${esc(ph.page)}" target="_blank" rel="noopener">${esc(new URL(ph.page).hostname.replace(/^www\./, ''))}</a></td><td>${esc(ph.author)}</td><td>${lic}</td></tr>`);
   }
 }
 
@@ -40,10 +40,10 @@ fs.writeFileSync(path.join(FRONT, 'credits.html'), `<!doctype html>
   <main id="main">
     <span class="eyebrow">Photo credits</span>
     <h1>Product photos</h1>
-    <p class="muted" style="max-width:70ch">Product photos are real photographs from <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>, used under the free licences listed below, unchanged except for size. Where no free photo of a product exists, the store shows an original illustration instead. Product names are trademarks of their owners; Stack@York is a student demo store and is not affiliated with any brand.</p>
+    <p class="muted" style="max-width:70ch">Product photos are official images from each manufacturer's own website or press release, linked from the manufacturer's servers. All images and product names belong to their respective owners. Stack@York is a non-commercial student demo store for EECS 4413 at York University and is not affiliated with, endorsed by or sponsored by any of these brands.</p>
     <div class="card" style="overflow-x:auto">
       <table class="data">
-        <thead><tr><th>Product</th><th>Photo</th><th>File</th><th>Author</th><th>Licence</th></tr></thead>
+        <thead><tr><th>Product</th><th>Photo</th><th>Source</th><th>Owner</th><th>Use</th></tr></thead>
         <tbody>
 ${rows.join('\n')}
         </tbody>

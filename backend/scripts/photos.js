@@ -1,416 +1,469 @@
 /**
- * Real product photos from Wikimedia Commons (free licences), linked from Wikimedia's image servers.
- * Credits are shown on frontend/credits.html (built by scripts/buildCredits.js).
- * colour: the colour option the photo shows. note: when the photo shows a closely related model.
- * Products without an entry keep their generated illustration.
+ * Official product images from each manufacturer's own website or press release (newsroom),
+ * linked from the manufacturer's image servers. They belong to their owners and are used here
+ * for a non-commercial student project, with credit on frontend/credits.html (scripts/buildCredits.js)
+ * and under each product photo. Stack@York is not affiliated with any brand.
+ * colour (optional): the colour option a photo shows. note (optional): when a related model is shown.
  */
 module.exports = {
   "PHN-001": [
     {
-      "title": "Back view of iPhone 16 Pro White Titanium.jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Back_view_of_iPhone_16_Pro_White_Titanium.jpg/960px-Back_view_of_iPhone_16_Pro_White_Titanium.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:Back_view_of_iPhone_16_Pro_White_Titanium.jpg",
-      "author": "メイド理世",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "colour": "White Titanium"
+      "title": "Apple official image 1",
+      "url": "https://www.apple.com/newsroom/images/2024/09/apple-debuts-iphone-16-pro-and-iphone-16-pro-max/article/Apple-iPhone-16-Pro-hero-geo-240909_inline.jpg.large.jpg",
+      "page": "https://www.apple.com/ca/newsroom/2024/09/apple-debuts-iphone-16-pro-and-iphone-16-pro-max/",
+      "author": "Apple Inc.",
+      "license": "Official product image",
+      "licenseUrl": ""
     },
     {
-      "title": "Right view of iPhone 16 Pro White Titanium.jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Right_view_of_iPhone_16_Pro_White_Titanium.jpg/960px-Right_view_of_iPhone_16_Pro_White_Titanium.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:Right_view_of_iPhone_16_Pro_White_Titanium.jpg",
-      "author": "メイド理世",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
-    },
-    {
-      "title": "About iPhone 16 Pro White Titanium.jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/About_iPhone_16_Pro_White_Titanium.jpg/960px-About_iPhone_16_Pro_White_Titanium.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:About_iPhone_16_Pro_White_Titanium.jpg",
-      "author": "メイド理世",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      "title": "Apple official image 2",
+      "url": "https://www.apple.com/newsroom/images/2024/09/apple-debuts-iphone-16-pro-and-iphone-16-pro-max/article/Apple-iPhone-16-Pro-finish-lineup-240909_big.jpg.large.jpg",
+      "page": "https://www.apple.com/ca/newsroom/2024/09/apple-debuts-iphone-16-pro-and-iphone-16-pro-max/",
+      "author": "Apple Inc.",
+      "license": "Official product image",
+      "licenseUrl": ""
     }
   ],
   "PHN-002": [
     {
-      "title": "Back view of iPhone 16 Ultramarine.jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Back_view_of_iPhone_16_Ultramarine.jpg/960px-Back_view_of_iPhone_16_Ultramarine.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:Back_view_of_iPhone_16_Ultramarine.jpg",
-      "author": "メイド理世",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "colour": "Ultramarine"
+      "title": "Apple official image 1",
+      "url": "https://www.apple.com/newsroom/images/2024/09/apple-introduces-iphone-16-and-iphone-16-plus/article/geo/Apple-iPhone-16-hero-geo-240909_inline.jpg.large.jpg",
+      "page": "https://www.apple.com/ca/newsroom/2024/09/apple-introduces-iphone-16-and-iphone-16-plus/",
+      "author": "Apple Inc.",
+      "license": "Official product image",
+      "licenseUrl": ""
     },
     {
-      "title": "Back view of iPhone 16 in Pink.jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Back_view_of_iPhone_16_in_Pink.jpg/960px-Back_view_of_iPhone_16_in_Pink.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:Back_view_of_iPhone_16_in_Pink.jpg",
-      "author": "メイド理世",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "colour": "Pink"
-    },
-    {
-      "title": "About iPhone 16 Ultramarine.jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/About_iPhone_16_Ultramarine.jpg/960px-About_iPhone_16_Ultramarine.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:About_iPhone_16_Ultramarine.jpg",
-      "author": "メイド理世",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      "title": "Apple official image 2",
+      "url": "https://www.apple.com/newsroom/images/2024/09/apple-introduces-iphone-16-and-iphone-16-plus/article/geo/Apple-iPhone-16-finish-lineup-geo-240909_big.jpg.large.jpg",
+      "page": "https://www.apple.com/ca/newsroom/2024/09/apple-introduces-iphone-16-and-iphone-16-plus/",
+      "author": "Apple Inc.",
+      "license": "Official product image",
+      "licenseUrl": ""
     }
   ],
   "PHN-003": [
     {
-      "title": "Rear view of the Samsung Galaxy S25 Ultra smartphone.jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Rear_view_of_the_Samsung_Galaxy_S25_Ultra_smartphone.jpg/960px-Rear_view_of_the_Samsung_Galaxy_S25_Ultra_smartphone.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:Rear_view_of_the_Samsung_Galaxy_S25_Ultra_smartphone.jpg",
-      "author": "HuangWending18072009",
-      "license": "CC0",
-      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-      "colour": "Titanium Whitesilver"
-    },
-    {
-      "title": "Samsung Galaxy S25 Ultra Titanium Silverblue.jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Samsung_Galaxy_S25_Ultra_Titanium_Silverblue.jpg/960px-Samsung_Galaxy_S25_Ultra_Titanium_Silverblue.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_S25_Ultra_Titanium_Silverblue.jpg",
-      "author": "Alvis Jean",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "colour": "Titanium Silverblue"
-    },
-    {
-      "title": "Samsung Galaxy S25 Ultra phone's screen.jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Samsung_Galaxy_S25_Ultra_phone%27s_screen.jpg/960px-Samsung_Galaxy_S25_Ultra_phone%27s_screen.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_S25_Ultra_phone%27s_screen.jpg",
-      "author": "HuangWending18072009",
-      "license": "CC0",
-      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      "title": "Samsung official image 1",
+      "url": "https://img.global.news.samsung.com/global/wp-content/uploads/2025/01/Samsung-Mobile-Galaxy-Unpacked-2025-Galaxy-S25-Series-A-True-AI-Companion_main1.jpg",
+      "page": "https://news.samsung.com/global/samsung-galaxy-s25-series-sets-the-standard-of-ai-phone-as-a-true-ai-companion",
+      "author": "Samsung Electronics",
+      "license": "Official product image",
+      "licenseUrl": ""
     }
   ],
   "PHN-004": [
     {
-      "title": "SmsnGlxA565gBack2026040500.jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/SmsnGlxA565gBack2026040500.jpg/960px-SmsnGlxA565gBack2026040500.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:SmsnGlxA565gBack2026040500.jpg",
-      "author": "OnionBulb",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "colour": "Awesome Lightgray"
-    },
-    {
-      "title": "SmsnGlxA565gFront2026040501.jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/SmsnGlxA565gFront2026040501.jpg/960px-SmsnGlxA565gFront2026040501.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:SmsnGlxA565gFront2026040501.jpg",
-      "author": "OnionBulb",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      "title": "Samsung official image 1",
+      "url": "https://img.global.news.samsung.com/global/wp-content/uploads/2025/03/Samsung-Mobile-Galaxy-A-series-Galaxy-A56-5G-Galaxy-A36-5G-and-Galaxy-A26-5G_main3F.jpg",
+      "page": "https://news.samsung.com/global/samsung-marks-a-step-forward-with-ai-for-everyone-by-introducing-new-galaxy-a56-5g-galaxy-a36-5g-and-galaxy-a26-5g",
+      "author": "Samsung Electronics",
+      "license": "Official product image",
+      "licenseUrl": ""
     }
   ],
   "PHN-005": [
     {
-      "title": "Google Pixel 9 Pro XL (back).jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Google_Pixel_9_Pro_XL_%28back%29.jpg/960px-Google_Pixel_9_Pro_XL_%28back%29.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:Google_Pixel_9_Pro_XL_(back).jpg",
-      "author": "D.328",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "colour": "Porcelain",
-      "note": "Pixel 9 Pro XL shown"
+      "title": "Google official image 1",
+      "url": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/P9P9PThumbnail_16x9_Opt2_2.width-1300.jpg",
+      "page": "https://blog.google/products/pixel/google-pixel-9-pro-xl/",
+      "author": "Google",
+      "license": "Official product image",
+      "licenseUrl": ""
+    },
+    {
+      "title": "Google official image 2",
+      "url": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/compare-sizes-desktop-caimanporc.width-1600.format-webp_ETcwDWU.webp",
+      "page": "https://blog.google/products/pixel/google-pixel-9-pro-xl/",
+      "author": "Google",
+      "license": "Official product image",
+      "licenseUrl": ""
     }
   ],
   "PHN-006": [
     {
-      "title": "Pixel 9a back.jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Pixel_9a_back.jpg/960px-Pixel_9a_back.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:Pixel_9a_back.jpg",
-      "author": "Maksdroider",
-      "license": "CC BY 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-      "colour": "Peony"
+      "title": "Google official image 1",
+      "url": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/9a_all.width-1600.format-webp.webp",
+      "page": "https://blog.google/products/pixel/google-pixel-9a/",
+      "author": "Google",
+      "license": "Official product image",
+      "licenseUrl": ""
     }
   ],
   "LAP-001": [
     {
-      "title": "MacBook Air (13-inch, M4, Silver).jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/MacBook_Air_%2813-inch%2C_M4%2C_Silver%29.jpg/960px-MacBook_Air_%2813-inch%2C_M4%2C_Silver%29.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:MacBook_Air_(13-inch,_M4,_Silver).jpg",
-      "author": "AzureSaturn",
-      "license": "CC0",
-      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-      "colour": "Silver"
+      "title": "Apple official image 1",
+      "url": "https://www.apple.com/newsroom/images/2025/03/apple-introduces-the-new-macbook-air-with-the-m4-chip-and-a-sky-blue-color/article/Apple-MacBook-Air-hero-250305_big.jpg.large.jpg",
+      "page": "https://www.apple.com/ca/newsroom/2025/03/apple-introduces-the-new-macbook-air-with-the-m4-chip-and-a-sky-blue-color/",
+      "author": "Apple Inc.",
+      "license": "Official product image",
+      "licenseUrl": ""
+    },
+    {
+      "title": "Apple official image 2",
+      "url": "https://www.apple.com/newsroom/images/2025/03/apple-introduces-the-new-macbook-air-with-the-m4-chip-and-a-sky-blue-color/article/Apple-MacBook-Air-sky-blue-250305_big.jpg.large.jpg",
+      "page": "https://www.apple.com/ca/newsroom/2025/03/apple-introduces-the-new-macbook-air-with-the-m4-chip-and-a-sky-blue-color/",
+      "author": "Apple Inc.",
+      "license": "Official product image",
+      "licenseUrl": ""
+    },
+    {
+      "title": "Apple official image 3",
+      "url": "https://www.apple.com/newsroom/images/2025/03/apple-introduces-the-new-macbook-air-with-the-m4-chip-and-a-sky-blue-color/article/Apple-MacBook-Air-side-view-250305_big.jpg.large.jpg",
+      "page": "https://www.apple.com/ca/newsroom/2025/03/apple-introduces-the-new-macbook-air-with-the-m4-chip-and-a-sky-blue-color/",
+      "author": "Apple Inc.",
+      "license": "Official product image",
+      "licenseUrl": ""
     }
   ],
   "LAP-002": [
     {
-      "title": "MacBook Pro (16-inch, M4 Pro, Silver).jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/MacBook_Pro_%2816-inch%2C_M4_Pro%2C_Silver%29.jpg/960px-MacBook_Pro_%2816-inch%2C_M4_Pro%2C_Silver%29.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:MacBook_Pro_(16-inch,_M4_Pro,_Silver).jpg",
-      "author": "AzureSaturn",
-      "license": "CC0",
-      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-      "colour": "Silver",
-      "note": "16-inch model shown"
+      "title": "Apple official image 1",
+      "url": "https://www.apple.com/newsroom/images/2024/10/new-macbook-pro/article/Apple-MacBook-Pro-M4-hero_big.jpg.large.jpg",
+      "page": "https://www.apple.com/ca/newsroom/2024/10/new-macbook-pro-features-m4-family-of-chips-and-apple-intelligence/",
+      "author": "Apple Inc.",
+      "license": "Official product image",
+      "licenseUrl": ""
+    },
+    {
+      "title": "Apple official image 2",
+      "url": "https://www.apple.com/newsroom/images/2024/10/new-macbook-pro/article/Apple-MacBook-Pro-M4-lineup_big.jpg.large.jpg",
+      "page": "https://www.apple.com/ca/newsroom/2024/10/new-macbook-pro-features-m4-family-of-chips-and-apple-intelligence/",
+      "author": "Apple Inc.",
+      "license": "Official product image",
+      "licenseUrl": ""
+    }
+  ],
+  "LAP-003": [
+    {
+      "title": "Dell official image 1",
+      "url": "https://i.dell.com/is/image/DellContent/content/dam/ss2/product-images/dell-client-products/notebooks/xps-notebooks/14-9440/media-gallery/notebook-xps-14-9440t-sl-gallery-9.psd?fmt=png-alpha&pscan=auto&scl=1&hei=640&wid=1016&qlt=100,1&resMode=sharp2&size=1016,640&chrss=full",
+      "page": "https://www.dell.com/en-ca/shop/laptops/spd/xps-14-9440-laptop",
+      "author": "Dell Technologies",
+      "license": "Official product image",
+      "licenseUrl": ""
+    }
+  ],
+  "LAP-004": [
+    {
+      "title": "Dell official image 1",
+      "url": "https://i.dell.com/is/image/DellContent/content/dam/ss2/product-images/dell-client-products/notebooks/inspiron-notebooks/15-3530-intel/media-gallery/silver-plastic/notebook-inspiron-15-3530-nt-plastic-silver-gallery-2.psd?fmt=png-alpha&pscan=auto&scl=1&hei=640&wid=964&qlt=100,1&resMode=sharp2&size=964,640",
+      "page": "https://www.dell.com/en-gb/shop/laptops-2-in-1-pcs/spd/inspiron-15-3530-laptop",
+      "author": "Dell Technologies",
+      "license": "Official product image",
+      "licenseUrl": ""
     }
   ],
   "LAP-005": [
     {
-      "title": "ThinkPad X1 Carbon gen7 (2).jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/ThinkPad_X1_Carbon_gen7_%282%29.jpg/960px-ThinkPad_X1_Carbon_gen7_%282%29.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:ThinkPad_X1_Carbon_gen7_(2).jpg",
-      "author": "IAEA Imagebank",
-      "license": "CC BY 2.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-      "note": "Earlier generation shown"
+      "title": "Lenovo official image 1",
+      "url": "https://p2-ofp.static.pub/ShareResource/optimized/pdp/thinkpad/thinkpad-x1-series/len101t0108/lenovo-thinkpad-x1-carbon-gen-13-14-intel-hero.3e298a613b04c277.png",
+      "page": "https://www.lenovo.com/nz/en/p/laptops/thinkpad/thinkpadx1/thinkpad-x1-carbon-gen-13-aura-edition-14-inch-intel/len101t0108",
+      "author": "Lenovo",
+      "license": "Official product image",
+      "licenseUrl": ""
+    }
+  ],
+  "LAP-006": [
+    {
+      "title": "Lenovo official image 1",
+      "url": "https://p4-ofp.static.pub//fes/cms/2024/09/16/6b41yin3taay4m7wtg07zqibtd4o5r688553.png",
+      "page": "https://www.lenovo.com/za/en/p/laptops/ideapad/ideapad-slim-series/ideapad-slim-5-gen-9-(14-inch-amd)/len101i0099",
+      "author": "Lenovo",
+      "license": "Official product image",
+      "licenseUrl": ""
     }
   ],
   "LAP-007": [
     {
-      "title": "Hp Spectre x360.jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Hp_Spectre_x360.jpg/960px-Hp_Spectre_x360.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:Hp_Spectre_x360.jpg",
-      "author": "Lokeish",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
-    },
-    {
-      "title": "HP Spectre x360 2016 (32003550180).jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/HP_Spectre_x360_2016_%2832003550180%29.jpg/960px-HP_Spectre_x360_2016_%2832003550180%29.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:HP_Spectre_x360_2016_(32003550180).jpg",
-      "author": "Amanz Network",
-      "license": "CC BY 2.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-      "note": "Earlier model shown"
+      "title": "HP official image 1",
+      "url": "https://www.hp.com/content/dam/sites/garage-press/press/press-kits/2024/ces-2024/HP%20Spectre%20x360_1.png",
+      "page": "https://www.hp.com/us-en/newsroom/press-releases/2024/hpatces-live.html",
+      "author": "HP Inc.",
+      "license": "Official product image",
+      "licenseUrl": ""
     }
   ],
   "TAB-001": [
     {
-      "title": "IPad Air 11-inch (M3).jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/IPad_Air_11-inch_%28M3%29.jpg/960px-IPad_Air_11-inch_%28M3%29.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:IPad_Air_11-inch_(M3).jpg",
-      "author": "茅野ふたば",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      "title": "Apple official image 1",
+      "url": "https://www.apple.com/newsroom/images/2025/03/apple-introduces-ipad-air-with-powerful-m3-chip-and-new-magic-keyboard/article/Apple-iPad-Air-hero-250304_big.jpg.large.jpg",
+      "page": "https://www.apple.com/ca/newsroom/2025/03/apple-introduces-ipad-air-with-powerful-m3-chip-and-new-magic-keyboard/",
+      "author": "Apple Inc.",
+      "license": "Official product image",
+      "licenseUrl": ""
     },
     {
-      "title": "IPad Air 11-inch (M3) backside.jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/IPad_Air_11-inch_%28M3%29_backside.jpg/960px-IPad_Air_11-inch_%28M3%29_backside.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:IPad_Air_11-inch_(M3)_backside.jpg",
-      "author": "茅野ふたば",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      "title": "Apple official image 2",
+      "url": "https://www.apple.com/newsroom/images/2025/03/apple-introduces-ipad-air-with-powerful-m3-chip-and-new-magic-keyboard/article/Apple-iPad-Air-and-Magic-Keyboard-top-view-250304_big.jpg.large.jpg",
+      "page": "https://www.apple.com/ca/newsroom/2025/03/apple-introduces-ipad-air-with-powerful-m3-chip-and-new-magic-keyboard/",
+      "author": "Apple Inc.",
+      "license": "Official product image",
+      "licenseUrl": ""
     }
   ],
   "TAB-002": [
     {
-      "title": "IPad (A16) backside.jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/IPad_%28A16%29_backside.jpg/960px-IPad_%28A16%29_backside.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:IPad_(A16)_backside.jpg",
-      "author": "茅野ふたば",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "colour": "Blue"
-    },
-    {
-      "title": "IPad (A16) backside in pink.jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/IPad_%28A16%29_backside_in_pink.jpg/960px-IPad_%28A16%29_backside_in_pink.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:IPad_(A16)_backside_in_pink.jpg",
-      "author": "茅野ふたば",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "colour": "Pink"
-    },
-    {
-      "title": "IPad (A16) with Magic Keyboards.jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/IPad_%28A16%29_with_Magic_Keyboards.jpg/960px-IPad_%28A16%29_with_Magic_Keyboards.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:IPad_(A16)_with_Magic_Keyboards.jpg",
-      "author": "茅野ふたば",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      "title": "Apple official image 1",
+      "url": "https://www.apple.com/v/ipad-11/d/images/meta/ipad-11_overview__brh97xhhd8b6_og.png",
+      "page": "https://www.apple.com/ca/ipad-11/",
+      "author": "Apple Inc.",
+      "license": "Official product image",
+      "licenseUrl": ""
     }
   ],
   "TAB-003": [
     {
-      "title": "Galaxy Tab S10+ Back.jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Galaxy_Tab_S10%2B_Back.jpg/960px-Galaxy_Tab_S10%2B_Back.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:Galaxy_Tab_S10%2B_Back.jpg",
-      "author": "Nash Izumrud",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "colour": "Platinum Silver"
+      "title": "Samsung official image 1",
+      "url": "https://img.global.news.samsung.com/global/wp-content/uploads/2024/09/Samsung-Mobile-Galaxy-Tab-S10-Series-Samsungs-First-Galaxy-AI-Tablet_main1_F.jpg",
+      "page": "https://news.samsung.com/global/galaxy-tab-s10-series-is-samsungs-ai-ready-tablet",
+      "author": "Samsung Electronics",
+      "license": "Official product image",
+      "licenseUrl": ""
+    },
+    {
+      "title": "Samsung official image 2",
+      "url": "https://img.global.news.samsung.com/global/wp-content/uploads/2024/09/Samsung-Mobile-Galaxy-Tab-S10-Series-Samsungs-First-Galaxy-AI-Tablet_main2_F.jpg",
+      "page": "https://news.samsung.com/global/galaxy-tab-s10-series-is-samsungs-ai-ready-tablet",
+      "author": "Samsung Electronics",
+      "license": "Official product image",
+      "licenseUrl": ""
     }
   ],
   "TAB-004": [
     {
-      "title": "Samsung Galaxy Tab A9+ tablet.jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Samsung_Galaxy_Tab_A9%2B_tablet.jpg/960px-Samsung_Galaxy_Tab_A9%2B_tablet.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Tab_A9%2B_tablet.jpg",
-      "author": "JGBlue1509",
-      "license": "CC0",
-      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      "title": "Samsung official image 1",
+      "url": "https://img.global.news.samsung.com/global/wp-content/uploads/2023/10/Galaxy-Tab-A9_A9_dl1.jpg",
+      "page": "https://news.samsung.com/global/samsung-galaxy-tab-a9-and-galaxy-tab-a9-entertainment-and-productivity-engineered-for-everyone",
+      "author": "Samsung Electronics",
+      "license": "Official product image",
+      "licenseUrl": ""
     },
     {
-      "title": "삼성 갤럭시 탭 A9 플러스.jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/%EC%82%BC%EC%84%B1_%EA%B0%A4%EB%9F%AD%EC%8B%9C_%ED%83%AD_A9_%ED%94%8C%EB%9F%AC%EC%8A%A4.jpg/960px-%EC%82%BC%EC%84%B1_%EA%B0%A4%EB%9F%AD%EC%8B%9C_%ED%83%AD_A9_%ED%94%8C%EB%9F%AC%EC%8A%A4.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:%EC%82%BC%EC%84%B1_%EA%B0%A4%EB%9F%AD%EC%8B%9C_%ED%83%AD_A9_%ED%94%8C%EB%9F%AC%EC%8A%A4.jpg",
-      "author": "Striker9498",
-      "license": "CC BY-SA 3.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      "title": "Samsung official image 2",
+      "url": "https://img.global.news.samsung.com/global/wp-content/uploads/2023/10/Galaxy-Tab-A9_A9_dl2.jpg",
+      "page": "https://news.samsung.com/global/samsung-galaxy-tab-a9-and-galaxy-tab-a9-entertainment-and-productivity-engineered-for-everyone",
+      "author": "Samsung Electronics",
+      "license": "Official product image",
+      "licenseUrl": ""
+    }
+  ],
+  "TAB-005": [
+    {
+      "title": "Lenovo official image 1",
+      "url": "https://p4-ofp.static.pub/ShareResource/na/products/tablets/560x450/lenovo-tab-p12-pen.png",
+      "page": "https://www.lenovo.com/ca/en/p/tablets/android-tablets/lenovo-tab-series/lenovo-tab-p12/len103l0018",
+      "author": "Lenovo",
+      "license": "Official product image",
+      "licenseUrl": ""
+    },
+    {
+      "title": "Lenovo official image 2",
+      "url": "https://p2-ofp.static.pub//fes/cms/2023/06/22/nun30gu6rrwdyrg83w671bv4bdedvg079705.png",
+      "page": "https://www.lenovo.com/ca/en/p/tablets/android-tablets/lenovo-tab-series/lenovo-tab-p12/len103l0018",
+      "author": "Lenovo",
+      "license": "Official product image",
+      "licenseUrl": ""
     }
   ],
   "AUD-001": [
     {
-      "title": "AirPods Pro (2nd generation).jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/AirPods_Pro_%282nd_generation%29.jpg/960px-AirPods_Pro_%282nd_generation%29.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:AirPods_Pro_(2nd_generation).jpg",
-      "author": "Hajoon0102",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "colour": "White"
+      "title": "Apple official image 1",
+      "url": "https://www.apple.com/newsroom/images/product/airpods/standard/Apple-AirPods-Pro-2nd-gen-hero-220907_big.jpg.large.jpg",
+      "page": "https://www.apple.com/ca/newsroom/2022/09/apple-announces-the-next-generation-of-airpods-pro/",
+      "author": "Apple Inc.",
+      "license": "Official product image",
+      "licenseUrl": ""
     },
     {
-      "title": "AirPods Pro 2.jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/AirPods_Pro_2.jpg/960px-AirPods_Pro_2.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:AirPods_Pro_2.jpg",
-      "author": "aconcagua",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      "title": "Apple official image 2",
+      "url": "https://www.apple.com/newsroom/images/product/airpods/standard/Apple-AirPods-Pro-2nd-gen-l-and-r-220907_inline.jpg.large.jpg",
+      "page": "https://www.apple.com/ca/newsroom/2022/09/apple-announces-the-next-generation-of-airpods-pro/",
+      "author": "Apple Inc.",
+      "license": "Official product image",
+      "licenseUrl": ""
+    }
+  ],
+  "AUD-002": [
+    {
+      "title": "Sony official image 1",
+      "url": "https://d1ncau8tqf99kp.cloudfront.net/converted/103364_original_local_1200x1050_v3_converted.webp",
+      "page": "https://electronics.sony.com/audio/headphones/headband/p/wh1000xm5-b",
+      "author": "Sony Electronics",
+      "license": "Official product image",
+      "licenseUrl": ""
+    },
+    {
+      "title": "Sony official image 2",
+      "url": "https://d1ncau8tqf99kp.cloudfront.net/converted/103365_original_local_1200x1050_v3_converted.webp",
+      "page": "https://electronics.sony.com/audio/headphones/headband/p/wh1000xm5-b",
+      "author": "Sony Electronics",
+      "license": "Official product image",
+      "licenseUrl": ""
+    }
+  ],
+  "AUD-003": [
+    {
+      "title": "Sony official image 1",
+      "url": "https://d1ncau8tqf99kp.cloudfront.net/converted/115577_original_local_1200x1050_v3_converted.webp",
+      "page": "https://electronics.sony.com/audio/headphones/truly-wireless-earbuds/p/wf1000xm5-b",
+      "author": "Sony Electronics",
+      "license": "Official product image",
+      "licenseUrl": ""
+    },
+    {
+      "title": "Sony official image 2",
+      "url": "https://d1ncau8tqf99kp.cloudfront.net/converted/115578_original_local_1200x1050_v3_converted.webp",
+      "page": "https://electronics.sony.com/audio/headphones/truly-wireless-earbuds/p/wf1000xm5-b",
+      "author": "Sony Electronics",
+      "license": "Official product image",
+      "licenseUrl": ""
+    }
+  ],
+  "AUD-004": [
+    {
+      "title": "Bose official image 1",
+      "url": "https://assets.bosecreative.com/transform/0030bb24-fa1a-4b4f-acd2-966244b3181b/QCUHLE24_PDP_GALLERY_SF_Sandstone_01_2400x1800?quality=90&io=width:1200,height:900,transform:fit",
+      "page": "https://www.bose.com/p/headphones/bose-quietcomfort-ultra-headphones/QCUH-HEADPHONEARN.html",
+      "author": "Bose Corporation",
+      "license": "Official product image",
+      "licenseUrl": ""
+    },
+    {
+      "title": "Bose official image 2",
+      "url": "https://assets.bosecreative.com/transform/d45f2620-e463-463e-ba39-4e3e857cba10/SF_QCUH_sandstone_gallery_3_816x612_x2?quality=100&io=width:1200,height:900,transform:fit",
+      "page": "https://www.bose.com/p/headphones/bose-quietcomfort-ultra-headphones/QCUH-HEADPHONEARN.html",
+      "author": "Bose Corporation",
+      "license": "Official product image",
+      "licenseUrl": ""
     }
   ],
   "AUD-005": [
     {
-      "title": "Bose SoundLink Flex Speaker.jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Bose_SoundLink_Flex_Speaker.jpg/960px-Bose_SoundLink_Flex_Speaker.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:Bose_SoundLink_Flex_Speaker.jpg",
-      "author": "TaurusEmerald",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "colour": "Black"
-    },
-    {
-      "title": "Bose SoundLink Flex Bluetooth Speaker (white).jpeg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Bose_SoundLink_Flex_Bluetooth%C2%AE_Speaker_%28white%29.jpeg/960px-Bose_SoundLink_Flex_Bluetooth%C2%AE_Speaker_%28white%29.jpeg",
-      "page": "https://commons.wikimedia.org/wiki/File:Bose_SoundLink_Flex_Bluetooth%C2%AE_Speaker_(white).jpeg",
-      "author": "Mateus2019",
-      "license": "CC BY 3.0 DE",
-      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/de/deed.en"
+      "title": "Bose official image 1",
+      "url": "https://assets.bosecreative.com/transform/fbd9138a-c2d3-4803-8c71-e32416b72378/SLFBS_StoneBlue_0195_RGB?io=width:1200,height:900,transform:fit",
+      "page": "https://www.bose.com/pressroom/soundlink-flex-bluetooth-speaker",
+      "author": "Bose Corporation",
+      "license": "Official product image",
+      "licenseUrl": ""
     }
   ],
   "WEA-001": [
     {
-      "title": "Apple Watch Series 10.jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Apple_Watch_Series_10.jpg/960px-Apple_Watch_Series_10.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:Apple_Watch_Series_10.jpg",
-      "author": "KK IN HK",
-      "license": "Public domain",
+      "title": "Apple official image 1",
+      "url": "https://www.apple.com/newsroom/images/2024/09/introducing-apple-watch-series-10/article/Apple-Watch-Series-10-hero-240909_big.jpg.large.jpg",
+      "page": "https://www.apple.com/ca/newsroom/2024/09/introducing-apple-watch-series-10/",
+      "author": "Apple Inc.",
+      "license": "Official product image",
       "licenseUrl": ""
     },
     {
-      "title": "Apple Watch 10.png",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Apple_Watch_10.png/960px-Apple_Watch_10.png",
-      "page": "https://commons.wikimedia.org/wiki/File:Apple_Watch_10.png",
-      "author": "KK IN HK",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      "title": "Apple official image 2",
+      "url": "https://www.apple.com/newsroom/images/2024/09/introducing-apple-watch-series-10/article/Apple-Watch-Series-10-profile-240909_big.jpg.large.jpg",
+      "page": "https://www.apple.com/ca/newsroom/2024/09/introducing-apple-watch-series-10/",
+      "author": "Apple Inc.",
+      "license": "Official product image",
+      "licenseUrl": ""
     }
   ],
   "WEA-002": [
     {
-      "title": "Galaxy Watch7.jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Galaxy_Watch7.jpg/960px-Galaxy_Watch7.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:Galaxy_Watch7.jpg",
-      "author": "Pierre-Félix Vautrin",
-      "license": "CC0",
-      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
-    },
-    {
-      "title": "SAMSUNG Galaxy Watch (7).jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/SAMSUNG_Galaxy_Watch_%287%29.jpg/960px-SAMSUNG_Galaxy_Watch_%287%29.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:SAMSUNG_Galaxy_Watch_(7).jpg",
-      "author": "Dinkun Chen",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      "title": "Samsung official image 1",
+      "url": "https://img.global.news.samsung.com/sg/wp-content/uploads/2024/07/008-family-galaxy-watch7-green-cream-silver-1024x683.jpg",
+      "page": "https://news.samsung.com/sg/samsung-galaxy-watch-ultra-and-galaxy-watch7-empowering-everyday-wellness-for-all",
+      "author": "Samsung Electronics",
+      "license": "Official product image",
+      "licenseUrl": ""
     }
   ],
   "WEA-003": [
     {
-      "title": "Google Pixel Watch - 1 (cropped).jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Google_Pixel_Watch_-_1_%28cropped%29.jpg/960px-Google_Pixel_Watch_-_1_%28cropped%29.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:Google_Pixel_Watch_-_1_(cropped).jpg",
-      "author": "KKPCW (Kyu3)",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "colour": "Polished Silver",
-      "note": "Earlier generation shown"
+      "title": "Google official image 1",
+      "url": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/Screen_Comparison.width-1600.format-webp.webp",
+      "page": "https://blog.google/products/pixel/google-pixel-watch-3/",
+      "author": "Google",
+      "license": "Official product image",
+      "licenseUrl": ""
     }
   ],
   "ACC-001": [
     {
-      "title": "Logitech MX Master 3S HS10.jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Logitech_MX_Master_3S_HS10.jpg/960px-Logitech_MX_Master_3S_HS10.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:Logitech_MX_Master_3S_HS10.jpg",
-      "author": "Hayden Schiff",
-      "license": "CC BY 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-      "colour": "Graphite"
+      "title": "Logitech official image 1",
+      "url": "https://resource.logitech.com/w_1000,h_1000,ar_1,c_fill,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/logitech/en/products/mice/mx-master-3s/2025-update/mx-master-3s-black-sustainability-gallery-4.png",
+      "page": "https://www.logitech.com/en-ca/shop/p/mx-master-3s.910-007500",
+      "author": "Logitech",
+      "license": "Official product image",
+      "licenseUrl": ""
     },
     {
-      "title": "Logitech MX Master 3S HS03.jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Logitech_MX_Master_3S_HS03.jpg/960px-Logitech_MX_Master_3S_HS03.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:Logitech_MX_Master_3S_HS03.jpg",
-      "author": "Hayden Schiff",
-      "license": "CC BY 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
-    },
-    {
-      "title": "Logitech MX Master 3S HS13.jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Logitech_MX_Master_3S_HS13.jpg/960px-Logitech_MX_Master_3S_HS13.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:Logitech_MX_Master_3S_HS13.jpg",
-      "author": "Hayden Schiff",
-      "license": "CC BY 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+      "title": "Logitech official image 2",
+      "url": "https://resource.logitech.com/w_1000,h_1000,ar_1,c_fill,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/logitech/en/products/mice/mx-master-3s/migration-assets-for-delorean-2025/gallery/person-using-mx-master-3s-on-glass-surface-black.jpg",
+      "page": "https://www.logitech.com/en-ca/shop/p/mx-master-3s.910-007500",
+      "author": "Logitech",
+      "license": "Official product image",
+      "licenseUrl": ""
     }
   ],
   "ACC-002": [
     {
-      "title": "Logitech MX Keys YR0073 Wireless Keyboard.jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Logitech_MX_Keys_YR0073_Wireless_Keyboard.jpg/960px-Logitech_MX_Keys_YR0073_Wireless_Keyboard.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:Logitech_MX_Keys_YR0073_Wireless_Keyboard.jpg",
-      "author": "TaurusEmerald",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "colour": "Graphite",
-      "note": "MX Keys shown"
+      "title": "Logitech official image 1",
+      "url": "https://resource.logitech.com/w_1088,h_932,ar_7:6,c_pad,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/logitech/en/products/keyboards/mx-keys-s/migration-assets-for-delorean-2025/gallery/mx-keys-s-top-view-black-us.png",
+      "page": "https://www.logitech.com/en-ca/shop/p/mx-keys-s.920-011406",
+      "author": "Logitech",
+      "license": "Official product image",
+      "licenseUrl": ""
+    },
+    {
+      "title": "Logitech official image 2",
+      "url": "https://resource.logitech.com/w_1088,h_932,ar_7:6,c_pad,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/logitech/en/products/keyboards/mx-keys-s/migration-assets-for-delorean-2025/gallery/mx-keys-s-fob-view-black-us.png",
+      "page": "https://www.logitech.com/en-ca/shop/p/mx-keys-s.920-011406",
+      "author": "Logitech",
+      "license": "Official product image",
+      "licenseUrl": ""
     }
   ],
   "ACC-003": [
     {
-      "title": "SAMSUNG EP-TA800 25W POWER ADAPER WHITE.jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/SAMSUNG_EP-TA800_25W_POWER_ADAPER_WHITE.jpg/960px-SAMSUNG_EP-TA800_25W_POWER_ADAPER_WHITE.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:SAMSUNG_EP-TA800_25W_POWER_ADAPER_WHITE.jpg",
-      "author": "Dinkun Chen",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "colour": "White"
+      "title": "Samsung official image 1",
+      "url": "https://images.samsung.com/is/image/samsung/p6pim/ca/ep-t2510xbegca/gallery/ca-25w-power-adapter-black-ep-t2510xbegca-ep-t2510xbegca-dynamic-black-546018638?$624_468_PNG$",
+      "page": "https://www.samsung.com/ca/mobile-accessories/25w-power-adapter-black-ep-t2510xbegca/",
+      "author": "Samsung Electronics",
+      "license": "Official product image",
+      "licenseUrl": ""
     },
     {
-      "title": "SAMSUNG EP-TA800 25W POWER ADAPER WHITE (5).jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/SAMSUNG_EP-TA800_25W_POWER_ADAPER_WHITE_%285%29.jpg/960px-SAMSUNG_EP-TA800_25W_POWER_ADAPER_WHITE_%285%29.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:SAMSUNG_EP-TA800_25W_POWER_ADAPER_WHITE_(5).jpg",
-      "author": "Dinkun Chen",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      "title": "Samsung official image 2",
+      "url": "https://images.samsung.com/is/image/samsung/p6pim/ca/ep-t2510xbegca/gallery/ca-25w-power-adapter-black-ep-t2510xbegca-ep-t2510xbegca-dynamic-black-546018640?$624_468_PNG$",
+      "page": "https://www.samsung.com/ca/mobile-accessories/25w-power-adapter-black-ep-t2510xbegca/",
+      "author": "Samsung Electronics",
+      "license": "Official product image",
+      "licenseUrl": ""
     }
   ],
   "ACC-004": [
     {
-      "title": "MagSafe and USB-C Cable Charger for iPhone.jpg",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/MagSafe_and_USB-C_Cable_Charger_for_iPhone.jpg/960px-MagSafe_and_USB-C_Cable_Charger_for_iPhone.jpg",
-      "page": "https://commons.wikimedia.org/wiki/File:MagSafe_and_USB-C_Cable_Charger_for_iPhone.jpg",
-      "author": "James Tamim",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "colour": "White"
+      "title": "Apple official image 1",
+      "url": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MGD74?wid=890&hei=890&fmt=jpeg&qlt=90",
+      "page": "https://www.apple.com/ca/search/MagSafe-Charger-1m?tab=accessories",
+      "author": "Apple Inc.",
+      "license": "Official product image",
+      "licenseUrl": ""
+    },
+    {
+      "title": "Apple official image 2",
+      "url": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MGD74_AV1?wid=890&hei=890&fmt=jpeg&qlt=90",
+      "page": "https://www.apple.com/ca/search/MagSafe-Charger-1m?tab=accessories",
+      "author": "Apple Inc.",
+      "license": "Official product image",
+      "licenseUrl": ""
+    },
+    {
+      "title": "Apple official image 3",
+      "url": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MGD74_AV2?wid=890&hei=890&fmt=jpeg&qlt=90",
+      "page": "https://www.apple.com/ca/search/MagSafe-Charger-1m?tab=accessories",
+      "author": "Apple Inc.",
+      "license": "Official product image",
+      "licenseUrl": ""
     }
   ]
 };

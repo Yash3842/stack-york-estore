@@ -350,7 +350,7 @@ describe('product options (colour, storage, size)', () => {
   test('items list their option groups and gallery photos', async () => {
     const item = phone();
     assert.ok(item.options.find((g) => g.name === 'Colour').values.every((v) => v.hex));
-    assert.ok(Array.isArray(item.images) && item.images.length >= 2);
+    assert.ok(Array.isArray(item.images) && item.images.length >= 1);
   });
 
   test('storage changes the price; each colour/storage is its own cart line; stock is shared', async () => {
