@@ -117,7 +117,11 @@ async function seed() {
  *  - switches products that still show sample pictures to the current sample
  *    photos (real photos where we have them). Images an admin uploaded are kept.
  */
+const syncReport = { ranAt: null, updated: 0, added: 0, errors: [] };
+
 async function syncCatalogExtras() {
+  syncReport.ranAt = new Date().toISOString();
+  syncReport.errors = [];
   const itemDAO = DAOFactory.get('item');
   const { items } = await itemDAO.search({ all: true });
   const bySku = Object.fromEntries(products.map((p) => [p.sku, p]));
@@ -130,6 +134,7 @@ async function syncCatalogExtras() {
   for (const item of items) {
     const sample = bySku[item.sku];
     if (!sample) continue;
+    try {
     const patch = {};
     const hasOptions = Array.isArray(item.options) && item.options.length;
     if (!hasOptions) {
@@ -166,17 +171,30 @@ async function syncCatalogExtras() {
       await itemDAO.update(item._id, patch);
       updated += 1;
     }
+    } catch (err) {
+      // One bad product must not stop the rest, or the server from starting.
+      syncReport.errors.push({ sku: item.sku, step: 'update', message: err.message });
+      console.error(`[seed] could not update ${item.sku}: ${err.message}`);
+    }
   }
   // Sample products added to products.js after the database was first seeded.
   const have = new Set(items.map((i) => i.sku));
   const logDAO = DAOFactory.get('inventoryLog');
+  let added = 0;
   for (const product of products) {
     if (have.has(product.sku)) continue;
-    const item = await itemDAO.create(product);
-    await logDAO.create({ itemId: item._id, itemName: item.name, change: item.quantity, quantityAfter: item.quantity, reason: 'created', by: 'catalog update' });
-    updated += 1;
+    try {
+      const item = await itemDAO.create(product);
+      await logDAO.create({ itemId: item._id, itemName: item.name, change: item.quantity, quantityAfter: item.quantity, reason: 'created', by: 'catalog update' });
+      added += 1;
+    } catch (err) {
+      syncReport.errors.push({ sku: product.sku, step: 'add', message: err.message });
+      console.error(`[seed] could not add ${product.sku}: ${err.message}`);
+    }
   }
-  return updated;
+  syncReport.updated = updated;
+  syncReport.added = added;
+  return updated + added;
 }
 
-module.exports = { seed, syncCatalogExtras, PEOPLE };
+module.exports = { seed, syncCatalogExtras, syncReport, PEOPLE };

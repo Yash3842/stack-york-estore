@@ -23,7 +23,8 @@ async function start() {
       console.log(`[seed] loaded ${summary.items} products, ${summary.users} users, ${summary.orders} orders`);
     }
   }
-  const synced = await syncCatalogExtras();
+  let synced = 0;
+  try { synced = await syncCatalogExtras(); } catch (err) { console.error('[seed] catalog update failed:', err.message); }
   if (synced) console.log(`[seed] updated options/photos on ${synced} product(s)`);
 
   const app = createApp();

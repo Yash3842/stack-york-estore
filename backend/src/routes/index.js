@@ -91,6 +91,7 @@ admin.get('/inventory/history', c.admin.inventoryHistory);
 admin.get('/users', c.admin.users);
 admin.get('/users/:id', c.admin.user);
 admin.put('/users/:id', c.admin.updateUser);
+admin.get('/system', (_req, res) => res.json({ status: 'ok', catalogSync: require('../../scripts/seedData').syncReport }));
 admin.post('/uploads', upload.single('image'), c.admin.upload);
 router.use('/admin', admin);
 
