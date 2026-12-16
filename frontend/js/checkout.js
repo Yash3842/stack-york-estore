@@ -17,6 +17,7 @@
         <section class="card">
           <div class="step"><span class="n">1</span><h2 style="margin:0">Sign in to check out</h2></div>
           <p class="muted">Your cart is saved - it moves to your account as soon as you sign in.</p>
+          <div id="google-wrap" hidden><div id="google-btn" class="google-btn"></div><div class="divider">or sign in with your email</div></div>
           <form id="login" novalidate>
             <label>Email<input name="email" type="email" required autocomplete="email"></label>
             <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
@@ -30,6 +31,13 @@
         <aside class="card summary" id="summary"></aside>
       </div>`;
     renderSummary();
+    window.UI.googleButton(qs('#google-wrap'), qs('#google-btn'), {
+      onSignedIn: (result) => {
+        toast(result.created ? 'Account created with Google - your cart is ready' : 'Signed in - your cart is ready');
+        init();
+      },
+      onError: (err) => { qs('#login-err').hidden = false; qs('#login-err').textContent = err.message; },
+    });
     qs('#login').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = e.submitter;

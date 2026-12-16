@@ -177,8 +177,42 @@
     else { button.textContent = button.dataset.label || button.textContent; button.disabled = false; }
   }
 
+  /**
+   * "Continue with Google" button, shown only when the server has a Google Client ID.
+   * Calls onSignedIn(result) after the API accepts the Google credential, onError(err) otherwise.
+   */
+  async function googleButton(wrap, target, { onSignedIn, onError, text = 'continue_with' }) {
+    let clientId;
+    try { clientId = (await window.Api.api.get('/config', { auth: false })).googleClientId; } catch { return; }
+    if (!clientId || !wrap || !target) return;
+    const render = () => {
+      window.google.accounts.id.initialize({
+        client_id: clientId,
+        callback: async ({ credential }) => {
+          try {
+            const result = await window.Api.api.post('/auth/google', { credential }, { auth: false });
+            await Session.start(result);
+            onSignedIn(result);
+          } catch (err) {
+            onError(err);
+          }
+        },
+      });
+      wrap.hidden = false;
+      window.google.accounts.id.renderButton(target, {
+        theme: 'outline', size: 'large', shape: 'pill', width: Math.min(target.clientWidth || 360, 400), text,
+      });
+    };
+    if (window.google?.accounts?.id) { render(); return; }
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.onload = render;
+    document.head.appendChild(script);
+  }
+
   window.UI = {
-    money, esc, qs, qsa, param, streetLine, date, dateTime, stars, stockBadge, toast, mountLayout, requireLogin,
+    money, esc, qs, qsa, param, streetLine, date, dateTime, stars, stockBadge, toast, mountLayout, requireLogin, googleButton,
     addressForm, cardForm, formData, showError, busy, TAX, PROVINCES,
   };
 
