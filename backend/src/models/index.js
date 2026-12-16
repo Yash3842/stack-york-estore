@@ -59,6 +59,14 @@ const ItemSchema = new Schema({
   price: { type: Number, required: true, min: 0 },
   quantity: { type: Number, required: true, min: 0 },
   imageUrl: String,
+  // Extra photos for the product page gallery (imageUrl is the main one).
+  images: [String],
+  // Choices such as Colour / Storage / Size - see utils/options.js.
+  options: [{
+    _id: false,
+    name: String,
+    values: [{ _id: false, label: String, hex: String, priceDelta: Number, imageUrl: String }],
+  }],
   specs: { type: Map, of: String },
   featured: { type: Boolean, default: false },
   salesCount: { type: Number, default: 0 },
@@ -68,7 +76,7 @@ ItemSchema.index({ name: 'text', description: 'text', brand: 'text', model: 'tex
 const CartSchema = new Schema({
   _id: idField,
   userId: { type: String, required: true, unique: true },
-  items: [{ _id: false, itemId: String, quantity: Number }],
+  items: [{ _id: false, itemId: String, quantity: Number, options: { type: Schema.Types.Mixed, default: {} } }],
 }, opts);
 
 const OrderLineSchema = new Schema({
@@ -78,6 +86,7 @@ const OrderLineSchema = new Schema({
   category: String,
   imageUrl: String,
   price: Number,
+  options: { type: Schema.Types.Mixed, default: {} },
   quantity: Number,
   lineTotal: Number,
 }, { _id: false });

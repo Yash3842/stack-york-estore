@@ -105,7 +105,10 @@ async function resetPassword(body = {}) {
 
 /** Order confirmation email - best effort, never blocks or fails a checkout. */
 async function sendOrderConfirmation(user, order) {
-  const lines = order.items.map((l) => `  ${l.quantity} x ${l.name} - $${l.lineTotal.toFixed(2)}`).join('\n');
+  const lines = order.items.map((l) => {
+    const extra = l.options && Object.keys(l.options).length ? ` (${Object.values(l.options).join(', ')})` : '';
+    return `  ${l.quantity} x ${l.name}${extra} - $${l.lineTotal.toFixed(2)}`;
+  }).join('\n');
   const text = `Hi ${user.firstName},\n\nThanks for your order ${order.orderNumber}.\n\n${lines}\n\nSubtotal $${order.subtotal.toFixed(2)}\nShipping $${order.shippingCost.toFixed(2)}\nTax $${order.tax.toFixed(2)}\nTotal $${order.total.toFixed(2)}\n\nShipping to: ${order.shippingAddress.fullName}, ${order.shippingAddress.street}${order.shippingAddress.unit ? ` ${order.shippingAddress.unit}` : ''}, ${order.shippingAddress.city} ${order.shippingAddress.province} ${order.shippingAddress.postalCode}\n\n- Stack@York`;
   try {
     await MailerFactory.get().send({ to: user.email, subject: `Order confirmed: ${order.orderNumber}`, text });

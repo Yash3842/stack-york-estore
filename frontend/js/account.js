@@ -17,7 +17,7 @@
             <div><strong>Order ${esc(o.orderNumber)}</strong><br><span class="muted small">${date(o.createdAt)} &middot; ${o.items.reduce((n, l) => n + l.quantity, 0)} item(s)</span></div>
             <div class="right"><strong>${money(o.total)}</strong><br><a class="small" href="order.html?id=${o._id}">View details</a></div>
           </div>
-          ${o.items.map((l) => `<div class="mini-line"><span>${l.quantity} &times; <a href="product.html?id=${l.itemId}">${esc(l.name)}</a></span><span>${money(l.lineTotal)}</span></div>`).join('')}
+          ${o.items.map((l) => `<div class="mini-line"><span>${l.quantity} &times; <a href="product.html?id=${l.itemId}">${esc(l.name)}</a>${l.options && Object.keys(l.options).length ? ` <span class="muted small">(${esc(Object.values(l.options).join(' · '))})</span>` : ''}</span><span>${money(l.lineTotal)}</span></div>`).join('')}
         </article>`).join('');
     } catch (err) {
       el.innerHTML = `<div class="alert alert-err">${esc(err.message)}</div>`;

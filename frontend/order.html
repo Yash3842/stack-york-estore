@@ -31,7 +31,7 @@
               <section class="card">
                 <div class="table-wrap" style="border:0">
                   <table class="data"><thead><tr><th>Product</th><th class="num">Price</th><th class="num">Qty</th><th class="num">Total</th></tr></thead><tbody>
-                  ${o.items.map((l) => `<tr><td><a href="product.html?id=${l.itemId}">${esc(l.name)}</a><br><span class="muted small">${esc(l.brand)}</span></td><td class="num">${money(l.price)}</td><td class="num">${l.quantity}</td><td class="num">${money(l.lineTotal)}</td></tr>`).join('')}
+                  ${o.items.map((l) => `<tr><td><a href="product.html?id=${l.itemId}">${esc(l.name)}</a><br><span class="muted small">${esc(l.brand)}${l.options && Object.keys(l.options).length ? ` &middot; ${esc(Object.values(l.options).join(' · '))}` : ''}</span></td><td class="num">${money(l.price)}</td><td class="num">${l.quantity}</td><td class="num">${money(l.lineTotal)}</td></tr>`).join('')}
                   </tbody></table>
                 </div>
                 <div class="grid2" style="margin-top:18px">

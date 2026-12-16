@@ -53,9 +53,9 @@ Each item has `quantity` (stock left), `inStock`, `lowStock` (3 or fewer left), 
 | Method | Path | Body | Returns |
 | --- | --- | --- | --- |
 | GET | `/` | - | `{ cart }` |
-| POST | `/items` | `{ itemId, quantity }` adds to existing quantity | `{ cart }` |
-| PUT | `/items/:itemId` | `{ quantity }` sets it (0 removes) | `{ cart }` |
-| DELETE | `/items/:itemId` | - | `{ cart }` |
+| POST | `/items` | `{ itemId, quantity, options? }` adds to existing quantity; `options` like `{ "Colour": "Black", "Storage": "256 GB" }` (missing ones use the first value) | `{ cart }` |
+| PUT | `/items/:key` | `{ quantity }` sets it (0 removes) | `{ cart }` |
+| DELETE | `/items/:key` | - | `{ cart }` |
 | DELETE | `/` | - | `{ cart }` emptied |
 | POST | `/merge` | `{ items: [{ itemId, quantity }] }` guest cart, sent after login | `{ cart, skipped }` |
 
@@ -65,6 +65,8 @@ Each item has `quantity` (stock left), `inStock`, `lowStock` (3 or fewer left), 
   "itemCount": 2, "subtotal": 659.98, "hasStockProblems": false }
 ```
 Adding more than the stock left returns **400** `Only N left in stock for <name>`.
+
+**Options.** Items can have `options: [{ name, values: [{ label, hex?, priceDelta?, imageUrl? }] }]` (colour, storage, size ...) and `images` (gallery). Each line has `key` (`<itemId>|Colour=Black|Storage=256 GB`, URL-encode it in the path; a plain item id also works), `options`, `unitPrice` (item price + the chosen values' `priceDelta`) and `imageUrl` (the chosen colour's photo). Every colour/storage combination is its own line; stock is shared by all options of a product. An unknown option or value is **400**. Orders keep each line's `options` and `price`.
 
 ## Ordering - `/api/orders` (🔐)
 
@@ -114,7 +116,7 @@ Returns `{ approved: true, authorizationId }` or **402** `{ approved: false, mes
 | GET | `/sales/:orderId` | - | `{ order }` |
 | POST | `/sales/:orderId/approve` | - | `{ order }` - approves a denied payment: re-reserves stock, marks it paid, removes the items from the customer's cart (409 if not a failed order) |
 | GET | `/items` | catalog filters + `lowStock=true` | `{ items, total }` |
-| POST | `/items` | `{ name, description, category, brand, model?, price, quantity, imageUrl?, specs?, featured?, sku? }` | **201** `{ item }` |
+| POST | `/items` | `{ name, description, category, brand, model?, price, quantity, imageUrl?, images?, options?, specs?, featured?, sku? }` | **201** `{ item }` |
 | PUT | `/items/:id` | any item fields incl. `quantity`, `price` | `{ item }` |
 | PATCH | `/items/:id/stock` | `{ change: 5 }` or `{ change: -2, note? }` | `{ item }` (cannot go below 0) |
 | GET | `/inventory/history` | `?itemId=&reason=sale\|restock\|adjustment\|created&page=` | `{ entries, total }` |

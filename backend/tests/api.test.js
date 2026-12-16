@@ -344,6 +344,93 @@ describe('cart', () => {
   });
 });
 
+describe('product options (colour, storage, size)', () => {
+  const phone = () => items.find((i) => i.options?.some((g) => g.name === 'Storage') && i.quantity >= 4);
+
+  test('items list their option groups and gallery photos', async () => {
+    const item = phone();
+    assert.ok(item.options.find((g) => g.name === 'Colour').values.every((v) => v.hex && v.imageUrl));
+    assert.ok(Array.isArray(item.images) && item.images.length >= 2);
+  });
+
+  test('storage changes the price; each colour/storage is its own cart line; stock is shared', async () => {
+    const { token } = await newCustomer();
+    const item = phone();
+    const colours = item.options.find((g) => g.name === 'Colour').values;
+    const storage = item.options.find((g) => g.name === 'Storage').values;
+    const bigger = storage[1];
+    let res = await api().post('/api/cart/items').set(auth(token)).send({ itemId: item._id, quantity: 1, options: { Colour: colours[1].label, Storage: bigger.label } });
+    assert.equal(res.status, 200, res.body.message);
+    let line = res.body.cart.items[0];
+    assert.equal(line.unitPrice, Math.round((item.price + bigger.priceDelta) * 100) / 100);
+    assert.equal(line.options.Colour, colours[1].label);
+    assert.equal(line.imageUrl, colours[1].imageUrl);
+    // Same product, default options -> a second line at the base price
+    res = await api().post('/api/cart/items').set(auth(token)).send({ itemId: item._id, quantity: 1 });
+    assert.equal(res.body.cart.items.length, 2);
+    assert.equal(res.body.cart.items[1].unitPrice, item.price);
+    // Change and remove one line by its key
+    line = res.body.cart.items[0];
+    res = await api().put(`/api/cart/items/${encodeURIComponent(line.key)}`).set(auth(token)).send({ quantity: 2 });
+    assert.equal(res.body.cart.itemCount, 3);
+    // Stock is shared across options
+    const tooMany = await api().post('/api/cart/items').set(auth(token)).send({ itemId: item._id, quantity: item.quantity - 2, options: { Colour: colours[0].label } });
+    assert.equal(tooMany.status, 400);
+    assert.match(tooMany.body.message, /left in stock/);
+    res = await api().delete(`/api/cart/items/${encodeURIComponent(line.key)}`).set(auth(token));
+    assert.equal(res.body.cart.items.length, 1);
+  });
+
+  test('unknown options are rejected', async () => {
+    const { token } = await newCustomer();
+    const item = phone();
+    let res = await api().post('/api/cart/items').set(auth(token)).send({ itemId: item._id, options: { Colour: 'Neon Plaid' } });
+    assert.equal(res.status, 400);
+    assert.match(res.body.message, /not an available colour/);
+    res = await api().post('/api/cart/items').set(auth(token)).send({ itemId: item._id, options: { Flavour: 'Mint' } });
+    assert.equal(res.status, 400);
+    res = await api().post('/api/cart/items').set(auth(token)).send({ itemId: item._id, options: 'red' });
+    assert.equal(res.status, 400);
+  });
+
+  test('the order keeps the chosen options and their price', async () => {
+    const { token } = await newCustomer();
+    const item = phone();
+    const storage = item.options.find((g) => g.name === 'Storage').values.at(-1);
+    await api().post('/api/cart/items').set(auth(token)).send({ itemId: item._id, quantity: 1, options: { Storage: storage.label } });
+    let res = await api().post('/api/orders/checkout').set(auth(token)).send({ shippingAddress: ADDRESS, card: CARD });
+    if (res.status === 402) res = await api().post('/api/orders/checkout').set(auth(token)).send({ shippingAddress: ADDRESS, card: CARD });
+    assert.equal(res.status, 201, res.body.message);
+    const ordered = res.body.order.items[0];
+    assert.equal(ordered.options.Storage, storage.label);
+    assert.equal(ordered.price, Math.round((item.price + storage.priceDelta) * 100) / 100);
+  });
+
+  test('guest cart lines with options merge in on login', async () => {
+    const { token } = await newCustomer();
+    const item = phone();
+    const colour = item.options.find((g) => g.name === 'Colour').values[2];
+    const res = await api().post('/api/cart/merge').set(auth(token)).send({ items: [{ itemId: item._id, quantity: 1, options: { Colour: colour.label } }, { itemId: item._id, quantity: 1, options: { Colour: 'Nope' } }] });
+    assert.equal(res.body.cart.items.length, 1);
+    assert.equal(res.body.cart.items[0].options.Colour, colour.label);
+    assert.equal(res.body.skipped.length, 1);
+  });
+
+  test('admin can set options and extra photos on a product', async () => {
+    const item = items.find((i) => i.category === 'Accessories');
+    let res = await api().put(`/api/admin/items/${item._id}`).set(auth(admin)).send({
+      options: [{ name: 'Colour', values: [{ label: 'Graphite', hex: '#333333' }, { label: 'Rose', hex: '#e5b5b5', priceDelta: 5 }] }],
+      images: ['/img/products/acc-001.svg', 'https://example.com/photo.jpg'],
+    });
+    assert.equal(res.status, 200, res.body.message);
+    assert.equal(res.body.item.options[0].values[1].priceDelta, 5);
+    res = await api().put(`/api/admin/items/${item._id}`).set(auth(admin)).send({ options: [{ name: 'Colour', values: [{ label: 'X', hex: 'red' }] }] });
+    assert.equal(res.status, 400);
+    res = await api().put(`/api/admin/items/${item._id}`).set(auth(admin)).send({ images: ['javascript:alert(1)'] });
+    assert.equal(res.status, 400);
+  });
+});
+
 describe('checkout and payment', () => {
   test('approved order reduces stock, empties cart, appears in history; every 3rd payment is denied', async () => {
     PaymentGatewayFactory.set(PaymentGatewayFactory.create('local'));

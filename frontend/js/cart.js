@@ -17,11 +17,12 @@
         <section class="card" aria-label="Items in your cart">
           ${cart.hasStockProblems ? '<div class="alert alert-warn">Some items have less stock than you asked for. Lower the quantity to continue.</div>' : ''}
           ${cart.items.map((l) => `
-            <div class="cart-line ${l.exceedsStock ? 'problem' : ''}" data-id="${l.item._id}">
-              <a href="product.html?id=${l.item._id}"><img src="${esc(l.item.imageUrl)}" alt="" width="96" height="72"></a>
+            <div class="cart-line ${l.exceedsStock ? 'problem' : ''}" data-key="${esc(l.key)}">
+              <a href="product.html?id=${l.item._id}"><img src="${esc(l.imageUrl || l.item.imageUrl)}" alt="" width="96" height="72"></a>
               <div class="meta">
                 <h3><a href="product.html?id=${l.item._id}">${esc(l.item.name)}</a></h3>
-                <span class="muted small">${money(l.item.price)} each &middot; ${l.item.quantity > 0 ? `${l.item.quantity} in stock` : 'Sold out'}</span>
+                ${l.optionText ? `<span class="options-line">${esc(l.optionText)}</span>` : ''}
+                <span class="muted small">${money(l.unitPrice ?? l.item.price)} each &middot; ${l.item.quantity > 0 ? `${l.item.quantity} in stock` : 'Sold out'}</span>
                 ${l.exceedsStock ? `<span class="badge badge-low">Only ${l.item.quantity} left - reduce quantity</span>` : ''}
                 <div class="controls">
                   <div class="qty" role="group" aria-label="Quantity for ${esc(l.item.name)}">
@@ -49,8 +50,8 @@
       </div>`;
   }
 
-  async function update(id, fn) {
-    const line = cart.items.find((l) => l.item._id === id);
+  async function update(key, fn) {
+    const line = cart.items.find((l) => l.key === key);
     try {
       cart = await fn(line);
       render();
@@ -70,23 +71,23 @@
     }
     const root = qs('#cart');
     root.addEventListener('click', (e) => {
-      const lineEl = e.target.closest('[data-id]');
+      const lineEl = e.target.closest('[data-key]');
       if (e.target.closest('#checkout')) { location.href = 'checkout.html'; return; }
       if (!lineEl) return;
-      const id = lineEl.dataset.id;
+      const key = lineEl.dataset.key;
       if (e.target.closest('[data-remove]')) {
-        update(id, (l) => Cart.remove(l.item)).then(() => toast('Item removed'));
+        update(key, (l) => Cart.remove(l)).then(() => toast('Item removed'));
         return;
       }
       const step = e.target.closest('[data-step]');
-      if (step) update(id, (l) => Cart.setQuantity(l.item, Math.max(0, l.quantity + Number(step.dataset.step))));
+      if (step) update(key, (l) => Cart.setQuantity(l, Math.max(0, l.quantity + Number(step.dataset.step))));
     });
     root.addEventListener('change', (e) => {
       if (!e.target.matches('[data-qty]')) return;
-      const id = e.target.closest('[data-id]').dataset.id;
+      const key = e.target.closest('[data-key]').dataset.key;
       const n = Math.floor(Number(e.target.value));
       if (!Number.isInteger(n) || n < 0) { toast('Quantity must be a whole number', 'err'); render(); return; }
-      update(id, (l) => Cart.setQuantity(l.item, n));
+      update(key, (l) => Cart.setQuantity(l, n));
     });
   });
 }());

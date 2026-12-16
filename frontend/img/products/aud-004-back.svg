@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="QuietComfort Ultra Headphones">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2ede5"/><stop offset="1" stop-color="#e1d6c5"/></linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/><stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3550"/><stop offset="1" stop-color="#0f1320"/></linearGradient>
+    <pattern id="grille" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#202020"/><circle cx="4" cy="4" r="1.6" fill="#151516"/></pattern>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <circle cx="335" cy="55" r="95" fill="#ffffff" opacity="0.3"/>
+  <ellipse cx="200" cy="256" rx="80" ry="9" fill="#000" opacity="0.10"/>
+      <path d="M200 64 a70 70 0 0 1 0 0" fill="none"/>
+      <rect x="182" y="40" width="36" height="60" rx="18" fill="#222222"/>
+      <ellipse cx="200" cy="170" rx="74" ry="82" fill="#242425"/>
+      <ellipse cx="200" cy="170" rx="66" ry="74" fill="#2a2a2b"/>
+      <ellipse cx="200" cy="170" rx="66" ry="74" fill="url(#shine)"/>
+      <circle cx="240" cy="210" r="5" fill="#1b1b1c"/>
+  <text x="18" y="284" font-family="DM Mono, Menlo, monospace" font-size="13" font-weight="500" fill="#2f2e2a" opacity="0.7">Bose</text>
+</svg>

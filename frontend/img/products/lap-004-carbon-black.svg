@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Inspiron 15">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0eee9"/><stop offset="1" stop-color="#dcd8cd"/></linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/><stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3550"/><stop offset="1" stop-color="#0f1320"/></linearGradient>
+    <pattern id="grille" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#222324"/><circle cx="4" cy="4" r="1.6" fill="#171718"/></pattern>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <circle cx="335" cy="55" r="95" fill="#ffffff" opacity="0.3"/>
+  <ellipse cx="200" cy="250" rx="150" ry="9" fill="#000" opacity="0.10"/>
+      <rect x="92" y="52" width="216" height="146" rx="10" fill="#242526"/>
+      
+  <rect x="100" y="60" width="200" height="130" rx="4" fill="#10131a"/>
+  <rect x="100" y="60" width="200" height="130" rx="4" fill="url(#wall)" opacity="0.9"/>
+  <circle cx="160" cy="105.5" r="45.5" fill="#4d4d4f" opacity="0.35"/>
+  <rect x="100" y="60" width="200" height="130" rx="4" fill="url(#shine)"/>
+      <path d="M62 204 h276 l-16 26 h-244 z" fill="#2d2e30"/>
+      <path d="M62 204 h276 l-3 5 h-270 z" fill="#626264"/>
+      <rect x="176" y="212" width="48" height="6" rx="3" fill="#252627"/>
+  <text x="18" y="284" font-family="DM Mono, Menlo, monospace" font-size="13" font-weight="500" fill="#2f2e2a" opacity="0.7">Dell</text>
+</svg>

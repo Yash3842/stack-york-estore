@@ -97,7 +97,60 @@ function itemFields(body, { partial = false } = {}) {
       .map(([k, val]) => [String(k).replace(/[.$]/g, ' ').trim().slice(0, 40), String(val).slice(0, 120)])
       .filter(([k]) => k));
   }
+  if (body.images !== undefined) out.images = imageList(body.images);
+  if (body.options !== undefined) out.options = optionGroups(body.options);
   return out;
+}
+
+const IMAGE_RE = /^(\/[\w./-]+|https:\/\/[^\s"'<>]+)$/;
+
+function imageList(list) {
+  if (!Array.isArray(list)) throw AppError.badRequest('images must be a list of image URLs');
+  if (list.length > 12) throw AppError.badRequest('At most 12 images per product');
+  return list.map((u, i) => {
+    const url = v.str(u, `Image ${i + 1}`, { max: 500 });
+    if (!IMAGE_RE.test(url)) throw AppError.badRequest(`Image ${i + 1} must be an uploaded image or an https:// link`);
+    return url;
+  });
+}
+
+/** [{ name: 'Colour', values: [{ label, hex?, priceDelta?, imageUrl? }] }] - see utils/options.js. */
+function optionGroups(groups) {
+  if (!Array.isArray(groups)) throw AppError.badRequest('options must be a list of option groups');
+  if (groups.length > 4) throw AppError.badRequest('At most 4 option groups (e.g. Colour, Storage)');
+  const names = new Set();
+  return groups.map((g, gi) => {
+    if (!v.isPlainObject(g)) throw AppError.badRequest(`Option group ${gi + 1} must be an object`);
+    const name = v.str(g.name, `Option group ${gi + 1}: name`, { max: 30 }).replace(/[|=.$]/g, ' ').trim();
+    if (names.has(name)) throw AppError.badRequest(`Option "${name}" is listed twice`);
+    names.add(name);
+    if (!Array.isArray(g.values) || !g.values.length) throw AppError.badRequest(`Option "${name}" needs at least one value`);
+    if (g.values.length > 12) throw AppError.badRequest(`Option "${name}" can have at most 12 values`);
+    const labels = new Set();
+    const values = g.values.map((val, vi) => {
+      const raw = v.isPlainObject(val) ? val : { label: val };
+      const label = v.str(raw.label, `${name} value ${vi + 1}`, { max: 40 }).replace(/[|=]/g, ' ').trim();
+      if (labels.has(label)) throw AppError.badRequest(`${name} "${label}" is listed twice`);
+      labels.add(label);
+      const out = { label };
+      if (raw.hex) {
+        if (!/^#[0-9a-f]{6}$/i.test(String(raw.hex))) throw AppError.badRequest(`${name} "${label}": colour must look like #1d1d1f`);
+        out.hex = String(raw.hex).toLowerCase();
+      }
+      if (raw.priceDelta !== undefined && raw.priceDelta !== '' && raw.priceDelta !== null) {
+        const d = Number(raw.priceDelta);
+        if (!Number.isFinite(d) || d < 0 || d > 10000) throw AppError.badRequest(`${name} "${label}": extra price must be between 0 and 10000`);
+        if (d) out.priceDelta = Math.round(d * 100) / 100;
+      }
+      if (raw.imageUrl) {
+        const url = String(raw.imageUrl);
+        if (!IMAGE_RE.test(url)) throw AppError.badRequest(`${name} "${label}": image must be an uploaded image or an https:// link`);
+        out.imageUrl = url;
+      }
+      return out;
+    });
+    return { name, values };
+  });
 }
 
 async function listItems(query) {

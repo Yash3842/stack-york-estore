@@ -55,15 +55,18 @@
       <a class="skip" href="#main">Skip to content</a>
       <div class="bar">
         <a class="brand" href="index.html" aria-label="Stack@York home">
-          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <img class="brand-logo" src="img/logo-mark.svg" alt="" width="34" height="34">
           <span>Stack<b>@</b>York</span>
         </a>
         <form class="search" action="index.html" role="search">
-          <input type="search" name="q" placeholder="Search phones, laptops, brands..." aria-label="Search products" value="${esc(param('q') || '')}">
+          <input type="search" name="q" placeholder="Search phones, laptops, brands..." aria-label="Search products" value="${esc(param('q') || '')}" autocomplete="off" aria-autocomplete="list" aria-controls="suggest" aria-expanded="false">
           <button type="submit" aria-label="Search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
         </form>
         <nav class="nav" aria-label="Main">
-          ${link('index.html', 'Shop')}
+          <div class="shop-menu">
+            <button type="button" class="linklike shop-toggle ${page === 'index.html' ? 'active' : ''}" aria-expanded="false" aria-controls="shop-panel">Shop <span aria-hidden="true">&#9662;</span></button>
+            <div class="shop-panel card" id="shop-panel" hidden></div>
+          </div>
           ${user ? link('account.html', `Hi, ${esc(user.firstName)}`) : link('login.html', 'Sign in')}
           ${user?.role === 'admin' ? link('admin.html', 'Admin') : ''}
           ${user ? '<button type="button" class="linklike" data-logout>Sign out</button>' : link('register.html', 'Register')}
@@ -96,10 +99,105 @@
       setTimeout(() => { location.href = 'index.html'; }, 400);
     });
     Cart.refreshCount();
+    bindHeader(h);
     window.addEventListener('session-expired', () => {
       h.innerHTML = header();
       Cart.refreshCount();
+      bindHeader(h);
     });
+  }
+
+  /** Searches people often make - shown when the search box is clicked. */
+  const POPULAR_SEARCHES = [
+    { label: 'iPhone 16', href: 'index.html?q=iPhone#shop' },
+    { label: 'MacBook Air', href: 'index.html?q=MacBook%20Air#shop' },
+    { label: 'Galaxy phones', href: 'index.html?q=Galaxy&category=Phones#shop' },
+    { label: 'Noise-cancelling headphones', href: 'index.html?q=noise#shop' },
+    { label: 'Laptops under $1,000', href: 'index.html?category=Laptops&maxPrice=1000#shop' },
+    { label: 'Smartwatches', href: 'index.html?category=Wearables#shop' },
+    { label: 'Gifts under $200', href: 'index.html?maxPrice=200&inStock=true#shop' },
+  ];
+
+  /** Search suggestions (popular searches, then live product matches) and the Shop menu. */
+  function bindHeader(h) {
+    const form = h.querySelector('.search');
+    const input = form.querySelector('input');
+    const box = document.createElement('div');
+    box.className = 'suggest card';
+    box.id = 'suggest';
+    box.hidden = true;
+    form.appendChild(box);
+    let timer;
+    let seq = 0;
+    const show = (html) => { box.innerHTML = html; box.hidden = false; input.setAttribute('aria-expanded', 'true'); };
+    const hide = () => { box.hidden = true; input.setAttribute('aria-expanded', 'false'); };
+    const popular = () => show(`<div class="suggest-title">Popular searches</div>
+      <div class="suggest-chips">${POPULAR_SEARCHES.map((p) => `<a class="chip" href="${p.href}">${esc(p.label)}</a>`).join('')}</div>`);
+    async function live(q) {
+      const mine = ++seq;
+      try {
+        const { items } = await window.Api.api.get(`/items?q=${encodeURIComponent(q)}&limit=5&sort=popular`, { auth: false });
+        if (mine !== seq || input.value.trim() !== q) return;
+        show(items.length
+          ? `<div class="suggest-title">Products</div>${items.map((i) => `<a class="suggest-item" href="product.html?id=${i._id}"><img src="${esc(i.imageUrl)}" alt="" width="48" height="36"><span><strong>${esc(i.name)}</strong><br><span class="muted small">${esc(i.brand)} &middot; ${money(i.price)}</span></span></a>`).join('')}
+             <a class="suggest-all" href="index.html?q=${encodeURIComponent(q)}#shop">See all results for "${esc(q)}" &rarr;</a>`
+          : `<div class="suggest-title">No products match "${esc(q)}"</div><div class="suggest-chips">${POPULAR_SEARCHES.slice(0, 5).map((p) => `<a class="chip" href="${p.href}">${esc(p.label)}</a>`).join('')}</div>`);
+      } catch { hide(); }
+    }
+    const update = () => {
+      clearTimeout(timer);
+      const q = input.value.trim();
+      if (q.length < 2) { seq += 1; popular(); return; }
+      timer = setTimeout(() => live(q), 200);
+    };
+    input.addEventListener('focus', update);
+    input.addEventListener('input', update);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { hide(); return; }
+      if (e.key === 'ArrowDown' && !box.hidden) { e.preventDefault(); box.querySelector('a')?.focus(); }
+    });
+    box.addEventListener('keydown', (e) => {
+      const links = [...box.querySelectorAll('a')];
+      const i = links.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); links[Math.min(i + 1, links.length - 1)]?.focus(); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); if (i <= 0) input.focus(); else links[i - 1].focus(); }
+      if (e.key === 'Escape') { hide(); input.focus(); }
+    });
+    form.addEventListener('submit', (e) => { if (!input.value.trim()) { e.preventDefault(); input.focus(); } });
+
+    // Shop menu: categories and brands
+    const toggle = h.querySelector('.shop-toggle');
+    const panel = h.querySelector('#shop-panel');
+    let loaded = false;
+    async function fill() {
+      if (loaded) return;
+      loaded = true;
+      try {
+        const [{ categories }, { brands }] = await Promise.all([
+          window.Api.api.get('/items/categories', { auth: false }),
+          window.Api.api.get('/items/brands', { auth: false }),
+        ]);
+        panel.innerHTML = `
+          <div><div class="suggest-title">Categories</div>
+            <a href="index.html#shop">All products</a>
+            ${categories.map((c) => `<a href="index.html?category=${encodeURIComponent(c.name)}#shop">${esc(c.name)} <span class="muted small">${c.count}</span></a>`).join('')}</div>
+          <div><div class="suggest-title">Brands</div>
+            ${brands.map((b) => `<a href="index.html?brand=${encodeURIComponent(b)}#shop">${esc(b)}</a>`).join('')}</div>
+          <div><div class="suggest-title">Browse</div>
+            <a href="index.html?sort=popular#shop">Best sellers</a>
+            <a href="index.html?featured=true#shop">Hot right now</a>
+            <a href="index.html?sort=newest#shop">New arrivals</a>
+            <a href="index.html?inStock=true#shop">In stock</a></div>`;
+      } catch { panel.innerHTML = '<a href="index.html#shop">All products</a>'; }
+    }
+    const setOpen = (open) => { panel.hidden = !open; toggle.setAttribute('aria-expanded', String(open)); if (open) fill(); };
+    toggle.addEventListener('click', () => setOpen(panel.hidden));
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.shop-menu')) setOpen(false);
+      if (!e.target.closest('.search')) hide();
+    });
+    input.addEventListener('focus', () => setOpen(false));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
   }
 
   /** Redirects to login if the visitor is not signed in. */

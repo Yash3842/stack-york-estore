@@ -17,6 +17,7 @@ const v = require('../utils/validators');
 const { taxRateFor, round2 } = require('../utils/tax');
 const { orderNumber } = require('../utils/ids');
 const { hydrate } = require('./cartService');
+const opt = require('../utils/options');
 const { PaymentGatewayFactory } = require('./payment/PaymentGatewayFactory');
 const { InventorySubject } = require('../events/InventorySubject');
 
@@ -111,7 +112,7 @@ async function checkout(userId, body = {}) {
 
   const orderLines = cart.items.map((l) => ({
     itemId: l.item._id, name: l.item.name, brand: l.item.brand, category: l.item.category,
-    imageUrl: l.item.imageUrl, price: l.item.price, quantity: l.quantity, lineTotal: l.lineTotal,
+    imageUrl: l.imageUrl || l.item.imageUrl, price: l.unitPrice, options: l.options || {}, quantity: l.quantity, lineTotal: l.lineTotal,
   }));
   const base = {
     userId,
@@ -184,9 +185,10 @@ async function approveFailedPayment(orderId, admin) {
     await InventorySubject.notify({ item: r.updated, change: -r.quantity, reason: 'sale', by: admin.email, note: `${order.orderNumber} (payment approved by admin)` });
   }
   const cart = await carts().findByUser(order.userId);
+  const keyOf = (id, o) => opt.lineKey(id, o || {});
   const left = cart.items
     .map((c) => {
-      const line = order.items.find((l) => l.itemId === c.itemId);
+      const line = order.items.find((l) => keyOf(l.itemId, l.options) === keyOf(c.itemId, c.options));
       return line ? { ...c, quantity: c.quantity - line.quantity } : c;
     })
     .filter((c) => c.quantity > 0);

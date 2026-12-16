@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="ThinkPad X1 Carbon Gen 13">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4eee7"/><stop offset="1" stop-color="#e5d7c8"/></linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/><stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3550"/><stop offset="1" stop-color="#0f1320"/></linearGradient>
+    <pattern id="grille" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#1a1a1c"/><circle cx="4" cy="4" r="1.6" fill="#121213"/></pattern>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <circle cx="335" cy="55" r="95" fill="#ffffff" opacity="0.3"/>
+  <ellipse cx="200" cy="252" rx="150" ry="9" fill="#000" opacity="0.10"/>
+      <path d="M80 220 L110 70 h180 l30 150 z" fill="#1e1e1f"/>
+      <path d="M86 216 L114 76 h172 l28 140 z" fill="#232325"/>
+      <path d="M86 216 L114 76 h172 l28 140 z" fill="url(#shine)"/>
+      <circle cx="200" cy="146" r="12" fill="#202021"/>
+      <rect x="78" y="220" width="244" height="10" rx="4" fill="#19191a"/>
+  <text x="18" y="284" font-family="DM Mono, Menlo, monospace" font-size="13" font-weight="500" fill="#2f2e2a" opacity="0.7">Lenovo</text>
+</svg>

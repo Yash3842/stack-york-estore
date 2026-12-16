@@ -120,7 +120,7 @@
     const tax = prov ? Math.round((cart.subtotal + shipping) * TAX[prov] * 100) / 100 : null;
     el.innerHTML = `
       <h2>Order summary</h2>
-      ${cart.items.map((l) => `<div class="mini-line"><span>${l.quantity} &times; ${esc(l.item.name)}</span><span>${money(l.lineTotal)}</span></div>`).join('')}
+      ${cart.items.map((l) => `<div class="mini-line"><span>${l.quantity} &times; ${esc(l.item.name)}${l.options && Object.keys(l.options).length ? ` <span class="muted small">(${esc(Object.values(l.options).join(' · '))})</span>` : ''}</span><span>${money(l.lineTotal)}</span></div>`).join('')}
       <div class="line" style="border-top:1px solid var(--line);margin-top:8px;padding-top:10px"><span>Subtotal</span><span>${money(cart.subtotal)}</span></div>
       <div class="line"><span>Shipping</span><span>${shipping ? money(shipping) : 'Free'}</span></div>
       <div class="line"><span>Tax${prov ? ` (${prov})` : ''}</span><span>${tax === null ? '-' : money(tax)}</span></div>

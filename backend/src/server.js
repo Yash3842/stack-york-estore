@@ -3,7 +3,7 @@ const config = require('./config');
 const Database = require('./config/db');
 const DAOFactory = require('./dao/DAOFactory');
 const { createApp } = require('./app');
-const { seed } = require('../scripts/seedData');
+const { seed, syncCatalogExtras } = require('../scripts/seedData');
 
 async function start() {
   if (DAOFactory.store === 'mongo') {
@@ -23,6 +23,8 @@ async function start() {
       console.log(`[seed] loaded ${summary.items} products, ${summary.users} users, ${summary.orders} orders`);
     }
   }
+  const synced = await syncCatalogExtras();
+  if (synced) console.log(`[seed] added options and photos to ${synced} product(s)`);
 
   const app = createApp();
   // Express 5 passes listen errors to this callback (e.g. the port is taken -

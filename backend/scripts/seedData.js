@@ -109,4 +109,27 @@ async function seed() {
   return { users: users.length, items: items.length, orders, reviews: reviews.length };
 }
 
-module.exports = { seed, PEOPLE };
+/**
+ * Brings existing sample products up to date with products.js: adds options
+ * (colour, storage ...) and gallery photos to products that do not have them yet.
+ * Products an admin has already given options to are left alone.
+ */
+async function syncCatalogExtras() {
+  const itemDAO = DAOFactory.get('item');
+  const { items } = await itemDAO.search({ all: true });
+  const bySku = Object.fromEntries(products.map((p) => [p.sku, p]));
+  let updated = 0;
+  for (const item of items) {
+    const sample = bySku[item.sku];
+    if (!sample || (Array.isArray(item.options) && item.options.length)) continue;
+    const patch = { options: sample.options, images: sample.images };
+    // Keep an image the admin uploaded; otherwise use the new illustration.
+    if (!item.imageUrl || item.imageUrl.startsWith('/img/products/')) patch.imageUrl = sample.imageUrl;
+    if (item.specs && sample.specs) patch.specs = sample.specs;
+    await itemDAO.update(item._id, patch);
+    updated += 1;
+  }
+  return updated;
+}
+
+module.exports = { seed, syncCatalogExtras, PEOPLE };

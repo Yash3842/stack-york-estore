@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="MX Master 3S">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef1e8"/><stop offset="1" stop-color="#d6ddc8"/></linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/><stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3550"/><stop offset="1" stop-color="#0f1320"/></linearGradient>
+    <pattern id="grille" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#2c2d2f"/><circle cx="4" cy="4" r="1.6" fill="#1e1e20"/></pattern>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <circle cx="335" cy="55" r="95" fill="#ffffff" opacity="0.3"/>
+  <ellipse cx="200" cy="252" rx="110" ry="9" fill="#000" opacity="0.10"/>
+      <path d="M92 210 c0 -70 50 -120 120 -120 c50 0 96 34 96 90 c0 26 -14 40 -40 40 h-150 c-18 0 -26 -4 -26 -10 z" fill="#3b3c3f"/>
+      <rect x="250" y="120" width="30" height="10" rx="5" fill="#292a2c"/>
+  <text x="18" y="284" font-family="DM Mono, Menlo, monospace" font-size="13" font-weight="500" fill="#2f2e2a" opacity="0.7">Logitech</text>
+</svg>

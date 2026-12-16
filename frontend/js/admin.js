@@ -74,7 +74,7 @@
       el.innerHTML = `
         <p class="muted small">${data.total} order${data.total === 1 ? '' : 's'} &middot; click a row for details</p>
         <div class="table-wrap"><table class="data"><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Items</th><th>Status</th><th class="num">Total</th></tr></thead><tbody>
-        ${data.orders.map((o) => `<tr class="clickable" data-order="${o._id}" tabindex="0"><td>${esc(o.orderNumber)}</td><td>${date(o.createdAt)}</td><td>${esc(o.customer?.name)}<br><span class="muted small">${esc(o.customer?.email)}</span></td><td>${o.items.map((l) => `${l.quantity} &times; ${esc(l.name)}`).join('<br>')}</td><td>${statusBadge(o.status)}</td><td class="num">${money(o.total)}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">No orders match these filters</td></tr>'}
+        ${data.orders.map((o) => `<tr class="clickable" data-order="${o._id}" tabindex="0"><td>${esc(o.orderNumber)}</td><td>${date(o.createdAt)}</td><td>${esc(o.customer?.name)}<br><span class="muted small">${esc(o.customer?.email)}</span></td><td>${o.items.map((l) => `${l.quantity} &times; ${esc(l.name)}${l.options && Object.keys(l.options).length ? ` <span class="muted small">(${esc(Object.values(l.options).join(' · '))})</span>` : ''}`).join('<br>')}</td><td>${statusBadge(o.status)}</td><td class="num">${money(o.total)}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">No orders match these filters</td></tr>'}
         </tbody></table></div>
         ${data.pages > 1 ? `<nav class="pager">${Array.from({ length: data.pages }, (_, i) => `<button class="btn btn-sm ${i + 1 === data.page ? '' : 'btn-ghost'}" data-sales-page="${i + 1}">${i + 1}</button>`).join('')}</nav>` : ''}`;
     } catch (err) {
@@ -88,7 +88,7 @@
       <p>${statusBadge(o.status)} &middot; ${dateTime(o.createdAt)}</p>
       <p><strong>Customer:</strong> ${esc(o.customer?.name)} (${esc(o.customer?.email)})</p>
       <table class="data"><thead><tr><th>Product</th><th class="num">Price</th><th class="num">Qty</th><th class="num">Total</th></tr></thead><tbody>
-      ${o.items.map((l) => `<tr><td>${esc(l.name)}<br><span class="muted small">${esc(l.brand)} &middot; ${esc(l.category)}</span></td><td class="num">${money(l.price)}</td><td class="num">${l.quantity}</td><td class="num">${money(l.lineTotal)}</td></tr>`).join('')}
+      ${o.items.map((l) => `<tr><td>${esc(l.name)}<br><span class="muted small">${esc(l.brand)} &middot; ${esc(l.category)}${l.options && Object.keys(l.options).length ? ` &middot; ${esc(Object.values(l.options).join(' · '))}` : ''}</span></td><td class="num">${money(l.price)}</td><td class="num">${l.quantity}</td><td class="num">${money(l.lineTotal)}</td></tr>`).join('')}
       </tbody></table>
       <div style="margin-top:12px" class="right">Subtotal ${money(o.subtotal)} &middot; Shipping ${money(o.shippingCost)} &middot; Tax ${money(o.tax)} &middot; <strong>Total ${money(o.total)}</strong></div>
       <p><strong>Ship to:</strong> ${addr(o.shippingAddress)}</p>
@@ -162,17 +162,75 @@
         </div>
         <label>Description<textarea name="description" required maxlength="2000">${esc(i.description || '')}</textarea></label>
         <label>Specs <span class="muted">(one per line, "Name: value")</span><textarea name="specsText" style="min-height:70px">${esc(specs)}</textarea></label>
-        <label>Image<input type="file" id="img-file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+        <label>Options <span class="muted">(one per line - "Colour: Black #222222, Silver #d9d6cf" or "Storage: 128 GB, 256 GB +150"; +N adds to the price)</span><textarea name="optionsText" style="min-height:70px" placeholder="Colour: Black #2a2a2b, White #f1f1ee&#10;Storage: 128 GB, 256 GB +150">${esc(optionsToText(i.options))}</textarea></label>
+        <label>Main image<input type="file" id="img-file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
         <input type="hidden" name="imageUrl" value="${esc(i.imageUrl || '')}">
         ${i.imageUrl ? `<img src="${esc(i.imageUrl)}" alt="" style="width:160px;border-radius:8px;margin:-4px 0 12px" id="img-preview">` : '<img alt="" style="width:160px;border-radius:8px;margin:-4px 0 12px" id="img-preview" hidden>'}
+        <label>More photos <span class="muted">(gallery on the product page)</span><input type="file" id="gallery-file" accept="image/png,image/jpeg,image/webp,image/gif" multiple></label>
+        <div class="thumbs" id="gallery-list" style="margin:-4px 0 12px"></div>
         <div id="item-err" class="alert alert-err" hidden></div>
         <button class="btn btn-accent" type="submit">${i._id ? 'Save changes' : 'Add product'}</button>
       </form>`;
   }
 
+  /** Options <-> the text box format ("Colour: Black #222222, Silver" / "Storage: 128 GB, 256 GB +150"). */
+  function optionsToText(groups = []) {
+    return (groups || []).map((g) => `${g.name}: ${g.values.map((v) => [v.label, v.hex, v.priceDelta ? `+${v.priceDelta}` : ''].filter(Boolean).join(' ')).join(', ')}`).join('\n');
+  }
+
+  function textToOptions(text, old = []) {
+    const groups = [];
+    for (const raw of String(text || '').split('\n')) {
+      const line = raw.trim();
+      if (!line) continue;
+      const at = line.indexOf(':');
+      if (at < 1) throw new Error(`Options: "${line}" needs a name, e.g. "Colour: Black, White"`);
+      const name = line.slice(0, at).trim();
+      const before = (old || []).find((g) => g.name === name);
+      const values = line.slice(at + 1).split(',').map((part) => {
+        let label = part.trim();
+        const value = {};
+        const hex = label.match(/#[0-9a-f]{6}\b/i);
+        if (hex) { value.hex = hex[0]; label = label.replace(hex[0], ''); }
+        const plus = label.match(/\+\s*\$?(\d+(?:\.\d+)?)/);
+        if (plus) { value.priceDelta = Number(plus[1]); label = label.replace(plus[0], ''); }
+        value.label = label.replace(/\s+/g, ' ').trim();
+        const prev = before?.values.find((v) => v.label === value.label);
+        if (prev?.imageUrl) value.imageUrl = prev.imageUrl; // keep the colour's photo
+        return value;
+      }).filter((v) => v.label);
+      groups.push({ name, values });
+    }
+    return groups;
+  }
+
   function openItemForm(item) {
     const body = dialog(item ? `Edit ${item.name}` : 'Add a product', itemForm(item || {}));
     const form = qs('#item-form', body);
+    let gallery = [...(item?.images || [])];
+    const drawGallery = () => {
+      qs('#gallery-list', body).innerHTML = gallery.map((u, n) => `
+        <span style="position:relative"><img src="${esc(u)}" alt="" style="width:76px;aspect-ratio:4/3;object-fit:cover;border-radius:8px">
+        <button type="button" class="linklike" data-drop="${n}" aria-label="Remove photo ${n + 1}" style="position:absolute;top:-6px;right:-6px;background:#fff;border-radius:50%;width:22px;height:22px;box-shadow:var(--shadow)">&times;</button></span>`).join('')
+        || '<span class="muted small">No extra photos</span>';
+    };
+    drawGallery();
+    qs('#gallery-list', body).addEventListener('click', (e) => {
+      const b = e.target.closest('[data-drop]');
+      if (b) { gallery.splice(Number(b.dataset.drop), 1); drawGallery(); }
+    });
+    qs('#gallery-file', body).addEventListener('change', async (e) => {
+      for (const file of [...e.target.files].slice(0, 12 - gallery.length)) {
+        const fd = new FormData();
+        fd.append('image', file);
+        try {
+          const { imageUrl } = await api.upload('/admin/uploads', fd);
+          gallery.push(imageUrl);
+          drawGallery();
+        } catch (err) { showError(qs('#item-err', body), err); }
+      }
+      e.target.value = '';
+    });
     qs('#img-file', body).addEventListener('change', async (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -195,7 +253,10 @@
         const at = line.indexOf(':');
         if (at > 0) specs[line.slice(0, at).trim()] = line.slice(at + 1).trim();
       });
+      let options;
+      try { options = textToOptions(d.optionsText, item?.options); } catch (err) { showError(qs('#item-err', body), err); return; }
       const payload = {
+        options, images: gallery,
         name: d.name, category: d.category, brand: d.brand, model: d.model, description: d.description,
         price: d.price === '' ? undefined : Number(d.price), quantity: d.quantity === '' ? undefined : Number(d.quantity),
         featured: !!d.featured, specs, imageUrl: d.imageUrl || undefined,

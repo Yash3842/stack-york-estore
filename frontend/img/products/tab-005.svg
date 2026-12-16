@@ -1,13 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Tab P12">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4ece4"/><stop offset="1" stop-color="#e4d3c2"/></linearGradient>
-    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.18"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4eee7"/><stop offset="1" stop-color="#e5d7c8"/></linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/><stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3550"/><stop offset="1" stop-color="#0f1320"/></linearGradient>
+    <pattern id="grille" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#505356"/><circle cx="4" cy="4" r="1.6" fill="#36373a"/></pattern>
   </defs>
   <rect width="400" height="300" fill="url(#bg)"/>
-  <circle cx="330" cy="60" r="90" fill="#ffffff" opacity="0.25"/>
-  
-    <rect x="120" y="55" width="160" height="200" rx="16" fill="#4a3226" />
-    <rect x="129" y="64" width="142" height="182" rx="8" fill="#0f1420" />
-    <rect x="129" y="64" width="142" height="182" rx="8" fill="url(#shine)" />
-  <text x="20" y="282" font-family="DM Mono, Menlo, monospace" font-size="14" font-weight="500" fill="#4a3226" opacity="0.75">Lenovo</text>
+  <circle cx="335" cy="55" r="95" fill="#ffffff" opacity="0.3"/>
+  <ellipse cx="200" cy="262" rx="95" ry="9" fill="#000" opacity="0.10"/>
+      <rect x="112" y="40" width="176" height="216" rx="18" fill="#56585c"/>
+      <rect x="114" y="42" width="172" height="212" rx="16" fill="#6b6e73"/>
+      
+  <rect x="122" y="50" width="156" height="196" rx="9" fill="#10131a"/>
+  <rect x="122" y="50" width="156" height="196" rx="9" fill="url(#wall)" opacity="0.9"/>
+  <circle cx="168.8" cy="118.6" r="54.599999999999994" fill="#7a7d81" opacity="0.35"/>
+  <rect x="122" y="50" width="156" height="196" rx="9" fill="url(#shine)"/>
+  <text x="18" y="284" font-family="DM Mono, Menlo, monospace" font-size="13" font-weight="500" fill="#2f2e2a" opacity="0.7">Lenovo</text>
 </svg>

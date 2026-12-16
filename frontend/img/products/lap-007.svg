@@ -1,15 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Spectre x360 14">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef0ea"/><stop offset="1" stop-color="#d5dacd"/></linearGradient>
-    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.18"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef0eb"/><stop offset="1" stop-color="#d8dcd1"/></linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/><stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3550"/><stop offset="1" stop-color="#0f1320"/></linearGradient>
+    <pattern id="grille" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#1d1d20"/><circle cx="4" cy="4" r="1.6" fill="#131416"/></pattern>
   </defs>
   <rect width="400" height="300" fill="url(#bg)"/>
-  <circle cx="330" cy="60" r="90" fill="#ffffff" opacity="0.25"/>
-  
-    <rect x="95" y="70" width="210" height="135" rx="10" fill="#2c3328" />
-    <rect x="104" y="79" width="192" height="117" rx="4" fill="#0f1420" />
-    <rect x="104" y="79" width="192" height="117" rx="4" fill="url(#shine)" />
-    <path d="M70 212 h260 l-14 18 h-232 z" fill="#2c3328" />
-    <rect x="180" y="212" width="40" height="5" rx="2" fill="#0f142033" />
-  <text x="20" y="282" font-family="DM Mono, Menlo, monospace" font-size="14" font-weight="500" fill="#2c3328" opacity="0.75">HP</text>
+  <circle cx="335" cy="55" r="95" fill="#ffffff" opacity="0.3"/>
+  <ellipse cx="200" cy="250" rx="150" ry="9" fill="#000" opacity="0.10"/>
+      <rect x="92" y="52" width="216" height="146" rx="10" fill="#1e1f22"/>
+      
+  <rect x="100" y="60" width="200" height="130" rx="4" fill="#10131a"/>
+  <rect x="100" y="60" width="200" height="130" rx="4" fill="url(#wall)" opacity="0.9"/>
+  <circle cx="160" cy="105.5" r="45.5" fill="#47474b" opacity="0.35"/>
+  <rect x="100" y="60" width="200" height="130" rx="4" fill="url(#shine)"/>
+      <path d="M62 204 h276 l-16 26 h-244 z" fill="#26272b"/>
+      <path d="M62 204 h276 l-3 5 h-270 z" fill="#5c5d60"/>
+      <rect x="176" y="212" width="48" height="6" rx="3" fill="#1f2023"/>
+  <text x="18" y="284" font-family="DM Mono, Menlo, monospace" font-size="13" font-weight="500" fill="#2f2e2a" opacity="0.7">HP</text>
 </svg>

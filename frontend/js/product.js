@@ -1,9 +1,10 @@
 /** Product details view: description, brand, price, stock left, add to cart, reviews. */
 (function () {
-  const { api, Session, Cart } = window.Api;
+  const { api, Session, Cart, Options } = window.Api;
   const { qs, esc, money, stars, toast, param, date } = window.UI;
   const id = param('id');
   let item;
+  let chosen = {};
 
   function stockLine(i) {
     if (!i.inStock) return '<p class="stock-line out">Sold out - check back soon</p>';
@@ -11,20 +12,57 @@
     return `<p class="stock-line ok">In stock - ${i.quantity} available</p>`;
   }
 
+  /** Colour swatches and storage/size buttons; the price and photo follow the choice. */
+  function optionPickers() {
+    return Options.groups(item).map((g) => {
+      const isColour = g.values.some((v) => v.hex);
+      const buttons = g.values.map((v) => {
+        const on = chosen[g.name] === v.label;
+        const extra = v.priceDelta ? `<span class="delta">+${money(v.priceDelta)}</span>` : '';
+        return isColour
+          ? `<button type="button" class="swatch" data-group="${esc(g.name)}" data-value="${esc(v.label)}" aria-pressed="${on}" title="${esc(v.label)}" aria-label="${esc(v.label)}"><i style="background:${esc(v.hex || '#ccc')}"></i></button>`
+          : `<button type="button" class="opt" data-group="${esc(g.name)}" data-value="${esc(v.label)}" aria-pressed="${on}">${esc(v.label)}${extra}</button>`;
+      }).join('');
+      return `<div class="opt-group" role="group" aria-label="${esc(g.name)}">
+        <div class="opt-label">${esc(g.name)}: <strong data-chosen="${esc(g.name)}">${esc(chosen[g.name])}</strong></div>
+        <div class="opt-values">${buttons}</div>
+      </div>`;
+    }).join('');
+  }
+
+  function gallery() {
+    const pics = [...new Set([item.imageUrl, ...(item.images || [])].filter(Boolean))];
+    return `<div class="gallery">
+        <img id="main-img" src="${esc(Options.resolve(item, chosen).imageUrl)}" alt="${esc(item.name)}" width="800" height="600">
+      </div>
+      ${pics.length > 1 ? `<div class="thumbs" role="group" aria-label="More photos">${pics.map((u, i) => `<button type="button" class="thumb-btn" data-img="${esc(u)}" aria-label="Photo ${i + 1}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}`;
+  }
+
+  function refreshChoice() {
+    const r = Options.resolve(item, chosen);
+    chosen = r.options;
+    qs('#price').textContent = money(r.unitPrice);
+    qs('#main-img').src = r.imageUrl;
+    document.querySelectorAll('[data-group]').forEach((b) => b.setAttribute('aria-pressed', String(chosen[b.dataset.group] === b.dataset.value)));
+    document.querySelectorAll('[data-chosen]').forEach((el) => { el.textContent = chosen[el.dataset.chosen]; });
+  }
+
   function render() {
     document.title = `${item.name} - Stack@York`;
+    chosen = Options.resolve(item, {}).options;
     const specs = Object.entries(item.specs || {});
     qs('#product').innerHTML = `
       <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Shop</a> / <a href="index.html?category=${encodeURIComponent(item.category)}">${esc(item.category)}</a> / ${esc(item.name)}</nav>
       <div class="pdp">
-        <div class="gallery"><img src="${esc(item.imageUrl)}" alt="${esc(item.name)}" width="800" height="600"></div>
+        <div>${gallery()}</div>
         <div>
           <span class="brand-line muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:13px">${esc(item.brand)}${item.model ? ` &middot; ${esc(item.model)}` : ''}</span>
           <h1>${esc(item.name)}</h1>
           ${item.reviewCount ? `<a href="#reviews">${stars(item.rating, item.reviewCount)}</a>` : '<span class="muted small">No reviews yet</span>'}
-          <div class="price">${money(item.price)}</div>
+          <div class="price" id="price">${money(item.price)}</div>
           ${stockLine(item)}
           <p>${esc(item.description)}</p>
+          ${optionPickers()}
           <div class="buy-row">
             <div class="qty" role="group" aria-label="Quantity">
               <button type="button" data-step="-1" aria-label="Decrease quantity">&minus;</button>
@@ -44,6 +82,19 @@
           </tbody></table>` : ''}
         </div>
       </div>`;
+
+    qs('#product').addEventListener('click', (e) => {
+      const pick = e.target.closest('[data-group]');
+      if (pick) { chosen[pick.dataset.group] = pick.dataset.value; refreshChoice(); return; }
+      const thumb = e.target.closest('[data-img]');
+      if (thumb) {
+        qs('#main-img').src = thumb.dataset.img;
+        // Picking a colour's photo also picks that colour.
+        const colour = Options.groups(item).find((g) => g.values.some((v) => v.imageUrl === thumb.dataset.img));
+        if (colour) { chosen[colour.name] = colour.values.find((v) => v.imageUrl === thumb.dataset.img).label; refreshChoice(); qs('#main-img').src = thumb.dataset.img; }
+      }
+    });
+    refreshChoice();
 
     const qty = qs('#qty');
     const clamp = () => {
@@ -79,8 +130,9 @@
       if (!Number.isInteger(n) || n < 1) { msg.hidden = false; msg.textContent = 'Enter a quantity of at least 1'; return; }
       if (n > item.quantity) { msg.hidden = false; msg.textContent = `Only ${item.quantity} left in stock`; return; }
       try {
-        await Cart.add(item, n);
-        toast(`Added ${n} x ${item.name} to your cart`);
+        await Cart.add(item, n, chosen);
+        const text = Options.text(chosen);
+        toast(`Added ${n} x ${item.name}${text ? ` (${text})` : ''} to your cart`);
       } catch (err) {
         msg.hidden = false;
         msg.textContent = err.message;

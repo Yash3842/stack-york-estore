@@ -12,9 +12,18 @@
     minPrice: param('minPrice') || '',
     maxPrice: param('maxPrice') || '',
     inStock: param('inStock') === 'true',
+    featured: param('featured') === 'true',
     page: Number(param('page')) || 1,
   };
   let lastItems = [];
+
+  /** Small colour dots on the product card. */
+  function swatches(item) {
+    const colours = (item.options || []).find((g) => g.values.some((v) => v.hex));
+    if (!colours || colours.values.length < 2) return '';
+    const dots = colours.values.slice(0, 5).map((v) => `<i title="${esc(v.label)}" style="background:${esc(v.hex)}"></i>`).join('');
+    return `<span class="dots" aria-label="${colours.values.length} colours">${dots}${colours.values.length > 5 ? `<span class="muted small">+${colours.values.length - 5}</span>` : ''}</span>`;
+  }
 
   function card(item) {
     const badges = [item.featured ? '<span class="badge badge-hot">Hot</span>' : '', stockBadge(item)].join('');
@@ -28,11 +37,12 @@
           <span class="brand-line">${esc(item.brand)} &middot; ${esc(item.category)}</span>
           <h3><a href="product.html?id=${item._id}">${esc(item.name)}</a></h3>
           ${item.reviewCount ? stars(item.rating, item.reviewCount) : '<span class="muted small">No reviews yet</span>'}
+          ${swatches(item)}
           <div class="row">
-            <span class="price">${money(item.price)}</span>
-            <button class="btn btn-sm ${item.inStock ? 'btn-accent' : 'btn-ghost'}" data-add="${item._id}" ${item.inStock ? '' : 'disabled'}>
-              ${item.inStock ? 'Add to cart' : 'Sold out'}
-            </button>
+            <span class="price">${window.Api.Options.groups(item).some((g) => g.values.some((v) => v.priceDelta)) ? '<span class="from">From</span> ' : ''}${money(item.price)}</span>
+            ${item.inStock && window.Api.Options.hasChoices(item)
+    ? `<a class="btn btn-sm btn-accent" href="product.html?id=${item._id}">Choose options</a>`
+    : `<button class="btn btn-sm ${item.inStock ? 'btn-accent' : 'btn-ghost'}" data-add="${item._id}" ${item.inStock ? '' : 'disabled'}>${item.inStock ? 'Add to cart' : 'Sold out'}</button>`}
           </div>
         </div>
       </article>`;
@@ -48,6 +58,7 @@
     if (state.minPrice) p.set('minPrice', state.minPrice);
     if (state.maxPrice) p.set('maxPrice', state.maxPrice);
     if (state.inStock) p.set('inStock', 'true');
+    if (state.featured) p.set('featured', 'true');
     if (state.page > 1) p.set('page', state.page);
     history.replaceState(null, '', `${location.pathname}${p.toString() ? `?${p}` : ''}`);
   }
@@ -78,15 +89,40 @@
   }
 
   async function loadFeatured() {
-    if (state.q || state.category) { qs('#featured-wrap').hidden = true; return; }
+    if (state.q || state.category || state.brands.size || state.featured || state.maxPrice || state.minPrice) { qs('#featured-wrap').hidden = true; return; }
     try {
       const { items } = await api.get('/items?featured=true&sort=popular&limit=5', { auth: false });
       if (!items.length) return;
       qs('#featured').innerHTML = items.slice(0, 4).map(card).join('');
       const hero = qs('#hero-grid');
-      if (hero) hero.innerHTML = items.slice(0, 5).map((i) => `<a href="product.html?id=${i._id}" title="${esc(i.name)}"><img src="${esc(i.imageUrl)}" alt="${esc(i.name)}"></a>`).join('');
+      if (hero) {
+        hero.innerHTML = items.slice(0, 5).map((i) => `
+          <div class="hero-tile">
+            <a class="hero-img" href="product.html?id=${i._id}" title="${esc(i.name)}"><img src="${esc(i.imageUrl)}" alt="${esc(i.name)}"></a>
+            <div class="hero-cap"><a href="product.html?id=${i._id}">${esc(i.name)}</a><a class="hero-brand" href="index.html?brand=${encodeURIComponent(i.brand)}#shop" title="All ${esc(i.brand)} products">All ${esc(i.brand)} &rarr;</a></div>
+          </div>`).join('');
+      }
       qs('#featured-wrap').hidden = false;
       lastItems = lastItems.concat(items);
+    } catch { /* optional section */ }
+  }
+
+  /** "Shop by brand": one tile per brand with its product count and a few photos. */
+  async function loadBrandGrid() {
+    const wrap = qs('#brands-wrap');
+    if (!wrap || state.q || state.category || state.brands.size || state.featured) return;
+    try {
+      const { items } = await api.get('/items?limit=100&sort=popular', { auth: false });
+      const byBrand = {};
+      for (const i of items) (byBrand[i.brand] ||= []).push(i);
+      const brands = Object.entries(byBrand).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+      qs('#brand-grid').innerHTML = brands.map(([name, list]) => `
+        <a class="brand-tile" href="index.html?brand=${encodeURIComponent(name)}#shop">
+          <span class="brand-pics">${list.slice(0, 3).map((i) => `<img src="${esc(i.imageUrl)}" alt="" loading="lazy">`).join('')}</span>
+          <span class="brand-name">${esc(name)}</span>
+          <span class="muted small">${list.length} product${list.length === 1 ? '' : 's'} &middot; ${[...new Set(list.map((i) => i.category))].slice(0, 3).join(', ')}</span>
+        </a>`).join('');
+      wrap.hidden = false;
     } catch { /* optional section */ }
   }
 
@@ -102,8 +138,11 @@
     if (state.minPrice) p.set('minPrice', state.minPrice);
     if (state.maxPrice) p.set('maxPrice', state.maxPrice);
     if (state.inStock) p.set('inStock', 'true');
+    if (state.featured) p.set('featured', 'true');
 
-    qs('#heading').textContent = state.q ? `Results for "${state.q}"` : (state.category || 'All products');
+    const brandName = state.brands.size === 1 ? [...state.brands][0] : '';
+    qs('#heading').textContent = state.q ? `Results for "${state.q}"`
+      : [brandName, state.category || (brandName ? 'products' : state.featured ? 'Hot right now' : 'All products')].filter(Boolean).join(' ');
     try {
       const data = await api.get(`/items?${p}`, { auth: false });
       lastItems = lastItems.concat(data.items);
@@ -126,7 +165,10 @@
     qs('#minPrice').value = state.minPrice;
     qs('#maxPrice').value = state.maxPrice;
     qs('#inStock').checked = state.inStock;
-    if (state.q || state.category) qs('#hero').hidden = true;
+    if (state.q || state.category || state.brands.size || state.featured || state.maxPrice || state.minPrice) {
+      qs('#hero').hidden = true;
+      if (location.hash === '#shop') setTimeout(() => qs('#shop').scrollIntoView(), 0);
+    }
 
     qs('#cats').addEventListener('click', async (e) => {
       const b = e.target.closest('[data-cat]');
@@ -161,7 +203,7 @@
       }, 400);
     }));
     const clear = () => {
-      Object.assign(state, { category: '', q: '', model: '', minPrice: '', maxPrice: '', inStock: false, page: 1 });
+      Object.assign(state, { category: '', q: '', model: '', minPrice: '', maxPrice: '', inStock: false, featured: false, page: 1 });
       state.brands.clear();
       location.href = 'index.html#shop';
     };
@@ -195,6 +237,7 @@
     bind();
     try { await loadCategories(); await loadBrands(); await loadModels(); } catch { /* shown via results */ }
     loadFeatured();
+    loadBrandGrid();
     loadResults();
   });
 }());

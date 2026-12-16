@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Apple Watch Series 10">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f1ea"/><stop offset="1" stop-color="#e4dfd3"/></linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/><stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3550"/><stop offset="1" stop-color="#0f1320"/></linearGradient>
+    <pattern id="grille" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#1a1a1c"/><circle cx="4" cy="4" r="1.6" fill="#121213"/></pattern>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <circle cx="335" cy="55" r="95" fill="#ffffff" opacity="0.3"/>
+  <ellipse cx="200" cy="268" rx="70" ry="9" fill="#000" opacity="0.10"/>
+      <rect x="166" y="22" width="68" height="84" rx="16" fill="#202021"/>
+      <rect x="166" y="196" width="68" height="84" rx="16" fill="#202021"/>
+      <rect x="140" y="86" width="120" height="130" rx="34" fill="#232325"/>
+      <rect x="150" y="96" width="100" height="110" rx="26" fill="#10131a"/>
+      <circle cx="200" cy="151" r="30" fill="none" stroke="#a9c28a" stroke-width="6" stroke-dasharray="130 60" stroke-linecap="round"/>
+      <circle cx="200" cy="151" r="20" fill="none" stroke="#e48f9a" stroke-width="6" stroke-dasharray="80 50" stroke-linecap="round"/>
+      <rect x="260" y="128" width="9" height="26" rx="4" fill="#1c1c1e"/>
+  <text x="18" y="284" font-family="DM Mono, Menlo, monospace" font-size="13" font-weight="500" fill="#2f2e2a" opacity="0.7">Apple</text>
+</svg>

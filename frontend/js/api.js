@@ -85,19 +85,53 @@
 
   const round2 = (n) => Math.round(n * 100) / 100;
 
+  /**
+   * Product options (see backend utils/options.js): checks a choice such as
+   * { Colour: 'Black', Storage: '256 GB' } against the item, filling in defaults.
+   */
+  const Options = {
+    groups: (item) => (item.options || []).filter((g) => g.values && g.values.length),
+    resolve(item, chosen = {}) {
+      const options = {};
+      let delta = 0;
+      let imageUrl = item.imageUrl;
+      for (const g of Options.groups(item)) {
+        const value = g.values.find((v) => v.label === chosen[g.name]) || g.values[0];
+        options[g.name] = value.label;
+        delta += Number(value.priceDelta) || 0;
+        if (value.imageUrl) imageUrl = value.imageUrl;
+      }
+      return { options, unitPrice: round2(item.price + delta), imageUrl };
+    },
+    key: (itemId, options = {}) => [itemId, ...Object.entries(options).map(([k, v]) => `${k}=${v}`)].join('|'),
+    text: (options = {}) => Object.values(options).join(' · '),
+    /** True when the customer has a real choice to make (some group has 2+ values). */
+    hasChoices: (item) => Options.groups(item).some((g) => g.values.length > 1),
+  };
+
   /** One cart interface for both guests and logged-in users; always returns the API cart shape. */
   const Cart = {
     async get() {
       if (Session.loggedIn) return (await api.get('/cart')).cart;
       const lines = GuestCart.lines();
+      const products = {};
+      for (const id of [...new Set(lines.map((l) => l.itemId))]) {
+        try { products[id] = (await api.get(`/items/${id}`, { auth: false })).item; } catch { /* product gone */ }
+      }
+      const wanted = {};
+      for (const l of lines) wanted[l.itemId] = (wanted[l.itemId] || 0) + l.quantity;
       const out = [];
       for (const l of lines) {
-        try {
-          const { item } = await api.get(`/items/${l.itemId}`, { auth: false });
-          out.push({ item, quantity: l.quantity, lineTotal: round2(item.price * l.quantity), exceedsStock: l.quantity > item.quantity });
-        } catch { /* product gone */ }
+        const item = products[l.itemId];
+        if (!item) continue;
+        const choice = Options.resolve(item, l.options);
+        out.push({
+          key: Options.key(item._id, choice.options), item, options: choice.options, optionText: Options.text(choice.options),
+          imageUrl: choice.imageUrl, unitPrice: choice.unitPrice, quantity: l.quantity,
+          lineTotal: round2(choice.unitPrice * l.quantity), exceedsStock: wanted[item._id] > item.quantity,
+        });
       }
-      GuestCart.save(out.map((l) => ({ itemId: l.item._id, quantity: l.quantity })));
+      GuestCart.save(out.map((l) => ({ itemId: l.item._id, quantity: l.quantity, options: l.options })));
       return {
         items: out,
         itemCount: out.reduce((n, l) => n + l.quantity, 0),
@@ -106,35 +140,41 @@
       };
     },
 
-    async add(item, quantity = 1) {
+    /** options: e.g. { Colour: 'Black', Storage: '256 GB' }; missing groups use the first value. */
+    async add(item, quantity = 1, chosen = {}) {
+      const { options } = Options.resolve(item, chosen);
       if (Session.loggedIn) {
-        const { cart } = await api.post('/cart/items', { itemId: item._id, quantity });
+        const { cart } = await api.post('/cart/items', { itemId: item._id, quantity, options });
         Cart.setCount(cart.itemCount);
         return cart;
       }
       const lines = GuestCart.lines();
-      const line = lines.find((l) => l.itemId === item._id);
-      const next = (line ? line.quantity : 0) + quantity;
-      if (next > item.quantity) {
+      const key = Options.key(item._id, options);
+      const line = lines.find((l) => Options.key(l.itemId, l.options || {}) === key);
+      const total = lines.filter((l) => l.itemId === item._id).reduce((n, l) => n + l.quantity, 0) + quantity;
+      if (total > item.quantity) {
         throw new ApiError(400, item.quantity <= 0 ? `${item.name} is out of stock` : `Only ${item.quantity} left in stock for ${item.name}`);
       }
-      if (line) line.quantity = next; else lines.push({ itemId: item._id, quantity });
+      if (line) line.quantity += quantity; else lines.push({ itemId: item._id, quantity, options });
       GuestCart.save(lines);
       Cart.setCount(lines.reduce((n, l) => n + l.quantity, 0));
       return null;
     },
 
-    async setQuantity(item, quantity) {
-      if (Session.loggedIn) return (await api.put(`/cart/items/${item._id}`, { quantity })).cart;
-      if (quantity > item.quantity) throw new ApiError(400, `Only ${item.quantity} left in stock for ${item.name}`);
-      const lines = GuestCart.lines().map((l) => (l.itemId === item._id ? { ...l, quantity } : l)).filter((l) => l.quantity > 0);
-      GuestCart.save(lines);
+    /** line: a line from Cart.get() (has key, item, options). */
+    async setQuantity(line, quantity) {
+      if (Session.loggedIn) return (await api.put(`/cart/items/${encodeURIComponent(line.key)}`, { quantity })).cart;
+      const lines = GuestCart.lines();
+      const others = lines.filter((l) => l.itemId === line.item._id && Options.key(l.itemId, l.options || {}) !== line.key)
+        .reduce((n, l) => n + l.quantity, 0);
+      if (others + quantity > line.item.quantity) throw new ApiError(400, `Only ${line.item.quantity} left in stock for ${line.item.name}`);
+      GuestCart.save(lines.map((l) => (Options.key(l.itemId, l.options || {}) === line.key ? { ...l, quantity } : l)).filter((l) => l.quantity > 0));
       return Cart.get();
     },
 
-    async remove(item) {
-      if (Session.loggedIn) return (await api.del(`/cart/items/${item._id}`)).cart;
-      GuestCart.save(GuestCart.lines().filter((l) => l.itemId !== item._id));
+    async remove(line) {
+      if (Session.loggedIn) return (await api.del(`/cart/items/${encodeURIComponent(line.key)}`)).cart;
+      GuestCart.save(GuestCart.lines().filter((l) => Options.key(l.itemId, l.options || {}) !== line.key));
       return Cart.get();
     },
 
@@ -153,5 +193,5 @@
     },
   };
 
-  window.Api = { api, ApiError, Session, Cart, GuestCart };
+  window.Api = { api, ApiError, Session, Cart, GuestCart, Options };
 }());

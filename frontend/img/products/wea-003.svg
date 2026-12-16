@@ -1,16 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Pixel Watch 3">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2efe2"/><stop offset="1" stop-color="#dfe4d3"/></linearGradient>
-    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.18"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2f0e6"/><stop offset="1" stop-color="#e0e4d6"/></linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/><stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3550"/><stop offset="1" stop-color="#0f1320"/></linearGradient>
+    <pattern id="grille" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#202020"/><circle cx="4" cy="4" r="1.6" fill="#151516"/></pattern>
   </defs>
   <rect width="400" height="300" fill="url(#bg)"/>
-  <circle cx="330" cy="60" r="90" fill="#ffffff" opacity="0.25"/>
-  
-    <rect x="172" y="30" width="56" height="70" rx="12" fill="#3f4a2a" opacity="0.8" />
-    <rect x="172" y="200" width="56" height="70" rx="12" fill="#3f4a2a" opacity="0.8" />
-    <rect x="145" y="90" width="110" height="120" rx="30" fill="#3f4a2a" />
-    <rect x="155" y="100" width="90" height="100" rx="22" fill="#0f1420" />
-    <circle cx="200" cy="150" r="26" fill="none" stroke="#a9b78c" stroke-width="5" stroke-dasharray="120 60" />
-    <rect x="255" y="130" width="8" height="22" rx="3" fill="#3f4a2a" />
-  <text x="20" y="282" font-family="DM Mono, Menlo, monospace" font-size="14" font-weight="500" fill="#3f4a2a" opacity="0.75">Google</text>
+  <circle cx="335" cy="55" r="95" fill="#ffffff" opacity="0.3"/>
+  <ellipse cx="200" cy="268" rx="70" ry="9" fill="#000" opacity="0.10"/>
+      <rect x="166" y="22" width="68" height="84" rx="16" fill="#262627"/>
+      <rect x="166" y="196" width="68" height="84" rx="16" fill="#262627"/>
+      <rect x="140" y="86" width="120" height="130" rx="34" fill="#2a2a2b"/>
+      <rect x="150" y="96" width="100" height="110" rx="26" fill="#10131a"/>
+      <circle cx="200" cy="151" r="30" fill="none" stroke="#a9c28a" stroke-width="6" stroke-dasharray="130 60" stroke-linecap="round"/>
+      <circle cx="200" cy="151" r="20" fill="none" stroke="#e48f9a" stroke-width="6" stroke-dasharray="80 50" stroke-linecap="round"/>
+      <rect x="260" y="128" width="9" height="26" rx="4" fill="#222222"/>
+  <text x="18" y="284" font-family="DM Mono, Menlo, monospace" font-size="13" font-weight="500" fill="#2f2e2a" opacity="0.7">Google</text>
 </svg>
