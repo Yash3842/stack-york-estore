@@ -34,8 +34,8 @@ module.exports = {
   'PHN-008': 'Le plus grand iPhone 18 Pro, avec le plus grand gain d’autonomie jamais vu sur un iPhone. Épuisé pour l’instant - forte demande depuis le lancement.',
   'PHN-009': 'Le modèle phare 2026 de Samsung avec S Pen intégré, appareil photo de 200 Mpx et ses fonctions intelligentes les plus avancées à ce jour.',
   'PHN-010': 'Le Galaxy S26 compact, avec appareils photo haut de gamme et des fonctions intelligentes dans un format plus petit. Présentement épuisé.',
-  'PHN-011': 'Le téléphone Pro 2026 de Google avec puce Tensor G6, triple appareil photo pro et Gemini intégré.',
+  'PHN-011': 'Le téléphone Pro 2026 de Google avec puce Tensor G6, triple appareil photo pro et fonctions intelligentes intégrées.',
   'WEA-004': 'La nouvelle Apple Watch avec puce S11, système de détection santé, score de forme et jusqu’à 24 heures d’autonomie.',
-  'WEA-005': 'La montre intelligente 2026 de Google avec l’aide proactive de Gemini et un suivi santé avancé. Épuisée - d’autres arrivent bientôt.',
+  'WEA-005': 'La montre intelligente 2026 de Google avec une aide proactive intelligente et un suivi santé avancé. Épuisée - d’autres arrivent bientôt.',
   'AUD-006': 'Des AirPods à oreille libre avec une réduction de bruit parmi les meilleures de leur catégorie, égaliseur adaptatif et réglage du volume par balayage.',
 };

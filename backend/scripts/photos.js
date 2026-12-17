@@ -45,8 +45,8 @@ module.exports = {
   "PHN-003": [
     {
       "title": "Samsung official image 1",
-      "url": "https://img.global.news.samsung.com/global/wp-content/uploads/2025/01/Samsung-Mobile-Galaxy-Unpacked-2025-Galaxy-S25-Series-A-True-AI-Companion_main1.jpg",
-      "page": "https://news.samsung.com/global/samsung-galaxy-s25-series-sets-the-standard-of-ai-phone-as-a-true-ai-companion",
+      "url": "https://img.us.news.samsung.com/us/wp-content/uploads/2025/01/22133937/%EA%B0%A4%EB%9F%AD%EC%8B%9C_S25_%EC%9A%B8%ED%8A%B8%EB%9D%BC_%ED%8B%B0%ED%83%80%EB%8A%84_%EA%B7%B8%EB%A0%88%EC%9D%B4.jpg",
+      "page": "https://news.samsung.com/us/",
       "author": "Samsung Electronics",
       "license": "Official product image",
       "licenseUrl": ""
@@ -56,7 +56,7 @@ module.exports = {
     {
       "title": "Samsung official image 1",
       "url": "https://img.global.news.samsung.com/global/wp-content/uploads/2025/03/Samsung-Mobile-Galaxy-A-series-Galaxy-A56-5G-Galaxy-A36-5G-and-Galaxy-A26-5G_main3F.jpg",
-      "page": "https://news.samsung.com/global/samsung-marks-a-step-forward-with-ai-for-everyone-by-introducing-new-galaxy-a56-5g-galaxy-a36-5g-and-galaxy-a26-5g",
+      "page": "https://news.samsung.com/global/",
       "author": "Samsung Electronics",
       "license": "Official product image",
       "licenseUrl": ""
@@ -215,16 +215,8 @@ module.exports = {
   "TAB-003": [
     {
       "title": "Samsung official image 1",
-      "url": "https://img.global.news.samsung.com/global/wp-content/uploads/2024/09/Samsung-Mobile-Galaxy-Tab-S10-Series-Samsungs-First-Galaxy-AI-Tablet_main1_F.jpg",
-      "page": "https://news.samsung.com/global/galaxy-tab-s10-series-is-samsungs-ai-ready-tablet",
-      "author": "Samsung Electronics",
-      "license": "Official product image",
-      "licenseUrl": ""
-    },
-    {
-      "title": "Samsung official image 2",
-      "url": "https://img.global.news.samsung.com/global/wp-content/uploads/2024/09/Samsung-Mobile-Galaxy-Tab-S10-Series-Samsungs-First-Galaxy-AI-Tablet_main2_F.jpg",
-      "page": "https://news.samsung.com/global/galaxy-tab-s10-series-is-samsungs-ai-ready-tablet",
+      "url": "https://img.us.news.samsung.com/us/wp-content/uploads/2024/09/26111100/galaxy-tab-s10-anti-reflection-1-e1727363497995.jpg",
+      "page": "https://news.samsung.com/us/?p=74816",
       "author": "Samsung Electronics",
       "license": "Official product image",
       "licenseUrl": ""
@@ -490,7 +482,7 @@ module.exports = {
     {
       "title": "official image 1",
       "url": "https://img.global.news.samsung.com/global/wp-content/uploads/2026/02/26031540/Samsung-Mobile-Galaxy-Unpacked-2026-Galaxy-S26-Series-Launch_main3.jpg",
-      "page": "https://news.samsung.com/global/samsung-unveils-galaxy-s26-series-the-most-intuitive-galaxy-ai-phone-yet",
+      "page": "https://news.samsung.com/global/",
       "author": "Samsung Electronics",
       "license": "Official product image",
       "licenseUrl": ""
@@ -500,7 +492,7 @@ module.exports = {
     {
       "title": "official image 1",
       "url": "https://img.global.news.samsung.com/global/wp-content/uploads/2026/02/26031538/Samsung-Mobile-Galaxy-Unpacked-2026-Galaxy-S26-Series-Launch_main1.jpg",
-      "page": "https://news.samsung.com/global/samsung-unveils-galaxy-s26-series-the-most-intuitive-galaxy-ai-phone-yet",
+      "page": "https://news.samsung.com/global/",
       "author": "Samsung Electronics",
       "license": "Official product image",
       "licenseUrl": ""
@@ -508,7 +500,7 @@ module.exports = {
     {
       "title": "official image 2",
       "url": "https://img.global.news.samsung.com/global/wp-content/uploads/2026/02/26031539/Samsung-Mobile-Galaxy-Unpacked-2026-Galaxy-S26-Series-Launch_main2.jpg",
-      "page": "https://news.samsung.com/global/samsung-unveils-galaxy-s26-series-the-most-intuitive-galaxy-ai-phone-yet",
+      "page": "https://news.samsung.com/global/",
       "author": "Samsung Electronics",
       "license": "Official product image",
       "licenseUrl": ""
