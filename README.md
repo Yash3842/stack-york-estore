@@ -68,7 +68,7 @@ Test card: `4242 4242 4242 4242`, any future expiry, any 3-digit CVV. **Every 3r
 cd backend && npm test
 ```
 
-44 automated API tests (Node's built-in test runner + supertest) cover every required use case and bad-input cases: registration/login validation, catalog filter/search/sort, cart stock limits, product options (price, separate lines, shared stock, bad values), cart kept across logout, checkout (inventory reduced, cart emptied, history updated), every-3rd payment denial with rollback, concurrent over-ordering (409), admin authorisation, sales filters, inventory changes and history, customer updates. They run on the in-memory DAOs so they need no database.
+53 automated API tests (Node's built-in test runner + supertest) cover every required use case and bad-input cases: registration/login validation, catalog filter/search/sort, cart stock limits, product options (price, separate lines, shared stock, bad values), cart kept across logout, checkout (inventory reduced, cart emptied, history updated), every-3rd payment denial with rollback, concurrent over-ordering (409), admin authorisation, sales filters, inventory changes and history, customer updates. They run on the in-memory DAOs so they need no database.
 
 To run the same tests against a real MongoDB (wipes the `estore_test` database first):
 
